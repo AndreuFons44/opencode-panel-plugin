@@ -35,9 +35,8 @@ describe("todoList", () => {
     assert.equal(l.total, 3)
     assert.equal(l.finished, false)
   })
-  test("la tarea en curso cuenta desde la primera llamada que la puso en curso", () => {
+  test("la lista empieza en su primera llamada y se actualiza con la última", () => {
     const l = todoList([call(list(3, 0), 1000), call(list(3, 1), 2000), call(list(3, 1), 3000)])!
-    assert.equal(l.currentSince, 2000)
     assert.equal(l.started, 1000)
     assert.equal(l.updated, 3000)
   })

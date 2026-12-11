@@ -12,8 +12,6 @@ export type TodoList = {
   done: number
   cancelled: number
   total: number
-  /** Desde cuándo está en curso la tarea actual */
-  currentSince?: number
   /** Primera llamada de esta lista y la última (para "terminada hace X · duró Y") */
   started: number
   updated: number
@@ -60,17 +58,6 @@ export function todoList(messages: readonly Msg[], revertMessageID?: string): To
     first--
   }
 
-  // Desde cuándo la tarea en curso lleva en curso: retrocede mientras siga así
-  const current = last.todos.find((t) => t.status === "in_progress")
-  let currentSince: number | undefined
-  if (current) {
-    currentSince = last.at
-    for (let i = calls.length - 2; i >= first; i--) {
-      if (calls[i].todos.some((t) => t.content === current.content && t.status === "in_progress")) currentSince = calls[i].at
-      else break
-    }
-  }
-
   const done = last.todos.filter((t) => t.status === "completed").length
   const cancelled = last.todos.filter((t) => t.status === "cancelled").length
   return {
@@ -78,7 +65,6 @@ export function todoList(messages: readonly Msg[], revertMessageID?: string): To
     done,
     cancelled,
     total: last.todos.length,
-    currentSince,
     started: calls[first].at,
     updated: last.at,
     finished: done + cancelled === last.todos.length,

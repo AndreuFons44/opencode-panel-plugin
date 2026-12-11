@@ -1,11 +1,11 @@
 /** @jsxImportSource @opentui/solid */
 // Tareas: la lista que se hace el modelo con todowrite. Barra de progreso (hechas, en curso,
-// canceladas, pendientes), la tarea en curso resaltada con su tiempo, las hechas tachadas.
+// canceladas, pendientes), la tarea en curso resaltada, las hechas y canceladas tachadas.
 // Las listas largas se recortan sin perder de vista la que está en curso. Al terminar todas
 // queda una línea de resumen durante unos minutos y luego la sección se quita.
 
 import { createSignal, For, onCleanup } from "solid-js"
-import { clip, duration, fit } from "../../lib/format"
+import { clip } from "../../lib/format"
 import {
   finishedText,
   hiddenDoneText,
@@ -36,18 +36,15 @@ const TodoBar = (props: { todos: readonly Todo[] }) => {
   )
 }
 
-const TodoLine = (props: { todo: Todo; since?: number; now: number }) => {
+const TodoLine = (props: { todo: Todo }) => {
   const t = () => props.todo
-  const timer = () => (props.since ? `↻ ${duration(Math.max(0, (props.now - props.since) / 1000))}` : "")
   const struck = () => t().status === "completed" || t().status === "cancelled"
   return t().status === "in_progress" ? (
-    <box flexDirection="row" justifyContent="space-between">
-      <text>
-        <span style={{ fg: theme().text.feedback.info.base }}>▸ </span>
-        <span style={{ fg: theme().text.base }}>{fit(t().content, WIDTH, "▸ ", timer())}</span>
-      </text>
-      {timer() ? <text fg={theme().text.feedback.info.base}>{timer()}</text> : null}
-    </box>
+    // Sin contador: el modelo puede dejar una tarea "en curso" sin estar trabajando en ella
+    <text>
+      <span style={{ fg: theme().text.feedback.info.base }}>▸ </span>
+      <span style={{ fg: theme().text.base }}>{clip(t().content, WIDTH - 2)}</span>
+    </text>
   ) : (
     <text>
       <span
@@ -71,7 +68,7 @@ const TodoLine = (props: { todo: Todo; since?: number; now: number }) => {
 }
 
 export const Todos = (props: { s: Snapshot }) => {
-  // Reloj de 1 s para el tiempo de la tarea en curso y para quitar la lista terminada
+  // Reloj de 1 s para quitar la lista terminada a su hora
   const [now, setNow] = createSignal(Date.now())
   const timer = setInterval(() => setNow(Date.now()), 1000)
   onCleanup(() => clearInterval(timer))
@@ -101,7 +98,7 @@ export const Todos = (props: { s: Snapshot }) => {
               {view().hiddenDone ? (
                 <text fg={theme().text.faint}>{`  ${hiddenDoneText(view().hiddenDone)}`}</text>
               ) : null}
-              <For each={view().shown}>{(todo) => <TodoLine todo={todo} since={l()!.currentSince} now={now()} />}</For>
+              <For each={view().shown}>{(todo) => <TodoLine todo={todo} />}</For>
               {view().hiddenPending ? (
                 <text fg={theme().text.faint}>
                   {`  ${hiddenPendingText(view().hiddenPending)}`}
