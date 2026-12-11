@@ -18,6 +18,10 @@ Contexto              75.3k/1M · 7.5%
   Espacio libre             770k   77%
   compacta al llegar a 850k (85%)
 
+Límites Claude
+  Sesión (5 h)                    45%
+  Semana                          12%
+…
 En segundo plano            1 activa
 ◉ General                      ↻ 32s
   ⟳ shell · npm test        2 herram.
@@ -29,29 +33,25 @@ Tareas                  2 de 5 · 40%
   para que no se descuadren
 ▸ Probar con Sonnet
 ○ Subir los cambios
-
-Límites Claude
-  Sesión (5 h)                    45%
-  Semana                          12%
 ```
 
 ## Secciones
 
-De arriba abajo, por grupos: con qué se trabaja (modelo y contexto), qué está pasando ahora (segundo
-plano y tareas), qué se ha usado en la sesión (herramientas, MCP, skills) y cuánto se gasta (límites,
-consumo, velocidad, historial). Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar.
+De arriba abajo, por grupos: con qué se trabaja (modelo y contexto), qué se ha usado en la sesión
+(herramientas, MCP, skills), cuánto se gasta (límites, consumo, velocidad, historial) y, al final, qué
+está pasando ahora (segundo plano y tareas). Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar.
 
 | Sección | Qué muestra |
 | --- | --- |
 | **Cabecera y Modelo** | Empresa, modelo, proveedor y nivel de esfuerzo. |
 | **Contexto** | Barra y desglose por categorías al estilo `/context` de Claude Code (prompt del sistema, herramientas, MCP, memoria, skills, mensajes…), espacio libre, reserva y a partir de cuánto se compacta. `≈` cuando el desglose es estimado. |
-| **En segundo plano** *(si hay)* | Subagentes y comandos lanzados en segundo plano. Cada subagente muestra en qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea. |
-| **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso resaltada, hechas y canceladas tachadas; el texto largo baja de línea. Las listas largas se recortan sin perder la tarea en curso. |
 | **Herramientas** | Llamadas por herramienta, errores y la que se está ejecutando. |
 | **MCP** *(si hay)* | Estado de cada servidor (conectado, fallo, pide login…) y cuántas veces se ha usado cada herramienta. |
 | **Skills** | Las activadas en la sesión. |
 | **Límites Claude** *(si aplica)* | Ventanas de 5 h y semanal de la suscripción de Claude y cuándo se reinician. |
 | **Consumo, Velocidad e Historial** | Tokens de la sesión, acierto de caché, tokens/s y los últimos turnos. |
+| **En segundo plano** *(si hay)* | Subagentes y comandos lanzados en segundo plano. Cada subagente muestra en qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea. |
+| **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso resaltada, hechas y canceladas tachadas; el texto largo baja de línea. Las listas largas se recortan sin perder la tarea en curso. |
 
 ## Requisitos
 
