@@ -5,7 +5,6 @@
 // queda una línea de resumen durante unos minutos y luego la sección se quita.
 
 import { createSignal, For, onCleanup } from "solid-js"
-import { clip } from "../../lib/format"
 import {
   finishedText,
   hiddenDoneText,
@@ -36,34 +35,39 @@ const TodoBar = (props: { todos: readonly Todo[] }) => {
   )
 }
 
+const ICON: Record<Todo["status"], string> = { in_progress: "▸", completed: "✓", cancelled: "■", pending: "○" }
+
+/**
+ * Una tarea, sin recortar: como en la sección de serie de opencode, el texto largo sigue en la
+ * línea de abajo, alineado con el texto (el icono va en su propia columna, que no se encoge).
+ * Sin contador: el modelo puede dejar una tarea "en curso" sin estar trabajando en ella.
+ */
 const TodoLine = (props: { todo: Todo }) => {
   const t = () => props.todo
   const struck = () => t().status === "completed" || t().status === "cancelled"
-  return t().status === "in_progress" ? (
-    // Sin contador: el modelo puede dejar una tarea "en curso" sin estar trabajando en ella
-    <text>
-      <span style={{ fg: theme().text.feedback.info.base }}>▸ </span>
-      <span style={{ fg: theme().text.base }}>{clip(t().content, WIDTH - 2)}</span>
-    </text>
-  ) : (
-    <text>
-      <span
-        style={{
-          fg:
-            t().status === "completed"
-              ? theme().text.feedback.success.base
-              : t().status === "cancelled"
-                ? theme().text.feedback.warning.base
-                : theme().text.muted,
-        }}
-      >
-        {t().status === "completed" ? "✓ " : t().status === "cancelled" ? "■ " : "○ "}
-      </span>
-      {/* opentui solo tacha si el estilo lleva strikethrough: true (no lee un número de atributos) */}
-      <span style={{ fg: theme().text.muted, strikethrough: struck() }}>
-        {clip(t().content, WIDTH - 2)}
-      </span>
-    </text>
+  const iconColor = () =>
+    t().status === "in_progress"
+      ? theme().text.feedback.info.base
+      : t().status === "completed"
+        ? theme().text.feedback.success.base
+        : t().status === "cancelled"
+          ? theme().text.feedback.warning.base
+          : theme().text.muted
+  return (
+    <box flexDirection="row">
+      <text flexShrink={0} fg={iconColor()}>{`${ICON[t().status]} `}</text>
+      <text flexGrow={1} flexShrink={1} minWidth={0} wrapMode="word">
+        {/* opentui solo tacha si el estilo lleva strikethrough: true (no lee un número de atributos) */}
+        <span
+          style={{
+            fg: t().status === "in_progress" ? theme().text.base : theme().text.muted,
+            strikethrough: struck(),
+          }}
+        >
+          {t().content}
+        </span>
+      </text>
+    </box>
   )
 }
 
