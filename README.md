@@ -1,0 +1,123 @@
+# opencode-usage-plugin
+
+Plugin para **opencode 2** (`opencode2`) que añade un panel en la barra lateral de cada sesión con
+lo que estás gastando y lo que está pasando: modelo, contexto, tareas, herramientas, trabajos en
+segundo plano, MCP, skills, límites de la suscripción de Claude, consumo y velocidad.
+
+Dentro de opencode el plugin se llama `usage-hud`.
+
+```
+ Claude                       Sonnet 5
+Modelo
+  Conexión                Claude Agent
+Contexto              75.3k/1M · 7.5%
+████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+■ Prompt del sistema        8.1k  0.8%
+■ Herram. del sistema      12.4k  1.2%
+■ Mensajes                 54.8k  5.5%
+  Espacio libre             770k   77%
+  compacta al llegar a 850k (85%)
+
+Tareas                  2 de 5 · 40%
+✓ Leer la configuración
+▸ Sección Tareas en el panel   ↻ 1m 20s
+○ Probar con Sonnet
+
+En segundo plano            1 activa
+◉ General                      ↻ 32s
+  ⟳ shell · npm test        2 herram.
+  ✓ 2 comandos · ✗ 1
+
+Límites Claude
+  Sesión (5 h)                    45%
+  Semana                          12%
+```
+
+## Secciones
+
+De arriba abajo. Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar.
+
+| Sección | Qué muestra |
+| --- | --- |
+| **Cabecera y Modelo** | Empresa, modelo, proveedor y nivel de esfuerzo. |
+| **Contexto** | Barra y desglose por categorías al estilo `/context` de Claude Code (prompt del sistema, herramientas, MCP, memoria, skills, mensajes…), espacio libre, reserva y a partir de cuánto se compacta. `≈` cuando el desglose es estimado. |
+| **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso con su tiempo, hechas tachadas. Las listas largas se recortan sin perder la tarea en curso. |
+| **Herramientas** | Llamadas por herramienta, errores y la que se está ejecutando. |
+| **En segundo plano** *(si hay)* | Subagentes y comandos lanzados en segundo plano. Cada subagente muestra en qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea. |
+| **MCP** *(si hay)* | Estado de cada servidor (conectado, fallo, pide login…) y cuántas veces se ha usado cada herramienta. |
+| **Skills** | Las activadas en la sesión. |
+| **Límites Claude** *(si aplica)* | Ventanas de 5 h y semanal de la suscripción de Claude y cuándo se reinician. |
+| **Consumo, Velocidad e Historial** | Tokens de la sesión, acierto de caché, tokens/s y los últimos turnos. |
+
+## Requisitos
+
+- opencode **2.x** (probado con 2.5.1). No funciona con opencode 1.x: la API de plugins es otra.
+
+## Instalar
+
+Copia `package.json` y la carpeta `src/` (sin `node_modules`) a la carpeta de plugins de opencode.
+
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/AndreuFons44/opencode-usage-plugin.git
+New-Item -ItemType Directory -Force "$HOME\.config\opencode\plugins\usage-hud"
+Copy-Item -Recurse -Force opencode-usage-plugin\package.json, opencode-usage-plugin\src "$HOME\.config\opencode\plugins\usage-hud\"
+```
+
+macOS / Linux:
+
+```bash
+git clone https://github.com/AndreuFons44/opencode-usage-plugin.git
+mkdir -p ~/.config/opencode/plugins/usage-hud
+cp -r opencode-usage-plugin/package.json opencode-usage-plugin/src ~/.config/opencode/plugins/usage-hud/
+```
+
+Abre `opencode2`: `opencode2 plugin list` debe mostrar `usage-hud`. Si opencode ya está abierto,
+recarga el plugin solo al cambiar los archivos.
+
+### Activar la lista de tareas (opcional)
+
+La herramienta `todowrite` es experimental en opencode 2 y viene apagada. Para que el modelo pueda
+hacerse una lista y salga la sección **Tareas**, añade a `~/.config/opencode/opencode.jsonc`:
+
+```jsonc
+"experimental": { "todo": true }
+```
+
+## Desarrollo
+
+```bash
+npm install      # solo instala los tipos, para comprobar
+npx tsc -p .     # comprueba los tipos
+```
+
+No copies `node_modules` a la carpeta de plugins: opencode pone su propio Solid y OpenTUI.
+Para cambiar el orden o quitar una sección, edita la lista `SECTIONS` de `src/ui/Panel.tsx`.
+
+### Estructura
+
+```
+src/
+├─ index.tsx            entrada: registra el panel en sidebar.content
+├─ lib/                 funciones puras, sin opencode (se pueden probar solas)
+│  ├─ format.ts         números, tiempos, barras y minigráficos
+│  ├─ brands.ts         empresa y color del modelo, detección de modelos locales
+│  ├─ limits.ts         límites de Claude a partir del rate_limit_info
+│  ├─ tools.ts          herramientas usadas (MCP agrupado por servidor) y skills activadas
+│  ├─ todos.ts          lista de tareas del modelo (todowrite), recorte de listas largas
+│  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
+│  ├─ mcp.ts            estado y uso de cada servidor MCP
+│  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
+│  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
+├─ data/
+│  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
+│  ├─ context-usage.ts  pide a opencode el desglose del contexto (API experimental)
+│  ├─ jobs-store.ts     recuerda media hora las tareas terminadas (para los resúmenes)
+│  └─ limits-store.ts   guarda en disco el último dato de cada ventana de límites
+└─ ui/
+   ├─ Panel.tsx         orden de secciones (lista SECTIONS)
+   ├─ parts.tsx         Title, Row, Note, Bar
+   ├─ style.ts          ancho, colores y umbrales
+   └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)
+```
