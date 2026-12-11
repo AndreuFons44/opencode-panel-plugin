@@ -1,0 +1,131 @@
+// Cálculos sobre los mensajes de una sesión: contexto, turnos y velocidad. Funciones puras.
+// Los tipos son mínimos (solo lo que se usa) para poder probar esto sin opencode.
+
+export type Tokens = { input: number; output: number; reasoning: number; cache: { read: number; write: number } }
+
+export type Msg = {
+  type: string
+  status?: string
+  time: { created: number; firstToken?: number; completed?: number }
+  model?: { providerID: string; id: string; variant?: string }
+  tokens?: Tokens
+  native?: unknown
+}
+
+export type Assistant = Msg & { type: "assistant"; tokens: Tokens }
+
+const isAssistant = (m: Msg): m is Assistant => m.type === "assistant" && !!m.tokens
+
+// ---------- contexto ----------
+
+export type ContextPart = { key: string; label: string; value: number }
+
+export type Context = {
+  used: number
+  limit: number
+  pct: number
+  /** Desglose del último paso, en el orden en que se pinta */
+  parts: ContextPart[]
+}
+
+/**
+ * Lo que ocupa el contexto ahora: el último paso del asistente con tokens, siempre que no haya
+ * una compactación completada después (en ese caso el contexto se acaba de vaciar).
+ */
+export function lastUsage(messages: readonly Msg[]): Assistant | undefined {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]
+    if (m.type === "compaction" && m.status === "completed") return undefined
+    if (isAssistant(m)) return m
+  }
+  return undefined
+}
+
+export function contextOf(last: Assistant | undefined, limit: number): Context {
+  const t = last?.tokens
+  const parts: ContextPart[] = t
+    ? [
+        { key: "cacheRead", label: "Historial en caché", value: t.cache.read },
+        { key: "cacheWrite", label: "Escrito en caché", value: t.cache.write },
+        { key: "input", label: "Entrada nueva", value: t.input },
+        { key: "output", label: "Respuesta", value: t.output + t.reasoning },
+      ]
+    : []
+  const used = parts.reduce((sum, p) => sum + p.value, 0)
+  return { used, limit, pct: limit ? Math.min(100, (used / limit) * 100) : 0, parts }
+}
+
+// ---------- turnos ----------
+
+/** Un turno = lo que hace el asistente entre dos mensajes del usuario (puede tener varios pasos) */
+export type Turn = {
+  index: number
+  start: number
+  end?: number
+  steps: number
+  input: number
+  output: number
+  cacheRead: number
+  /** tokens generados (salida + razonamiento) */
+  generated: number
+  /** segundos generando (del primer token al final de cada paso) */
+  genSecs: number
+  model?: { providerID: string; id: string }
+}
+
+export function turnsOf(messages: readonly Msg[]): Turn[] {
+  const turns: Turn[] = []
+  let current: Turn | undefined
+  for (const m of messages) {
+    if (m.type === "user") {
+      current = undefined
+      continue
+    }
+    if (!isAssistant(m)) continue
+    if (!current) {
+      current = {
+        index: turns.length + 1,
+        start: m.time.created,
+        steps: 0,
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        generated: 0,
+        genSecs: 0,
+      }
+      turns.push(current)
+    }
+    const t = m.tokens
+    current.steps++
+    current.input += t.input + t.cache.read + t.cache.write
+    current.output += t.output
+    current.cacheRead += t.cache.read
+    current.end = m.time.completed ?? current.end
+    current.model = m.model ? { providerID: m.model.providerID, id: m.model.id } : current.model
+    const secs = stepSeconds(m)
+    if (secs > 0) {
+      current.genSecs += secs
+      current.generated += t.output + t.reasoning
+    }
+  }
+  return turns
+}
+
+const stepSeconds = (m: Msg) =>
+  m.time.firstToken && m.time.completed ? Math.max(0, (m.time.completed - m.time.firstToken) / 1000) : 0
+
+export const turnSpeed = (t: Turn) => (t.genSecs > 0 ? t.generated / t.genSecs : 0)
+
+/** Media ponderada de la sesión: tokens generados / segundos generando */
+export function averageSpeed(turns: readonly Turn[]) {
+  const gen = turns.reduce((s, t) => s + t.generated, 0)
+  const secs = turns.reduce((s, t) => s + t.genSecs, 0)
+  return secs > 0 ? gen / secs : 0
+}
+
+/** Acierto de caché: lo leído de caché sobre todo lo que entró */
+export const cacheHit = (t?: Tokens) => {
+  if (!t) return 0
+  const total = t.input + t.cache.read + t.cache.write
+  return total ? (t.cache.read / total) * 100 : 0
+}

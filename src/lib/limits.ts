@@ -1,0 +1,101 @@
+// Límites de la suscripción de Claude (ventana de 5 h y semanal). Funciones puras.
+//
+// El proveedor claude-agent de opencode guarda en cada respuesta el último `rate_limit_info` que manda
+// el SDK de Claude Agent (dentro de `native`). Cada evento describe UNA ventana (rateLimitType), así que
+// se guarda el más reciente de cada una por separado.
+
+export type WindowKey = "five_hour" | "seven_day"
+
+export type RawLimit = {
+  status?: string // "allowed" | "allowed_warning" | "rejected"
+  rateLimitType?: string
+  utilization?: number // 0–1 (o 0–100 en algunas versiones)
+  resetsAt?: number // segundos o milisegundos
+  isUsingOverage?: boolean
+  [key: string]: unknown
+}
+
+export type LimitSample = { at: number; info: RawLimit; providerID?: string }
+
+export type Window = {
+  /** % usado (0–100); undefined si el SDK no lo ha mandado */
+  pct?: number
+  resetsAt?: number
+  rejected: boolean
+  warning: boolean
+  overage: boolean
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
+
+/** Busca el rate limit dentro de `native`, esté donde esté el proveedor que lo guardó */
+export function rateLimitIn(native: unknown): RawLimit | undefined {
+  if (!isRecord(native)) return undefined
+  if (isRecord(native.rateLimit)) return native.rateLimit as RawLimit
+  if (isRecord(native.rate_limit_info)) return native.rate_limit_info as RawLimit
+  for (const value of Object.values(native)) {
+    if (isRecord(value) && isRecord(value.rateLimit)) return value.rateLimit as RawLimit
+  }
+  return undefined
+}
+
+/** Ventana a la que pertenece un evento. Los de Opus/Sonnet semanales cuentan como semanal. */
+export const windowKeyOf = (info: RawLimit): WindowKey | undefined => {
+  const type = info.rateLimitType ?? ""
+  if (type === "five_hour") return "five_hour"
+  if (type.startsWith("seven_day")) return "seven_day"
+  return undefined
+}
+
+export function toWindow(info: RawLimit | undefined, now = Date.now()): Window | undefined {
+  if (!info) return undefined
+  const resetsAt = info.resetsAt ? info.resetsAt * (info.resetsAt < 1e12 ? 1000 : 1) : undefined
+  // Si la ventana ya se reinició, el dato guardado no vale: empieza de cero
+  if (resetsAt !== undefined && resetsAt <= now)
+    return { pct: 0, resetsAt: undefined, rejected: false, warning: false, overage: false }
+  const u = info.utilization
+  const pct = typeof u === "number" ? Math.max(0, Math.min(100, u <= 1 ? u * 100 : u)) : undefined
+  return {
+    pct,
+    resetsAt,
+    rejected: info.status === "rejected",
+    warning: info.status === "allowed_warning",
+    overage: !!info.isUsingOverage,
+  }
+}
+
+/**
+ * Las versiones nuevas del SDK mandan todas las ventanas juntas en `unifiedWindows`
+ * ({ five_hour: {utilization, resetsAt, status}, seven_day: {…} }): se separan en una muestra por ventana.
+ */
+export function splitWindows(sample: LimitSample): LimitSample[] {
+  const unified = sample.info.unifiedWindows
+  if (!isRecord(unified)) return [sample]
+  const out: LimitSample[] = []
+  for (const [type, w] of Object.entries(unified)) {
+    if (!isRecord(w)) continue
+    out.push({
+      ...sample,
+      info: {
+        rateLimitType: type,
+        status: typeof w.status === "string" ? w.status : undefined,
+        utilization: typeof w.utilization === "number" ? w.utilization : undefined,
+        resetsAt: typeof w.resetsAt === "number" ? w.resetsAt : undefined,
+        isUsingOverage: sample.info.isUsingOverage,
+      },
+    })
+  }
+  return out.length ? out : [sample]
+}
+
+/** Junta muestras (guardadas + de los mensajes) y se queda con la más reciente de cada ventana */
+export function latestByWindow(samples: Iterable<LimitSample>) {
+  const out: Partial<Record<WindowKey, LimitSample>> = {}
+  for (const s of [...samples].flatMap(splitWindows)) {
+    const key = windowKeyOf(s.info)
+    if (!key) continue
+    const prev = out[key]
+    if (!prev || s.at >= prev.at) out[key] = s
+  }
+  return out
+}

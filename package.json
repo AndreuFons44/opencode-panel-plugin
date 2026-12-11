@@ -1,0 +1,19 @@
+{
+  "name": "usage-hud",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Panel lateral para opencode v2: modelo, contexto, límites de Claude, consumo, velocidad e historial",
+  "exports": {
+    "./tui": "./src/index.tsx"
+  },
+  "devDependencies": {
+    "@opencode/client": "^2.5.1",
+    "@opencode/plugin": "^2.5.1",
+    "@opencode/theme": "^2.5.1",
+    "@opentui/core": "^0.9.17",
+    "@opentui/solid": "^0.9.17",
+    "solid-js": "^2.0.5",
+    "typescript": "^7.0.2"
+  }
+}

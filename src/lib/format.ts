@@ -1,0 +1,82 @@
+// Formato de números, tiempos y barras. Funciones puras, sin dependencias de opencode.
+
+/** 1234 → "1.2k", 2_000_000 → "2M" */
+export const tokens = (value?: number): string => {
+  const v = value ?? 0
+  if (v >= 1_000_000) return `${trim(v / 1_000_000)}M`
+  if (v >= 1_000) return `${trim(v / 1_000)}k`
+  return String(Math.round(v))
+}
+const trim = (v: number) => (v >= 100 ? v.toFixed(0) : v.toFixed(1).replace(/\.0$/, ""))
+
+export const percent = (value: number, digits = 0) => `${value.toFixed(digits)}%`
+
+export const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.min(max, value))
+
+/** Tiempo transcurrido: "12s", "5m", "3h", "2d" */
+export const ago = (ms: number, now = Date.now()): string => {
+  const s = Math.max(0, Math.round((now - ms) / 1000))
+  if (s < 60) return `${s}s`
+  if (s < 3600) return `${Math.round(s / 60)}m`
+  if (s < 86400) return `${Math.round(s / 3600)}h`
+  return `${Math.round(s / 86400)}d`
+}
+
+const DAYS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"]
+const pad = (v: number) => String(v).padStart(2, "0")
+
+/** Hasta un momento futuro: "en 42m", "en 2h 05m", o "lun 14:00" si queda más de un día */
+export const until = (ms: number | undefined, now = Date.now()): string => {
+  if (!ms) return ""
+  const mins = Math.max(0, Math.round((ms - now) / 60000))
+  if (mins < 60) return `en ${mins}m`
+  if (mins < 24 * 60) return `en ${Math.floor(mins / 60)}h ${pad(mins % 60)}m`
+  const d = new Date(ms)
+  return `${DAYS[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+/** Duración en segundos: "42s", "1m 10s", "2h 05m" */
+export const duration = (secs: number): string => {
+  const s = Math.round(secs)
+  if (s < 60) return `${s}s`
+  if (s < 3600) return `${Math.floor(s / 60)}m ${pad(s % 60)}s`
+  return `${Math.floor(s / 3600)}h ${pad(Math.floor((s % 3600) / 60))}m`
+}
+
+/** Velocidad en tok/s con un decimal si es pequeña */
+export const speed = (value: number) => (value >= 100 ? value.toFixed(0) : value.toFixed(1))
+
+// ---------- barras ----------
+
+/** Barra de progreso estilo Claude Code: bloques llenos + medio bloque + vacío */
+export const progress = (pct: number, width: number) => {
+  const cells = (clamp(pct) / 100) * width
+  const full = Math.floor(cells)
+  const half = cells - full >= 0.5 && full < width ? 1 : 0
+  return { full: "█".repeat(full) + (half ? "▌" : ""), empty: " ".repeat(Math.max(0, width - full - half)) }
+}
+
+/**
+ * Reparte `width` celdas entre segmentos según su valor sobre `total`.
+ * Cada segmento con valor > 0 recibe al menos 1 celda; nunca se pasa del ancho.
+ */
+export const segments = <T extends { value: number }>(items: readonly T[], total: number, width: number) => {
+  const out: (T & { cells: number })[] = []
+  let used = 0
+  if (total <= 0) return { parts: out, free: width }
+  for (const item of items) {
+    if (item.value <= 0) continue
+    const cells = Math.min(width - used, Math.max(1, Math.round((item.value / total) * width)))
+    if (cells <= 0) break
+    out.push({ ...item, cells })
+    used += cells
+  }
+  return { parts: out, free: width - used }
+}
+
+const SPARK = "▁▂▃▄▅▆▇█"
+/** Minigráfico de barras: ▁▃▅█ */
+export const sparkline = (values: readonly number[]) => {
+  const max = Math.max(1, ...values)
+  return values.map((v) => SPARK[Math.min(SPARK.length - 1, Math.floor((v / max) * (SPARK.length - 1)))]).join("")
+}
