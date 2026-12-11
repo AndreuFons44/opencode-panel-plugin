@@ -100,3 +100,10 @@ export const share = (value: number, total: number) => {
 export const LEVELS = { warn: 60, crit: 85 }
 export type Level = "ok" | "warn" | "crit"
 export const levelOf = (pct: number): Level => (pct >= LEVELS.crit ? "crit" : pct >= LEVELS.warn ? "warn" : "ok")
+
+/**
+ * Recorta `text` para que quepa en una fila de `width` columnas junto a lo demás que va en ella
+ * (prefijos como "✓ " o "  └ ", el valor de la derecha…), dejando un espacio de separación.
+ */
+export const fit = (text: string, width: number, ...rest: string[]) =>
+  clip(text, Math.max(1, width - rest.reduce((n, s) => n + s.length, 0) - 1))

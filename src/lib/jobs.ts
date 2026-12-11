@@ -1,6 +1,6 @@
 // Tareas en segundo plano (subagentes, shells, codemode, imagen, vídeo). Funciones puras.
 
-import { duration } from "./format.ts"
+import { ago, duration } from "./format.ts"
 export type JobLike = {
   id: string
   kind: string
@@ -238,3 +238,14 @@ export function endSummary(node: JobNode, max: number): Piece[] {
 
 /** "☐ tareas 2/5 · quedan 3" (lista de tareas de un subagente) */
 export const todosLeftText = (t: { done: number; total: number }) => `☐ tareas ${t.done}/${t.total} · quedan ${t.total - t.done}`
+
+/** Terminada sin nada dentro (un comando suelto): su duración va en la misma línea, sin "└" aparte */
+export const inlineDuration = (node: JobNode) => !node.running && !node.children.length && !node.activity?.tools
+
+/** Lo de la derecha de una tarea: "↻ 34s" · "hace 24s" · "6s · hace 18s" · "59s · cancelada 42s" */
+export function stateText(node: JobNode, now: number): string {
+  if (node.running) return `↻ ${duration(Math.max(0, (now - node.started) / 1000))}`
+  const when = `${node.state === "cancelled" ? "cancelada" : "hace"} ${ago(node.ended ?? now, now)}`
+  const time = node.ended ? duration(Math.max(0, (node.ended - node.started) / 1000)) : ""
+  return inlineDuration(node) && time ? `${time} · ${when}` : when
+}

@@ -2,10 +2,10 @@
 // Skills activadas en la sesión, la más reciente arriba.
 
 import { For } from "solid-js"
-import { ago } from "../../lib/format"
+import { ago, fit } from "../../lib/format"
 import type { Snapshot } from "../../data/snapshot"
 import { Note, Title, theme } from "../parts"
-import { CATEGORY_COLORS } from "../style"
+import { CATEGORY_COLORS, WIDTH } from "../style"
 
 export const Skills = (props: { s: Snapshot }) => {
   const k = () => props.s.skills
@@ -18,7 +18,7 @@ export const Skills = (props: { s: Snapshot }) => {
           <box flexDirection="row" justifyContent="space-between">
             <text>
               <span style={{ fg: CATEGORY_COLORS.skills }}>✦ </span>
-              <span style={{ fg: i() === 0 ? theme().text.base : theme().text.muted }}>{skill.name}</span>
+              <span style={{ fg: i() === 0 ? theme().text.base : theme().text.muted }}>{fit(skill.name, WIDTH, "✦ ", `hace ${ago(skill.at)}`)}</span>
             </text>
             <text fg={theme().text.faint}>hace {ago(skill.at)}</text>
           </box>

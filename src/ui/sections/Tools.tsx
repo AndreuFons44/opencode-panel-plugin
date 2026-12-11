@@ -3,10 +3,11 @@
 // (errores en rojo). Las llamadas a servidores MCP se cuentan en la sección MCP.
 
 import { createSignal, For, onCleanup } from "solid-js"
-import { duration } from "../../lib/format"
+import { duration, fit } from "../../lib/format"
 import type { ToolCount } from "../../lib/tools"
 import type { Snapshot } from "../../data/snapshot"
 import { Note, Title, theme } from "../parts"
+import { WIDTH } from "../style"
 
 /** "×3" y, si hubo errores, " ✗1" en rojo */
 const Count = (props: { item: ToolCount }) => (
@@ -15,6 +16,9 @@ const Count = (props: { item: ToolCount }) => (
     {props.item.errors ? <span style={{ fg: theme().text.feedback.error.base }}>{` ✗${props.item.errors}`}</span> : null}
   </text>
 )
+
+/** Lo que ocupa Count, para recortar el nombre a lo que quede */
+const countText = (item: ToolCount) => `×${item.count}${item.errors ? ` ✗${item.errors}` : ""}`
 
 export const Tools = (props: { s: Snapshot }) => {
   const u = () => props.s.tools
@@ -25,21 +29,22 @@ export const Tools = (props: { s: Snapshot }) => {
   const [now, setNow] = createSignal(Date.now())
   const timer = setInterval(() => setNow(Date.now()), 1000)
   onCleanup(() => clearInterval(timer))
+  const runningTime = () => (u().running ? `↻ ${duration(Math.max(0, (now() - u().running!.since) / 1000))}` : "")
 
   return (
     <box flexDirection="column">
       <Title label="Herramientas" right={`${total()} ${total() === 1 ? "llamada" : "llamadas"}`} />
       {u().running ? (
         <box flexDirection="row" justifyContent="space-between">
-          <text fg={accent()}>◉ {u().running!.name}</text>
-          <text fg={accent()}>↻ {duration(Math.max(0, (now() - u().running!.since) / 1000))}</text>
+          <text fg={accent()}>◉ {fit(u().running!.name, WIDTH, "◉ ", runningTime())}</text>
+          <text fg={accent()}>{runningTime()}</text>
         </box>
       ) : null}
       {total() === 0 && !u().running ? <Note>Ninguna usada en esta sesión</Note> : null}
       <For each={u().tools}>
         {(item) => (
           <box flexDirection="row" justifyContent="space-between">
-            <text fg={theme().text.muted}>{item.name}</text>
+            <text fg={theme().text.muted}>{fit(item.name, WIDTH, countText(item))}</text>
             <Count item={item} />
           </box>
         )}

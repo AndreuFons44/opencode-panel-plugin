@@ -6,7 +6,7 @@
 // Si opencode no da el desglose (API experimental), se usa el reparto por tipo de token.
 
 import { For } from "solid-js"
-import { clip, share, tokens } from "../../lib/format"
+import { fit, share, tokens } from "../../lib/format"
 import { compactionNote, contextBar, contextTitle, usedPct, type Detail } from "../../lib/context-buckets"
 import type { Snapshot } from "../../data/snapshot"
 import { Title, theme } from "../parts"
@@ -29,7 +29,7 @@ const Legend = (props: { color: any; label: string; value: number; limit: number
     <For each={props.details ?? []}>
       {(d) => (
         <box flexDirection="row" justifyContent="space-between">
-          <text fg={theme().text.faint}>{`  └ ${clip(d.label, WIDTH - 10)}`}</text>
+          <text fg={theme().text.faint}>{`  └ ${fit(d.label, WIDTH, "  └ ", d.tokens !== undefined ? tokens(d.tokens) : "")}`}</text>
           <text fg={theme().text.faint}>{d.tokens !== undefined ? tokens(d.tokens) : ""}</text>
         </box>
       )}

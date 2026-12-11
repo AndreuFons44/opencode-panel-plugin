@@ -6,7 +6,9 @@ import {
   doneChildren,
   endSummary,
   FINISHED_MS,
+  inlineDuration,
   inputSummary,
+  stateText,
   jobRow,
   jobTree,
   piecesText,
@@ -196,5 +198,26 @@ describe("lo que pinta la sección En segundo plano", () => {
   })
   test("tareas que le quedan a un subagente", () => {
     assert.equal(todosLeftText({ done: 2, total: 5 }), "☐ tareas 2/5 · quedan 3")
+  })
+})
+
+describe("lo de la derecha de cada tarea", () => {
+  test("un comando suelto terminado lleva su duración en la misma línea", () => {
+    const [n] = jobTree([], [done({ ...shell("1"), time: { started: NOW - 26_000 } }, 18_000)], NOW)
+    assert.equal(inlineDuration(n), true)
+    assert.equal(stateText(n, NOW), "8s · hace 18s")
+  })
+  test("cancelado: duración y cuándo se canceló", () => {
+    const [n] = jobTree([], [done({ ...shell("1"), time: { started: NOW - 101_000 } }, 42_000, "cancelled")], NOW)
+    assert.equal(stateText(n, NOW), "59s · cancelada 42s")
+  })
+  test("un subagente con cosas dentro deja el resumen para su línea └", () => {
+    const n = jobTree([], [done({ ...sub("a"), activity: { doing: "", tools: 3 } }, 24_000)], NOW)[0]
+    assert.equal(inlineDuration(n), false)
+    assert.equal(stateText(n, NOW), "hace 24s")
+  })
+  test("corriendo: el contador", () => {
+    const [n] = jobTree([{ ...shell("1"), time: { started: NOW - 34_000 } }], [], NOW)
+    assert.equal(stateText(n, NOW), "↻ 34s")
   })
 })

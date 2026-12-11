@@ -5,7 +5,7 @@
 // queda una línea de resumen durante unos minutos y luego la sección se quita.
 
 import { createSignal, For, onCleanup } from "solid-js"
-import { clip, duration } from "../../lib/format"
+import { clip, duration, fit } from "../../lib/format"
 import {
   finishedText,
   hiddenDoneText,
@@ -19,9 +19,6 @@ import {
 import type { Snapshot } from "../../data/snapshot"
 import { Title, theme } from "../parts"
 import { WIDTH } from "../style"
-
-// Tachado de opentui (STRIKETHROUGH de TextAttributes); en número para no depender de @opentui/core
-const STRIKETHROUGH = 128
 
 /** Hay lista que enseñar (las terminadas solo unos minutos) */
 export const hasTodos = (s: Snapshot) => todosVisible(s.todos, Date.now())
@@ -41,15 +38,15 @@ const TodoBar = (props: { todos: readonly Todo[] }) => {
 
 const TodoLine = (props: { todo: Todo; since?: number; now: number }) => {
   const t = () => props.todo
+  const timer = () => (props.since ? `↻ ${duration(Math.max(0, (props.now - props.since) / 1000))}` : "")
+  const struck = () => t().status === "completed" || t().status === "cancelled"
   return t().status === "in_progress" ? (
     <box flexDirection="row" justifyContent="space-between">
       <text>
         <span style={{ fg: theme().text.feedback.info.base }}>▸ </span>
-        <span style={{ fg: theme().text.base }}>{clip(t().content, WIDTH - 11)}</span>
+        <span style={{ fg: theme().text.base }}>{fit(t().content, WIDTH, "▸ ", timer())}</span>
       </text>
-      {props.since ? (
-        <text fg={theme().text.feedback.info.base}>↻ {duration(Math.max(0, (props.now - props.since) / 1000))}</text>
-      ) : null}
+      {timer() ? <text fg={theme().text.feedback.info.base}>{timer()}</text> : null}
     </box>
   ) : (
     <text>
@@ -65,12 +62,8 @@ const TodoLine = (props: { todo: Todo; since?: number; now: number }) => {
       >
         {t().status === "completed" ? "✓ " : t().status === "cancelled" ? "■ " : "○ "}
       </span>
-      <span
-        style={{
-          fg: theme().text.muted,
-          attributes: t().status === "completed" || t().status === "cancelled" ? STRIKETHROUGH : undefined,
-        }}
-      >
+      {/* opentui solo tacha si el estilo lleva strikethrough: true (no lee un número de atributos) */}
+      <span style={{ fg: theme().text.muted, strikethrough: struck() }}>
         {clip(t().content, WIDTH - 2)}
       </span>
     </text>

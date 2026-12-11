@@ -4,8 +4,18 @@
 // terminadas se quedan un minuto con ✓ / ✗ / ■ y su resumen. Sin nada que enseñar, no se pinta.
 
 import { createSignal, For, onCleanup } from "solid-js"
-import { ago, clip, duration, plural } from "../../lib/format"
-import { doneChildren, endSummary, hasJobRows, jobTree, todosLeftText, type JobNode, type JobState } from "../../lib/jobs"
+import { clip, fit, plural } from "../../lib/format"
+import {
+  doneChildren,
+  endSummary,
+  hasJobRows,
+  inlineDuration,
+  jobTree,
+  stateText,
+  todosLeftText,
+  type JobNode,
+  type JobState,
+} from "../../lib/jobs"
 import type { Snapshot } from "../../data/snapshot"
 import { Pieces, Title, theme } from "../parts"
 import { CATEGORY_COLORS, WIDTH } from "../style"
@@ -35,7 +45,10 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
   const n = () => props.node
   const color = () => KIND_COLOR[n().kind] ?? theme().text.base
   const lead = () => pad(props.depth)
-  const nameMax = () => WIDTH - 12 - props.depth * 2
+  const icon = () => (n().running ? "◉" : ICON[n().state as Exclude<JobState, "running">])
+  // Lo de la derecha manda: el nombre se recorta a lo que quede en la fila
+  const right = () => stateText(n(), props.now)
+  const tools = () => (n().activity?.tools ? `${n().activity!.tools} herram.` : "")
   const runningKids = () => n().children.filter((c) => c.running)
   const doneKids = () => n().children.filter((c) => !c.running)
 
@@ -47,19 +60,13 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
       <box flexDirection="row" justifyContent="space-between">
         <text>
           <span style={{ fg: n().running ? color() : stateColor(n().state) }}>
-            {`${lead()}${n().running ? "◉" : ICON[n().state as Exclude<JobState, "running">]} `}
+            {`${lead()}${icon()} `}
           </span>
           <span style={{ fg: n().running && props.depth === 0 ? theme().text.base : theme().text.muted }}>
-            {clip(n().name, nameMax())}
+            {fit(n().name, WIDTH, `${lead()}${icon()} `, right())}
           </span>
         </text>
-        {n().running ? (
-          <text fg={color()}>↻ {duration(Math.max(0, (props.now - n().started) / 1000))}</text>
-        ) : n().state === "cancelled" ? (
-          <text fg={theme().text.faint}>cancelada · {ago(n().ended ?? props.now, props.now)}</text>
-        ) : (
-          <text fg={theme().text.faint}>hace {ago(n().ended ?? props.now, props.now)}</text>
-        )}
+        <text fg={n().running ? color() : theme().text.faint}>{right()}</text>
       </box>
 
       {/* Encargo (solo las principales que corren, para no repetir en cada nivel) */}
@@ -72,16 +79,16 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
         <box flexDirection="row" justifyContent="space-between">
           <text>
             <span style={{ fg: color() }}>{`${lead()}  ⟳ `}</span>
-            <span style={{ fg: theme().text.muted }}>{clip(n().activity!.doing, WIDTH - 16 - props.depth * 2)}</span>
+            <span style={{ fg: theme().text.muted }}>{fit(n().activity!.doing, WIDTH, `${lead()}  ⟳ `, tools())}</span>
           </text>
-          <text fg={theme().text.faint}>{n().activity!.tools ? `${n().activity!.tools} herram.` : ""}</text>
+          <text fg={theme().text.faint}>{tools()}</text>
         </box>
       ) : null}
 
       {/* Lo que le queda, si se ha hecho una lista de tareas */}
       {n().running && n().activity?.todos ? (
         <text fg={theme().text.faint}>
-          {`${lead()}  ${todosLeftText(n().activity!.todos!)}`}
+          {clip(`${lead()}  ${todosLeftText(n().activity!.todos!)}`, WIDTH)}
         </text>
       ) : null}
 
@@ -91,7 +98,7 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
           <For each={runningKids()}>{(c) => <JobLine node={c} now={props.now} depth={props.depth + 1} />}</For>
           {doneKids().length ? <Pieces lead={pad(props.depth + 1)} pieces={doneChildren(doneKids())} /> : null}
         </box>
-      ) : summary().length ? (
+      ) : !inlineDuration(n()) && summary().length ? (
         <Pieces lead={`${lead()}  └ `} pieces={summary()} />
       ) : null}
     </box>

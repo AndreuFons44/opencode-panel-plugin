@@ -3,7 +3,7 @@
 // cuántas veces se ha usado en la sesión y, debajo, las funciones usadas o el error.
 
 import { For } from "solid-js"
-import { clip } from "../../lib/format"
+import { clip, fit } from "../../lib/format"
 import { connectedText, toolsLine, usageText, type McpRow, type McpState } from "../../lib/mcp"
 import type { Snapshot } from "../../data/snapshot"
 import { Title, theme } from "../parts"
@@ -20,12 +20,14 @@ const LOOK: Record<McpState, { icon: string; label: string; color: (t: Theme) =>
 const Server = (props: { row: McpRow }) => {
   const look = () => LOOK[props.row.state]
   const on = () => props.row.state === "connected"
+  // Lo que va a la derecha (usos y errores, o el estado): el nombre se recorta a lo que quede
+  const right = () => (on() ? `${usageText(props.row)}${props.row.errors ? ` ✗${props.row.errors}` : ""}` : look().label)
   return (
     <box flexDirection="column">
       <box flexDirection="row" justifyContent="space-between">
         <text>
           <span style={{ fg: look().color(theme()) }}>{`${look().icon} `}</span>
-          <span style={{ fg: on() ? theme().text.base : theme().text.muted }}>{clip(props.row.name, WIDTH - 16)}</span>
+          <span style={{ fg: on() ? theme().text.base : theme().text.muted }}>{fit(props.row.name, WIDTH, `${look().icon} `, right())}</span>
         </text>
         {on() ? (
           <text>

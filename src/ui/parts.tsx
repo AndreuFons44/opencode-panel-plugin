@@ -3,7 +3,7 @@
 
 import type { Plugin } from "@opencode/plugin/tui"
 import { For } from "solid-js"
-import { progress } from "../lib/format"
+import { fit, progress } from "../lib/format"
 import type { Piece } from "../lib/jobs"
 import { WIDTH, type Theme } from "./style"
 
@@ -28,7 +28,7 @@ export const Title = (props: { label: string; right?: string; rightColor?: Color
 export const Row = (props: { label: string; value: string; color?: Color }) => (
   <box flexDirection="row" justifyContent="space-between">
     <text fg={theme().text.muted}>{props.label}</text>
-    <text fg={props.color ?? theme().text.base}>{props.value}</text>
+    <text fg={props.color ?? theme().text.base}>{fit(props.value, WIDTH, props.label)}</text>
   </box>
 )
 

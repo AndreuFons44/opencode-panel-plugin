@@ -4,6 +4,7 @@ import {
   ago,
   clamp,
   clip,
+  fit,
   duration,
   levelOf,
   percent,
@@ -148,5 +149,24 @@ describe("textos", () => {
     assert.equal(levelOf(60), "warn")
     assert.equal(levelOf(84.9), "warn")
     assert.equal(levelOf(85), "crit")
+  })
+})
+
+describe("fit: que todo quepa en una fila", () => {
+  const W = 34
+  const long = "Start-Sleep -Seconds 300; Write-Output 'esto es un comando larguísimo'"
+  test("con cualquier cosa a la derecha, la fila no pasa del ancho", () => {
+    for (const right of ["", "6s", "hace 18s", "59s · cancelada 42s", "1h 2m · cancelada 59m", "×12 usos ✗3"]) {
+      for (const lead of ["", "✓ ", "    ■ ", "  └ "]) {
+        const row = `${lead}${fit(long, W, lead, right)} ${right}`
+        assert.ok(row.length <= W, `${JSON.stringify(row)} (${row.length})`)
+      }
+    }
+  })
+  test("lo que ya cabe no se toca", () => {
+    assert.equal(fit("General", 34, "✓ ", "hace 24s"), "General")
+  })
+  test("aunque no quede sitio, deja al menos una letra y …", () => {
+    assert.equal(fit("General", 10, "x".repeat(20)), "G…")
   })
 })
