@@ -5,18 +5,43 @@ import type { Plugin } from "@opencode/plugin/tui"
 import { For } from "solid-js"
 import { fit, progress } from "../lib/format"
 import type { Piece } from "../lib/jobs"
+import type { Settings } from "../data/settings-store"
+import { SECTION_DEFS } from "../lib/settings"
 import { WIDTH, type Theme } from "./style"
 
 type Color = Theme["text"]["base"] | string
 
 // El contexto del plugin se fija una vez en setup(); las piezas leen el tema de aquí.
 let current: Plugin.Context | undefined
-export const bindContext = (ctx: Plugin.Context) => (current = ctx)
+let currentSettings: Settings | undefined
+export const bindContext = (ctx: Plugin.Context, settings: Settings) => {
+  current = ctx
+  currentSettings = settings
+}
 export const theme = (): Theme => current!.theme
+/** El contexto del plugin (diálogos, teclas…) */
+export const pluginContext = (): Plugin.Context => current!
+/** Los ajustes del panel */
+export const settings = (): Settings => currentSettings!
 
-/** Título de sección con un dato opcional a la derecha */
+// Abre el menú de ajustes en una sección (lo fija index.tsx, para no importar el menú desde aquí)
+let menuOpener: ((section?: string) => void) | undefined
+export const bindMenu = (open: (section?: string) => void) => (menuOpener = open)
+
+/** El id de sección cuyo título es este (para que clicar en el título abra sus ajustes) */
+const sectionByTitle = (label: string) => SECTION_DEFS.find((d) => d.title === label)?.id
+
+/** Título de sección con un dato opcional a la derecha. Clic: abre los ajustes de la sección */
 export const Title = (props: { label: string; right?: string; rightColor?: Color }) => (
-  <box flexDirection="row" justifyContent="space-between" paddingTop={1}>
+  <box
+    flexDirection="row"
+    justifyContent="space-between"
+    paddingTop={1}
+    onMouseUp={() => {
+      const id = sectionByTitle(props.label)
+      if (id) menuOpener?.(id)
+    }}
+  >
     <text fg={theme().text.base}>
       <b>{props.label}</b>
     </text>

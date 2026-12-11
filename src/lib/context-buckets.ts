@@ -17,8 +17,10 @@ export type ContextUsage = {
   buckets: UsageBucket[]
 }
 
-export type Detail = { label: string; tokens?: number }
-export type Category = { key: string; label: string; tokens: number; count: number; details: Detail[] }
+/** Una fila de detalle. `more`: es el resumen "y N más" (lo demás está en Category.all) */
+export type Detail = { label: string; tokens?: number; more?: boolean }
+/** details: lo que se enseña en el panel (recortado); all: todo lo que ha mandado opencode */
+export type Category = { key: string; label: string; tokens: number; count: number; details: Detail[]; all: Detail[] }
 
 /** Categoría que se enseña → ids de opencode que la forman. El orden es el de la barra (como Claude Code). */
 const CATEGORIES: { key: string; label: string; ids: string[] }[] = [
@@ -98,16 +100,17 @@ function detailsOf(
     default:
       out = []
   }
-  // En las de archivos, opencode manda solo los más grandes: el resto se resume en "y N más"
-  if (key === "memory" || key === "files" || key === "agents") {
-    const total = Math.max(count, out.length)
-    if (total > MAX_DETAILS) {
-      const shown = out.slice(0, MAX_DETAILS - 1)
-      const rest = tokens - shown.reduce((s, d) => s + (d.tokens ?? 0), 0)
-      out = [...shown, { label: `y ${total - shown.length} más`, tokens: rest > 0 ? rest : undefined }]
-    }
-  }
   return out
+}
+
+/** En las de archivos, opencode manda solo los más grandes: en el panel el resto se resume en "y N más" */
+function shortDetails(key: string, all: Detail[], tokens: number, count: number): Detail[] {
+  if (key !== "memory" && key !== "files" && key !== "agents") return all
+  const total = Math.max(count, all.length)
+  if (total <= MAX_DETAILS) return all
+  const shown = all.slice(0, MAX_DETAILS - 1)
+  const rest = tokens - shown.reduce((s, d) => s + (d.tokens ?? 0), 0)
+  return [...shown, { label: `y ${total - shown.length} más`, tokens: rest > 0 ? rest : undefined, more: true }]
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -146,20 +149,9 @@ export function categoriesOf(usage: ContextUsage, mcpServers: readonly string[] 
   const out: Category[] = CATEGORIES.map((c) => {
     const parts = buckets.filter((b) => c.ids.includes(b.id))
     const tokens = parts.reduce((s, b) => s + b.tokens, 0)
-    return {
-      key: c.key,
-      label: c.label,
-      tokens,
-      count: parts.reduce((s, b) => s + b.count, 0),
-      details: detailsOf(
-        c.key,
-        parts.flatMap((b) => b.items),
-        tokens,
-        parts.reduce((s, b) => s + b.count, 0),
-        mcpServers,
-        usage.skillsOffered,
-      ),
-    }
+    const count = parts.reduce((s, b) => s + b.count, 0)
+    const all = detailsOf(c.key, parts.flatMap((b) => b.items), tokens, count, mcpServers, usage.skillsOffered)
+    return { key: c.key, label: c.label, tokens, count, details: shortDetails(c.key, all, tokens, count), all }
   })
   // Lo que opencode añada en el futuro y no conozcamos va a "Otros", para que la suma cuadre
   const other = buckets.filter((b) => !known.has(b.id))
@@ -170,6 +162,7 @@ export function categoriesOf(usage: ContextUsage, mcpServers: readonly string[] 
       tokens: other.reduce((s, b) => s + b.tokens, 0),
       count: other.reduce((s, b) => s + b.count, 0),
       details: [],
+      all: [],
     })
   return out.filter((c) => c.tokens > 0)
 }

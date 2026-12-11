@@ -44,7 +44,7 @@ está pasando ahora (segundo plano y tareas). Las marcadas con *(si hay)* solo s
 | Sección | Qué muestra |
 | --- | --- |
 | **Cabecera y Modelo** | Empresa, modelo, proveedor y nivel de esfuerzo. |
-| **Contexto** | Barra y desglose por categorías al estilo `/context` de Claude Code (prompt del sistema, herramientas, MCP, memoria, skills, mensajes…), espacio libre, reserva y a partir de cuánto se compacta. `≈` cuando el desglose es estimado. |
+| **Contexto** | Barra y desglose por categorías al estilo `/context` de Claude Code (prompt del sistema, herramientas, MCP, memoria, skills, mensajes…), espacio libre, reserva y a partir de cuánto se compacta. `≈` cuando el desglose es estimado. Barra normal, fina u oculta; el detalle de cada categoría, oculto, desplegable con un clic o siempre abierto (ver **Ajustes**). |
 | **Herramientas** | Llamadas por herramienta, errores y la que se está ejecutando. |
 | **MCP** *(si hay)* | Estado de cada servidor (conectado, fallo, pide login…) y cuántas veces se ha usado cada herramienta. |
 | **Skills** | Las activadas en la sesión. |
@@ -52,6 +52,36 @@ está pasando ahora (segundo plano y tareas). Las marcadas con *(si hay)* solo s
 | **Consumo, Velocidad e Historial** | Tokens de la sesión, acierto de caché, tokens/s y los últimos turnos. |
 | **En segundo plano** *(si hay)* | Subagentes y comandos lanzados en segundo plano. Cada subagente muestra en qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea. |
 | **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso resaltada, hechas y canceladas tachadas; el texto largo baja de línea. Las listas largas se recortan sin perder la tarea en curso. |
+
+## Ajustes
+
+Escribe `/hud` en opencode (o búscalo en la paleta de comandos), o haz clic en el título de una sección.
+
+```
+Ajustes del panel             → Secciones y orden · una entrada por sección
+Ajustes › Contexto            → Mostrar sección · Barra · Desglose · Detalle · …
+Contexto › Barra              → normal · fina · sin barra
+```
+
+- **Teclas:** ↑↓ moverse, Enter (o →) entrar o elegir, Esc (o ←) volver, `r` restablecer (todo, la
+  disposición o la sección, según la pantalla). Con el ratón, clic en una fila; clic fuera cierra.
+- **Secciones y orden:** todas las secciones salen, también las apagadas (`[✓]` se ve, `[ ]` no).
+  Espacio para ver u ocultar, shift+↑↓ para moverla.
+- Lo cambiado respecto a lo de serie se marca con ●. Los cambios se ven al momento.
+- **Se guarda solo** con el almacenamiento de plugins de opencode: sigue igual al cerrar y volver a
+  abrir opencode, y se sincroniza entre ventanas abiertas.
+
+Opciones de **Contexto**:
+
+| Opción | Valores (de serie, el primero) |
+| --- | --- |
+| Barra | normal · fina · sin barra |
+| Desglose | con desglose · sin desglose |
+| Detalle | oculto · desplegable (clic en la categoría ▸/▾) · siempre abierto |
+| Libre y reserva | se ven · ocultas |
+| Nota de compactación | se ve · oculta |
+
+En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha mandado opencode.
 
 ## Requisitos
 
@@ -98,11 +128,13 @@ npm run typecheck  # comprueba los tipos del plugin y de los tests
 ```
 
 Los tests están en `test/` y prueban las funciones puras de `src/lib/` (formato, límites, contexto,
-herramientas, MCP, segundo plano, tareas…). Usan el ejecutor de tests de Node, que corre TypeScript
+herramientas, MCP, segundo plano, tareas, ajustes y menú…). Usan el ejecutor de tests de Node, que corre TypeScript
 directamente: hace falta **Node 22.18 o superior** y ningún paquete más.
 
 No copies `node_modules` a la carpeta de plugins: opencode pone su propio Solid y OpenTUI.
-Para cambiar el orden o quitar una sección, edita la lista `SECTIONS` de `src/ui/Panel.tsx`.
+Los ajustes salen de una sola lista, `SECTION_DEFS` en `src/lib/settings.ts` (secciones, orden y si
+se ven de serie, y las opciones de cada una). El menú `/hud` se genera a partir de ella: para añadir
+una opción basta con añadirla ahí y leerla en su sección.
 
 ### Estructura
 
@@ -119,14 +151,18 @@ src/
 │  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
 │  ├─ mcp.ts            estado y uso de cada servidor MCP
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
+│  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
+│  ├─ menu.ts           lo que enseña cada pantalla del menú /hud
 │  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
 ├─ data/
 │  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
 │  ├─ context-usage.ts  pide a opencode el desglose del contexto (API experimental)
 │  ├─ jobs-store.ts     recuerda media hora las tareas terminadas (para los resúmenes)
+│  ├─ settings-store.ts guarda los ajustes con opencode (en disco, entre sesiones)
 │  └─ limits-store.ts   guarda en disco el último dato de cada ventana de límites
 └─ ui/
-   ├─ Panel.tsx         orden de secciones (lista SECTIONS)
+   ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
+   ├─ menu/             menú /hud y diálogo de detalle del contexto
    ├─ parts.tsx         Title, Row, Note, Bar
    ├─ style.ts          ancho, colores y umbrales
    └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)

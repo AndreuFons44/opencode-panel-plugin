@@ -1,0 +1,131 @@
+import { describe, test } from "node:test"
+import assert from "node:assert/strict"
+import {
+  changes,
+  clean,
+  defaults,
+  labelOf,
+  mergeOrder,
+  move,
+  orderChanged,
+  resetLayout,
+  resetSection,
+  resolve,
+  SECTION_DEFS,
+  sectionHint,
+  setOn,
+  setValue,
+  type SectionDef,
+} from "../src/lib/settings.ts"
+
+const ids = SECTION_DEFS.map((d) => d.id)
+
+describe("capas", () => {
+  test("sin nada guardado, todo como de serie", () => {
+    const r = resolve([])
+    assert.deepEqual(r.order, ids)
+    assert.equal(r.on.context, true)
+    assert.equal(r.values.context.bar, "normal")
+    assert.equal(r.values.context.details, "hidden")
+  })
+  test("lo guardado manda sobre el archivo, y el archivo sobre lo de serie", () => {
+    const file = { values: { context: { bar: "thin", legend: "hidden" } }, on: { mcp: false } }
+    const saved = { values: { context: { bar: "hidden" } } }
+    const r = resolve([file, saved])
+    assert.equal(r.values.context.bar, "hidden")
+    assert.equal(r.values.context.legend, "hidden")
+    assert.equal(r.on.mcp, false)
+  })
+})
+
+describe("clean: lo leído de fuera", () => {
+  test("se queda solo con secciones, opciones y valores que existen", () => {
+    const c = clean({
+      order: ["todos", "rara", "todos", 7, "model"],
+      on: { mcp: false, rara: true, tools: "no" },
+      values: { context: { bar: "thin", details: "inventado", vieja: "x" }, rara: { a: "b" } },
+    })
+    assert.deepEqual(c, { order: ["todos", "model"], on: { mcp: false }, values: { context: { bar: "thin" } } })
+  })
+  test("cualquier cosa que no sea un objeto da vacío", () => {
+    for (const raw of [undefined, null, 3, "x", []]) assert.deepEqual(clean(raw), {})
+  })
+})
+
+describe("orden", () => {
+  const def = ["a", "b", "c", "d"]
+  test("el elegido se respeta", () => {
+    assert.deepEqual(mergeOrder(def, ["d", "c", "b", "a"]), ["d", "c", "b", "a"])
+  })
+  test("una sección nueva entra en su sitio de serie, sin desordenar lo elegido", () => {
+    assert.deepEqual(mergeOrder(def, ["c", "a", "d"]), ["c", "a", "b", "d"])
+    assert.deepEqual(mergeOrder(def, ["d", "c", "b"]), ["a", "d", "c", "b"])
+  })
+  test("mover arriba y abajo, sin salirse de la lista", () => {
+    const r = resolve([])
+    const s = move({}, r, "todos", -1)
+    const r2 = resolve([s])
+    assert.deepEqual(r2.order.slice(-2), ["todos", "background"])
+    assert.deepEqual(move({}, r, "model", -1), {})
+    assert.deepEqual(move({}, r, "todos", 1), {})
+    assert.equal(orderChanged(r2, r), true)
+  })
+})
+
+describe("cambios", () => {
+  const base = resolve([])
+  test("volver al valor de partida deja de guardarlo", () => {
+    let s = setValue({}, base, "context", "bar", "thin")
+    assert.deepEqual(s.values, { context: { bar: "thin" } })
+    s = setValue(s, base, "context", "bar", "normal")
+    assert.deepEqual(s.values, {})
+  })
+  test("apagar y volver a encender", () => {
+    let s = setOn({}, base, "mcp", false)
+    assert.deepEqual(s.on, { mcp: false })
+    s = setOn(s, base, "mcp", true)
+    assert.deepEqual(s.on, {})
+  })
+  test("restablecer una sección no toca las demás ni el orden", () => {
+    const s0 = move(setValue(setOn({}, base, "mcp", false), base, "context", "bar", "thin"), base, "todos", -1)
+    const s = resetSection(s0, "context")
+    assert.equal(resolve([s]).values.context.bar, "normal")
+    assert.equal(resolve([s]).on.mcp, false)
+    assert.ok(s.order)
+  })
+  test("restablecer la disposición deja las opciones", () => {
+    const s = resetLayout({ order: ["todos"], on: { mcp: false }, values: { context: { bar: "thin" } } })
+    assert.deepEqual(s, { values: { context: { bar: "thin" } } })
+  })
+})
+
+describe("textos del menú", () => {
+  const base = resolve([])
+  test("cuántos cambios lleva cada sección", () => {
+    const cur = resolve([{ values: { context: { bar: "thin", details: "toggle" } } }])
+    assert.equal(changes(cur, base, "context"), 2)
+    assert.equal(sectionHint(cur, base, "context"), "2 cambios")
+    assert.equal(sectionHint(base, base, "context"), "")
+    assert.equal(sectionHint(resolve([{ on: { mcp: false } }]), base, "mcp"), "oculta")
+  })
+  test("nombre visible de cada valor", () => {
+    const bar = SECTION_DEFS.find((d) => d.id === "context")!.options.find((o) => o.key === "bar")!
+    assert.equal(labelOf(bar, "thin"), "fina")
+    assert.equal(labelOf(bar, "hidden"), "sin barra")
+  })
+  test("una sección apagada de serie sale apagada, y se puede encender", () => {
+    const defs: SectionDef[] = [
+      { id: "a", title: "A", on: true, options: [] },
+      { id: "b", title: "B", on: false, options: [] },
+    ]
+    assert.equal(defaults(defs).on.b, false)
+    assert.equal(resolve([{ on: { b: true } }], defs).on.b, true)
+  })
+  test("cada opción tiene valor de serie válido y un nombre por valor", () => {
+    for (const d of SECTION_DEFS)
+      for (const o of d.options) {
+        assert.ok(o.values.includes(o.default), `${d.id}.${o.key}`)
+        assert.equal(o.labels.length, o.values.length, `${d.id}.${o.key}`)
+      }
+  })
+})

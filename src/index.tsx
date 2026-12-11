@@ -12,15 +12,33 @@ import type { Plugin } from "@opencode/plugin/tui"
 import { createContextUsage } from "./data/context-usage"
 import { createJobsStore } from "./data/jobs-store"
 import { createLimitsStore } from "./data/limits-store"
+import { createSettings } from "./data/settings-store"
 import { createSnapshot } from "./data/snapshot"
 import { Panel } from "./ui/Panel"
-import { bindContext } from "./ui/parts"
+import { openMenu } from "./ui/menu/Menu"
+import { bindContext, bindMenu } from "./ui/parts"
 
 const plugin: Plugin.Definition = {
   id: "usage-hud",
   setup(ctx) {
     try {
-      bindContext(ctx)
+      bindContext(ctx, createSettings(ctx))
+      bindMenu(openMenu)
+
+      // Menú de ajustes: /hud o desde la paleta de comandos
+      ctx.keymap.layer(() => ({
+        commands: [
+          {
+            id: "usage-hud.settings",
+            title: "Ajustes del panel (usage-hud)",
+            description: "Qué secciones se ven, en qué orden y sus opciones",
+            group: "usage-hud",
+            palette: true,
+            slash: { name: "hud" },
+            run: () => openMenu(),
+          },
+        ],
+      }))
       const limits = createLimitsStore(ctx)
       const contextUsage = createContextUsage(ctx)
       const jobs = createJobsStore(ctx)
