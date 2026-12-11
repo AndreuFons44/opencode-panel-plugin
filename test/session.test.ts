@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { averageSpeed, cacheHit, contextOf, lastUsage, turnSpeed, turnsOf, type Msg } from "../src/lib/session.ts"
+import { averageSpeed, cacheHit, contextOf, lastUsage, sessionTotal, turnSpeed, turnsOf, usesCache, type Msg } from "../src/lib/session.ts"
 
 const tok = (input: number, output: number, read = 0, write = 0, reasoning = 0) => ({
   input,
@@ -91,4 +91,12 @@ test("cacheHit: lo leído de caché sobre todo lo que entró", () => {
   assert.equal(cacheHit(tok(100, 0, 300, 100)), 60)
   assert.equal(cacheHit(undefined), 0)
   assert.equal(cacheHit(tok(0, 5)), 0)
+})
+
+test("consumo: total de la sesión y si hay caché", () => {
+  assert.equal(sessionTotal(tok(100, 40, 1000, 60, 5)), 1205)
+  assert.equal(sessionTotal(undefined), 0)
+  assert.equal(usesCache(tok(100, 40, 1000)), true)
+  assert.equal(usesCache(tok(100, 40)), false)
+  assert.equal(usesCache(undefined), false)
 })

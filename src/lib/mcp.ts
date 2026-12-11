@@ -1,5 +1,6 @@
 // Servidores MCP: estado de cada uno junto con lo que se ha usado en la sesión. Funciones puras.
 
+import { clip, plural } from "./format.ts"
 import type { McpGroup, ToolCount } from "./tools"
 
 export type McpServerLike = {
@@ -41,3 +42,13 @@ export function mcpRows(servers: readonly McpServerLike[], usage: readonly McpGr
     })
     .sort((a, b) => ORDER[a.state] - ORDER[b.state] || b.count - a.count || a.name.localeCompare(b.name))
 }
+
+/** "×2 usos", "×1 uso" o "sin usar" */
+export const usageText = (row: McpRow) => (row.count ? `×${plural(row.count, "uso", "usos")}` : "sin usar")
+
+/** "memory_search ×2, save ×1" cortado al ancho */
+export const toolsLine = (row: McpRow, max: number) => clip(row.tools.map((t) => `${t.name} ×${t.count}`).join(", "), max)
+
+/** "1 de 2 conectados" */
+export const connectedText = (rows: readonly McpRow[]) =>
+  `${rows.filter((r) => r.state === "connected").length} de ${rows.length} ${rows.length === 1 ? "conectado" : "conectados"}`

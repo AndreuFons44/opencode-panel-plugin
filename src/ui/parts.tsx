@@ -2,7 +2,9 @@
 // Piezas comunes del panel: título de sección, fila etiqueta/valor y barra de progreso.
 
 import type { Plugin } from "@opencode/plugin/tui"
+import { For } from "solid-js"
 import { progress } from "../lib/format"
+import type { Piece } from "../lib/jobs"
 import { WIDTH, type Theme } from "./style"
 
 type Color = Theme["text"]["base"] | string
@@ -40,6 +42,28 @@ export const Bar = (props: { pct: number; color: Color; width?: number }) => {
     <text>
       <span style={{ fg: props.color }}>{parts().full}</span>
       <span style={{ bg: theme().background.raised.high }}>{parts().empty}</span>
+    </text>
+  )
+}
+
+/** Trozos de texto unidos por " · ", cada uno en su tono (normal apagado, error en rojo, aviso en amarillo) */
+export const Pieces = (props: { lead?: string; pieces: readonly Piece[] }) => {
+  const color = (p: Piece) =>
+    p.tone === "error"
+      ? theme().text.feedback.error.base
+      : p.tone === "warning"
+        ? theme().text.feedback.warning.base
+        : theme().text.faint
+  // Lista plana de tramos (separadores incluidos), sin fragmentos JSX
+  const spans = () =>
+    props.pieces.flatMap((p, i) => [
+      ...(i > 0 ? [{ text: " · ", fg: theme().text.faint }] : []),
+      { text: p.text, fg: color(p) },
+    ])
+  return (
+    <text>
+      <span style={{ fg: theme().text.faint }}>{props.lead ?? ""}</span>
+      <For each={spans()}>{(x) => <span style={{ fg: x.fg }}>{x.text}</span>}</For>
     </text>
   )
 }

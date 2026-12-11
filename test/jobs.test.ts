@@ -1,6 +1,19 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { activityOf, countText, FINISHED_MS, inputSummary, jobRow, jobTree, summarize, type JobLike } from "../src/lib/jobs.ts"
+import {
+  activityOf,
+  countText,
+  doneChildren,
+  endSummary,
+  FINISHED_MS,
+  inputSummary,
+  jobRow,
+  jobTree,
+  piecesText,
+  summarize,
+  todosLeftText,
+  type JobLike,
+} from "../src/lib/jobs.ts"
 
 const NOW = 10_000_000
 
@@ -141,5 +154,47 @@ describe("activityOf", () => {
     const todos = (n: number) => Array.from({ length: 3 }, (_, i) => ({ status: i < n ? "completed" : "pending" }))
     const a = activityOf([msg(1, tool("todowrite", "completed", { todos: todos(0) }), tool("todowrite", "completed", { todos: todos(2) }))])
     assert.deepEqual(a.todos, { done: 2, total: 3 })
+  })
+})
+
+describe("lo que pinta la sección En segundo plano", () => {
+  const finishedSub = (children: { job: JobLike; at: number }[], tools = 2) =>
+    jobTree([], [done({ ...sub("a"), activity: { doing: "", tools }, time: { started: NOW - 40_000 } }, 20_000), ...children], NOW)[0]
+
+  test("terminados dentro de un subagente activo: ✓ con los fallos en rojo y las canceladas en amarillo", () => {
+    const tree = jobTree(
+      [sub("a")],
+      [
+        done(shell("1", { sessionID: "child-a" }), 1000),
+        done(shell("2", { sessionID: "child-a" }), 1000, "error"),
+        done(shell("3", { sessionID: "child-a" }), 1000, "cancelled"),
+      ],
+      NOW,
+    )
+    assert.deepEqual(doneChildren(tree[0].children.filter((c) => !c.running)), [
+      { text: "✓ 3 comandos" },
+      { text: "✗ 1", tone: "error" },
+      { text: "■ 1", tone: "warning" },
+    ])
+  })
+  test("resumen final: comandos, fallos, herramientas y duración hasta lo último que lanzó", () => {
+    const node = finishedSub([
+      done(shell("1", { sessionID: "child-a" }), 5000),
+      done(shell("2", { sessionID: "child-a" }), 3000, "error"),
+    ])
+    assert.equal(piecesText(endSummary(node, 40)), "2 comandos · ✗ 1 · 2 herram. · 37s")
+    assert.equal(endSummary(node, 40)[1].tone, "error")
+  })
+  test("si no cabe, se quitan las herramientas", () => {
+    const node = finishedSub([done(shell("1", { sessionID: "child-a" }), 3000), done(shell("2", { sessionID: "child-a" }), 3000, "error")])
+    const s = piecesText(endSummary(node, 24))
+    assert.equal(s, "2 comandos · ✗ 1 · 37s")
+    assert.ok(s.length <= 24)
+  })
+  test("sin nada lanzado: solo herramientas y tiempo", () => {
+    assert.equal(piecesText(endSummary(finishedSub([]), 30)), "2 herram. · 20s")
+  })
+  test("tareas que le quedan a un subagente", () => {
+    assert.equal(todosLeftText({ done: 2, total: 5 }), "☐ tareas 2/5 · quedan 3")
   })
 })

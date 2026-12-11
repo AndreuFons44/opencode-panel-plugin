@@ -1,5 +1,6 @@
 // Tareas en segundo plano (subagentes, shells, codemode, imagen, vídeo). Funciones puras.
 
+import { duration } from "./format.ts"
 export type JobLike = {
   id: string
   kind: string
@@ -200,3 +201,40 @@ export function countText(s: Pick<ChildSummary, "commands" | "subagents" | "othe
 /** Para el panel: ¿hay algo que enseñar? */
 export const hasJobRows = (running: readonly JobLike[], finished: readonly { job: JobLike; at: number }[], now = Date.now()) =>
   jobTree(running, finished, now).length > 0
+
+// ---------- lo que pinta la sección En segundo plano ----------
+
+/** Un trozo de texto con su tono; los trozos se pintan unidos por " · " */
+export type Piece = { text: string; tone?: "error" | "warning" }
+
+/** Une los trozos como se ven en pantalla (para comprobarlos y medirlos) */
+export const piecesText = (pieces: readonly Piece[]) => pieces.map((p) => p.text).join(" · ")
+
+const marks = (s: ChildSummary): Piece[] => [
+  ...(s.errors ? [{ text: `✗ ${s.errors}`, tone: "error" as const }] : []),
+  ...(s.cancelled ? [{ text: `■ ${s.cancelled}`, tone: "warning" as const }] : []),
+]
+
+/** Lo terminado dentro de un subagente que sigue corriendo: "✓ 2 comandos · ✗ 1" */
+export function doneChildren(nodes: readonly JobNode[]): Piece[] {
+  const s = summarize(nodes)
+  return [{ text: `✓ ${countText(s)}` }, ...marks(s)]
+}
+
+/**
+ * Resumen de una tarea terminada: "2 comandos · ✗ 1 · 3 herram. · 25s".
+ * Si no cabe en `max` columnas, se quita el número de herramientas.
+ */
+export function endSummary(node: JobNode, max: number): Piece[] {
+  const s = summarize(node.children)
+  const head = countText(s)
+  const time = node.ended ? duration(Math.max(0, (node.ended - node.started) / 1000)) : ""
+  const tools = node.activity?.tools ? `${node.activity.tools} herram.` : ""
+  const build = (withTools: boolean): Piece[] =>
+    [...(head ? [{ text: head }] : []), ...(head ? marks(s) : []), ...(withTools && tools ? [{ text: tools }] : []), ...(time ? [{ text: time }] : [])]
+  const full = build(true)
+  return piecesText(full).length <= max ? full : build(false)
+}
+
+/** "☐ tareas 2/5 · quedan 3" (lista de tareas de un subagente) */
+export const todosLeftText = (t: { done: number; total: number }) => `☐ tareas ${t.done}/${t.total} · quedan ${t.total - t.done}`

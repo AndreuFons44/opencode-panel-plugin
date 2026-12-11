@@ -1,6 +1,21 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { ago, clamp, duration, percent, progress, segments, sparkline, speed, tokens, until } from "../src/lib/format.ts"
+import {
+  ago,
+  clamp,
+  clip,
+  duration,
+  levelOf,
+  percent,
+  plural,
+  progress,
+  segments,
+  share,
+  sparkline,
+  speed,
+  tokens,
+  until,
+} from "../src/lib/format.ts"
 
 describe("tokens", () => {
   test("números pequeños tal cual", () => {
@@ -107,4 +122,31 @@ describe("segments", () => {
 test("sparkline", () => {
   assert.equal(sparkline([0, 50, 100]), "▁▄█")
   assert.equal(sparkline([]), "")
+})
+
+describe("textos", () => {
+  test("clip: corta con … justo al ancho, y deja los cortos igual", () => {
+    assert.equal(clip("memoria · memory_search", 10), "memoria ·…")
+    assert.equal(clip("memoria · memory_search", 10).length, 10)
+    assert.equal(clip("corto", 10), "corto")
+    assert.equal(clip("abc", 1), "a…")
+  })
+  test("plural", () => {
+    assert.equal(plural(1, "activa", "activas"), "1 activa")
+    assert.equal(plural(0, "activa", "activas"), "0 activas")
+    assert.equal(plural(3, "activa", "activas"), "3 activas")
+  })
+  test("share: un decimal por debajo del 10 %, <0.1% para lo diminuto", () => {
+    assert.equal(share(8_100, 1_000_000), "0.8%")
+    assert.equal(share(120_000, 1_000_000), "12%")
+    assert.equal(share(50, 1_000_000), "<0.1%")
+    assert.equal(share(0, 1_000_000), "0.0%")
+    assert.equal(share(10, 0), "")
+  })
+  test("levelOf: verde hasta 60 %, amarillo hasta 85 %, rojo desde ahí", () => {
+    assert.equal(levelOf(59.9), "ok")
+    assert.equal(levelOf(60), "warn")
+    assert.equal(levelOf(84.9), "warn")
+    assert.equal(levelOf(85), "crit")
+  })
 })

@@ -6,22 +6,13 @@
 // Si opencode no da el desglose (API experimental), se usa el reparto por tipo de token.
 
 import { For } from "solid-js"
-import { percent, segments, tokens } from "../../lib/format"
-import type { Detail } from "../../lib/context-buckets"
+import { clip, share, tokens } from "../../lib/format"
+import { compactionNote, contextBar, contextTitle, usedPct, type Detail } from "../../lib/context-buckets"
 import type { Snapshot } from "../../data/snapshot"
 import { Title, theme } from "../parts"
 import { CATEGORY_COLORS, CONTEXT_COLORS, WIDTH, levelColor } from "../style"
 
 type Item = { key: string; label: string; value: number; color: string; details?: Detail[] }
-
-/** Corta etiquetas largas para que quepan en una línea */
-const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s)
-
-const share = (value: number, limit: number) => {
-  if (!limit) return ""
-  const pct = (value / limit) * 100
-  return pct > 0 && pct < 0.1 ? "<0.1%" : percent(pct, pct < 10 ? 1 : 0)
-}
 
 /** Una fila de la leyenda: ■ etiqueta ........ tokens  % */
 const Legend = (props: { color: any; label: string; value: number; limit: number; details?: Detail[] }) => (
@@ -50,7 +41,7 @@ export const Context = (props: { s: Snapshot }) => {
   const b = () => props.s.breakdown
   const used = () => b()?.used ?? props.s.context.used
   const limit = () => b()?.limit || props.s.context.limit
-  const pct = () => (limit() ? Math.min(100, (used() / limit()) * 100) : 0)
+  const pct = () => usedPct(used(), limit())
   const reserve = () => b()?.reserve ?? 0
 
   const items = (): Item[] =>
@@ -67,22 +58,20 @@ export const Context = (props: { s: Snapshot }) => {
           .map((p) => ({ key: p.key, label: p.label, value: p.value, color: CONTEXT_COLORS[p.key] }))
 
   // La barra cubre todo el límite: categorías, luego libre y, al final, la reserva de autocompactación
-  const reserveCells = () => (limit() ? Math.round((reserve() / limit()) * WIDTH) : 0)
-  const bar = () => segments(items(), limit(), WIDTH - reserveCells())
-  const free = () => Math.max(0, limit() - used() - reserve())
+  const bar = () => contextBar(items(), used(), limit(), reserve(), WIDTH)
 
   return (
     <box flexDirection="column">
       <Title
         label="Contexto"
-        right={`${b()?.estimated ? "≈" : ""}${limit() ? `${tokens(used())}/${tokens(limit())} · ${percent(pct())}` : tokens(used())}`}
+        right={contextTitle(used(), limit(), b()?.estimated)}
         rightColor={levelColor(theme(), pct())}
       />
       {limit() ? (
         <text paddingBottom={1}>
           <For each={bar().parts}>{(p) => <span style={{ fg: p.color }}>{"█".repeat(p.cells)}</span>}</For>
-          <span style={{ bg: theme().background.raised.high }}>{" ".repeat(bar().free)}</span>
-          <span style={{ fg: theme().text.faint }}>{"░".repeat(reserveCells())}</span>
+          <span style={{ bg: theme().background.raised.high }}>{" ".repeat(bar().freeCells)}</span>
+          <span style={{ fg: theme().text.faint }}>{"░".repeat(bar().reserveCells)}</span>
         </text>
       ) : null}
       <For each={items()}>
@@ -90,11 +79,11 @@ export const Context = (props: { s: Snapshot }) => {
       </For>
       {limit() ? (
         <box flexDirection="column">
-          <Legend color={theme().background.raised.high} label="Espacio libre" value={free()} limit={limit()} />
+          <Legend color={theme().background.raised.high} label="Espacio libre" value={bar().freeTokens} limit={limit()} />
           {reserve() ? <Legend color={theme().text.faint} label="Reserva autocompactar" value={reserve()} limit={limit()} /> : null}
           {b()?.trigger ? (
             <text fg={theme().text.faint}>
-              {`compacta al llegar a ${tokens(b()!.trigger!)} (${percent((b()!.trigger! / limit()) * 100)})`}
+              {compactionNote(b()!.trigger!, limit())}
             </text>
           ) : null}
         </box>

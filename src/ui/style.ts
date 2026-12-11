@@ -1,6 +1,7 @@
 // Medidas y colores del panel. Cambia aquí el aspecto general sin tocar las secciones.
 
 import type { Plugin } from "@opencode/plugin/tui"
+import { levelOf } from "../lib/format"
 
 /** Ancho útil del panel en columnas (la barra lateral menos el margen) */
 export const WIDTH = 34
@@ -8,8 +9,6 @@ export const WIDTH = 34
 /** Historial: cuántos turnos se listan */
 export const HISTORY_ROWS = 6
 
-/** Umbrales de color (% usado): verde → amarillo → rojo */
-export const LEVELS = { warn: 60, crit: 85 }
 
 /** Un color por categoría del desglose de contexto de opencode (como /context de Claude Code) */
 export const CATEGORY_COLORS: Record<string, string> = {
@@ -36,9 +35,12 @@ export const CONTEXT_COLORS: Record<string, string> = {
 
 export type Theme = Plugin.Context["theme"]
 
-export const levelColor = (theme: Theme, pct: number) =>
-  pct >= LEVELS.crit
+/** Color según el nivel de uso (umbrales en lib/format: LEVELS) */
+export const levelColor = (theme: Theme, pct: number) => {
+  const level = levelOf(pct)
+  return level === "crit"
     ? theme.text.feedback.error.base
-    : pct >= LEVELS.warn
+    : level === "warn"
       ? theme.text.feedback.warning.base
       : theme.text.feedback.success.base
+}

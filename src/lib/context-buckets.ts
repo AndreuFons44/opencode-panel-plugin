@@ -1,6 +1,7 @@
 // Agrupa el desglose de contexto de opencode (experimental.session.contextUsage) en las categorías
 // que se enseñan, al estilo /context de Claude Code, con el detalle de cada una. Funciones puras.
 
+import { percent, segments, tokens } from "./format.ts"
 export type UsageItem = { label: string; tokens: number }
 export type UsageBucket = { id: string; tokens: number; count: number; items: UsageItem[] }
 
@@ -179,3 +180,28 @@ export const reserveOf = (usage: ContextUsage) =>
 
 /** Cuenta las skills que se ofrecen al modelo en el texto de la guía de skills */
 export const countOfferedSkills = (text: string) => (text.match(/<skill>/g) ?? []).length
+
+// ---------- lo que pinta la sección Contexto ----------
+
+export type BarItem = { value: number }
+
+/**
+ * Barra de contexto a todo el límite: un tramo por categoría, luego el espacio libre y, al final,
+ * la reserva de autocompactación (░). `freeTokens` es lo que queda libre sin contar la reserva.
+ */
+export function contextBar<T extends BarItem>(items: readonly T[], used: number, limit: number, reserve: number, width: number) {
+  const reserveCells = limit ? Math.round((reserve / limit) * width) : 0
+  const { parts, free } = segments(items, limit, width - reserveCells)
+  return { parts, freeCells: free, reserveCells, freeTokens: Math.max(0, limit - used - reserve) }
+}
+
+/** "≈75.3k/1M · 8%" (≈ si el desglose es estimado); solo los tokens si no se sabe el límite */
+export const contextTitle = (used: number, limit: number, estimated = false) =>
+  `${estimated ? "≈" : ""}${limit ? `${tokens(used)}/${tokens(limit)} · ${percent(usedPct(used, limit))}` : tokens(used)}`
+
+/** % del límite usado, sin pasar de 100 */
+export const usedPct = (used: number, limit: number) => (limit ? Math.min(100, (used / limit) * 100) : 0)
+
+/** "compacta al llegar a 850k (85%)" */
+export const compactionNote = (trigger: number, limit: number) =>
+  `compacta al llegar a ${tokens(trigger)} (${percent((trigger / limit) * 100)})`

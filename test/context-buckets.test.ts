@@ -2,6 +2,10 @@ import { describe, test } from "node:test"
 import assert from "node:assert/strict"
 import {
   categoriesOf,
+  compactionNote,
+  contextBar,
+  contextTitle,
+  usedPct,
   countOfferedSkills,
   MAX_DETAILS,
   moveMcpResults,
@@ -149,4 +153,39 @@ test("reserveOf: lo que hay entre el disparador y el límite", () => {
 test("countOfferedSkills", () => {
   assert.equal(countOfferedSkills("<skill>a</skill><skill>b</skill>"), 2)
   assert.equal(countOfferedSkills("nada"), 0)
+})
+
+describe("lo que pinta la sección Contexto", () => {
+  const items = [{ value: 100_000 }, { value: 50_000 }]
+  test("la barra ocupa el ancho exacto: categorías + libre + reserva", () => {
+    const b = contextBar(items, 150_000, 1_000_000, 150_000, 34)
+    const cells = b.parts.reduce((s, p) => s + p.cells, 0) + b.freeCells + b.reserveCells
+    assert.equal(cells, 34)
+    assert.equal(b.reserveCells, 5)
+    assert.equal(b.freeTokens, 700_000)
+  })
+  test("sin reserva no hay ░ y el libre es todo lo que queda", () => {
+    const b = contextBar(items, 150_000, 1_000_000, 0, 34)
+    assert.equal(b.reserveCells, 0)
+    assert.equal(b.freeTokens, 850_000)
+  })
+  test("el espacio libre nunca es negativo", () => {
+    assert.equal(contextBar(items, 990_000, 1_000_000, 150_000, 34).freeTokens, 0)
+  })
+  test("sin límite no pinta celdas", () => {
+    const b = contextBar(items, 150_000, 0, 0, 34)
+    assert.deepEqual([b.parts.length, b.reserveCells], [0, 0])
+  })
+  test("título: usado/límite · %, con ≈ si es estimado", () => {
+    assert.equal(contextTitle(75_300, 1_000_000), "75.3k/1M · 8%")
+    assert.equal(contextTitle(75_300, 1_000_000, true), "≈75.3k/1M · 8%")
+    assert.equal(contextTitle(75_300, 0), "75.3k")
+  })
+  test("usedPct no pasa de 100", () => {
+    assert.equal(usedPct(2_000, 1_000), 100)
+    assert.equal(usedPct(10, 0), 0)
+  })
+  test("nota de compactación", () => {
+    assert.equal(compactionNote(850_000, 1_000_000), "compacta al llegar a 850k (85%)")
+  })
 })

@@ -4,6 +4,7 @@
 // el SDK de Claude Agent (dentro de `native`). Cada evento describe UNA ventana (rateLimitType), así que
 // se guarda el más reciente de cada una por separado.
 
+import { percent } from "./format.ts"
 export type WindowKey = "five_hour" | "seven_day"
 
 export type RawLimit = {
@@ -99,3 +100,10 @@ export function latestByWindow(samples: Iterable<LimitSample>) {
   }
   return out
 }
+
+/** Lo que se enseña a la derecha de cada ventana: "45%", "tope alcanzado", "ok" (sin %) o "—" (sin datos) */
+export const windowText = (w: Window | undefined) =>
+  !w ? "—" : w.rejected ? "tope alcanzado" : w.pct !== undefined ? percent(w.pct) : "ok"
+
+/** % que llena la barra: entera si se llegó al tope */
+export const windowBarPct = (w: Window) => (w.rejected ? 100 : (w.pct ?? 0))

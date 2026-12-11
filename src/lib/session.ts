@@ -129,3 +129,9 @@ export const cacheHit = (t?: Tokens) => {
   const total = t.input + t.cache.read + t.cache.write
   return total ? (t.cache.read / total) * 100 : 0
 }
+
+/** Todos los tokens de la sesión: entrada, salida, razonamiento y caché */
+export const sessionTotal = (t?: Tokens) => (t ? t.input + t.output + t.reasoning + t.cache.read + t.cache.write : 0)
+
+/** Si el modelo usa caché (los locales no: entonces no se enseñan esas filas) */
+export const usesCache = (t?: Tokens) => !!t && t.cache.read + t.cache.write > 0

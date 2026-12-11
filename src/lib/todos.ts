@@ -3,6 +3,7 @@
 // terminada (sin contar lo deshecho con revert). De las llamadas anteriores se saca desde cuándo
 // está en curso la tarea actual y cuándo se empezó y acabó la lista.
 
+import { ago, duration, plural } from "./format.ts"
 export type TodoStatus = "pending" | "in_progress" | "completed" | "cancelled"
 export type Todo = { content: string; status: TodoStatus }
 
@@ -120,3 +121,39 @@ export function visibleTodos(todos: readonly Todo[], max = MAX_TODOS): TodoView 
 
 /** Cuánto se sigue enseñando una lista terminada */
 export const TODOS_DONE_MS = 5 * 60_000
+
+// ---------- lo que pinta la sección Tareas ----------
+
+/** Si la sección se enseña: hay lista y no está terminada, o terminó hace menos de TODOS_DONE_MS */
+export const todosVisible = (l: TodoList | undefined, now: number) => !!l && (!l.finished || now - l.updated < TODOS_DONE_MS)
+
+/**
+ * Celdas de la barra en cuatro tramos: hechas · en curso · canceladas · pendientes (suman `width`).
+ * Se redondea dónde acaba cada tramo, no cada tramo por separado: así los errores no se acumulan
+ * y un tramo vacío (p. ej. sin pendientes) nunca se queda con una celda.
+ */
+export function todoBar(todos: readonly Todo[], width: number) {
+  if (!todos.length) return { done: 0, doing: 0, cancelled: 0, rest: width }
+  const count = (st: TodoStatus) => todos.filter((t) => t.status === st).length
+  const edge = (k: number) => Math.round((k / todos.length) * width)
+  const a = edge(count("completed"))
+  const b = edge(count("completed") + count("in_progress"))
+  const c = edge(count("completed") + count("in_progress") + count("cancelled"))
+  return { done: a, doing: b - a, cancelled: c - b, rest: width - c }
+}
+
+/** Título de la derecha: "2 de 5 · 40%", "1 de 4 · ■ 1" o "4 de 4 ✓" (allDone: todo hecho sin cancelar) */
+export function todosTitle(l: TodoList) {
+  const allDone = l.finished && !l.cancelled
+  if (allDone) return { text: `${l.done} de ${l.total} ✓`, allDone }
+  const pct = Math.round((l.done / l.total) * 100)
+  return { text: `${l.done} de ${l.total} · ${l.cancelled ? `■ ${l.cancelled}` : `${pct}%`}`, allDone }
+}
+
+/** "terminada hace 16s · 51s" */
+export const finishedText = (l: TodoList, now: number) =>
+  `terminada hace ${ago(l.updated, now)} · ${duration(Math.max(0, (l.updated - l.started) / 1000))}`
+
+/** "✓ 6 hechas más" / "○ 2 pendientes más" */
+export const hiddenDoneText = (n: number) => `✓ ${plural(n, "hecha", "hechas")} más`
+export const hiddenPendingText = (n: number) => `○ ${plural(n, "pendiente", "pendientes")} más`

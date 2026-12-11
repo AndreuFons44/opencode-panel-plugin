@@ -4,10 +4,10 @@
 // terminadas se quedan un minuto con ✓ / ✗ / ■ y su resumen. Sin nada que enseñar, no se pinta.
 
 import { createSignal, For, onCleanup } from "solid-js"
-import { ago, duration } from "../../lib/format"
-import { countText, hasJobRows, jobTree, summarize, type JobNode, type JobState } from "../../lib/jobs"
+import { ago, clip, duration, plural } from "../../lib/format"
+import { doneChildren, endSummary, hasJobRows, jobTree, todosLeftText, type JobNode, type JobState } from "../../lib/jobs"
 import type { Snapshot } from "../../data/snapshot"
-import { Title, theme } from "../parts"
+import { Pieces, Title, theme } from "../parts"
 import { CATEGORY_COLORS, WIDTH } from "../style"
 
 const KIND_COLOR: Record<string, string> = {
@@ -16,7 +16,6 @@ const KIND_COLOR: Record<string, string> = {
   codemode: CATEGORY_COLORS.messages,
 }
 
-const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, Math.max(1, max - 1))}…` : s)
 const pad = (depth: number) => "  ".repeat(depth)
 
 const ICON: Record<Exclude<JobState, "running">, string> = { ok: "✓", error: "✗", cancelled: "■" }
@@ -31,18 +30,6 @@ const stateColor = (state: JobState) =>
 /** Hay algo que enseñar ahora mismo (lo usa el panel para no montar la sección sin datos) */
 export const hasJobs = (s: Snapshot) => hasJobRows(s.jobs.running, s.jobs.finished)
 
-/** "✓ 2 comandos · ✗ 1" (lo terminado dentro de un subagente que sigue corriendo) */
-const DoneChildren = (props: { nodes: JobNode[]; depth: number }) => {
-  const s = () => summarize(props.nodes)
-  return (
-    <text>
-      <span style={{ fg: theme().text.faint }}>{`${pad(props.depth)}✓ ${countText(s())}`}</span>
-      {s().errors ? <span style={{ fg: theme().text.feedback.error.base }}>{` · ✗ ${s().errors}`}</span> : null}
-      {s().cancelled ? <span style={{ fg: theme().text.feedback.warning.base }}>{` · ■ ${s().cancelled}`}</span> : null}
-    </text>
-  )
-}
-
 /** Una tarea y, dentro, lo que ha lanzado. depth = nivel de sangrado */
 const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
   const n = () => props.node
@@ -52,18 +39,8 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
   const runningKids = () => n().children.filter((c) => c.running)
   const doneKids = () => n().children.filter((c) => !c.running)
 
-  // Resumen de una tarea terminada: "3 comandos · ✗ 1 · 11 herram. · 2m 40s"
-  const endSummary = () => {
-    const s = summarize(n().children)
-    const head = countText(s)
-    const time = n().ended ? duration(Math.max(0, (n().ended! - n().started) / 1000)) : ""
-    const tools = n().activity?.tools ? `${n().activity!.tools} herram.` : ""
-    const marks = (s.errors ? ` · ✗ ${s.errors}` : "") + (s.cancelled ? ` · ■ ${s.cancelled}` : "")
-    // Que quepa en una línea: si no, fuera las herramientas
-    const fits = `${lead()}  └ ${[head + marks, tools, time].filter(Boolean).join(" · ")}`.length <= WIDTH
-    const tail = [fits ? tools : "", time].filter(Boolean)
-    return { head, tail: tail.join(" · "), text: head || tail.length, errors: s.errors, cancelled: s.cancelled }
-  }
+  // Resumen de una tarea terminada ("3 comandos · ✗ 1 · 11 herram. · 2m 40s"), a lo que quepa tras "  └ "
+  const summary = () => endSummary(n(), WIDTH - lead().length - 4)
 
   return (
     <box flexDirection="column">
@@ -104,7 +81,7 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
       {/* Lo que le queda, si se ha hecho una lista de tareas */}
       {n().running && n().activity?.todos ? (
         <text fg={theme().text.faint}>
-          {`${lead()}  ☐ tareas ${n().activity!.todos!.done}/${n().activity!.todos!.total} · quedan ${n().activity!.todos!.total - n().activity!.todos!.done}`}
+          {`${lead()}  ${todosLeftText(n().activity!.todos!)}`}
         </text>
       ) : null}
 
@@ -112,22 +89,10 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
       {n().running ? (
         <box flexDirection="column">
           <For each={runningKids()}>{(c) => <JobLine node={c} now={props.now} depth={props.depth + 1} />}</For>
-          {doneKids().length ? <DoneChildren nodes={doneKids()} depth={props.depth + 1} /> : null}
+          {doneKids().length ? <Pieces lead={pad(props.depth + 1)} pieces={doneChildren(doneKids())} /> : null}
         </box>
-      ) : endSummary().text ? (
-        // "└ 2 comandos · ✗ 1 · 3 herram. · 2m 40s"
-        <text>
-          <span style={{ fg: theme().text.faint }}>{`${lead()}  └ ${endSummary().head}`}</span>
-          {endSummary().errors ? (
-            <span style={{ fg: theme().text.feedback.error.base }}>{`${endSummary().head ? " · " : ""}✗ ${endSummary().errors}`}</span>
-          ) : null}
-          {endSummary().cancelled ? (
-            <span style={{ fg: theme().text.feedback.warning.base }}>{` · ■ ${endSummary().cancelled}`}</span>
-          ) : null}
-          <span style={{ fg: theme().text.faint }}>
-            {endSummary().tail ? `${endSummary().head ? " · " : ""}${endSummary().tail}` : ""}
-          </span>
-        </text>
+      ) : summary().length ? (
+        <Pieces lead={`${lead()}  └ `} pieces={summary()} />
       ) : null}
     </box>
   )
@@ -148,7 +113,7 @@ export const Background = (props: { s: Snapshot }) => {
     <box flexDirection="column">
       {tree().length ? (
         <box flexDirection="column">
-          <Title label="En segundo plano" right={`${active()} ${active() === 1 ? "activa" : "activas"}`} />
+          <Title label="En segundo plano" right={plural(active(), "activa", "activas")} />
           <For each={tree()}>{(node) => <JobLine node={node} now={now()} depth={0} />}</For>
         </box>
       ) : null}

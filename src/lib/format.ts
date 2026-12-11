@@ -80,3 +80,23 @@ export const sparkline = (values: readonly number[]) => {
   const max = Math.max(1, ...values)
   return values.map((v) => SPARK[Math.min(SPARK.length - 1, Math.floor((v / max) * (SPARK.length - 1)))]).join("")
 }
+
+// ---------- textos ----------
+
+/** Corta un texto largo con "…" para que quepa en `max` columnas */
+export const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, Math.max(1, max - 1))}…` : s)
+
+/** "1 activa", "3 activas" */
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+/** Parte de un total en %: "0.8%", "12%", "<0.1%"; vacío si no hay total */
+export const share = (value: number, total: number) => {
+  if (!total) return ""
+  const pct = (value / total) * 100
+  return pct > 0 && pct < 0.1 ? "<0.1%" : percent(pct, pct < 10 ? 1 : 0)
+}
+
+/** Umbrales de aviso (% usado): verde → amarillo → rojo */
+export const LEVELS = { warn: 60, crit: 85 }
+export type Level = "ok" | "warn" | "crit"
+export const levelOf = (pct: number): Level => (pct >= LEVELS.crit ? "crit" : pct >= LEVELS.warn ? "warn" : "ok")

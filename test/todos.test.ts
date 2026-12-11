@@ -1,6 +1,19 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { todoList, visibleTodos, type Todo, type TodoStatus } from "../src/lib/todos.ts"
+import {
+  finishedText,
+  hiddenDoneText,
+  hiddenPendingText,
+  todoBar,
+  todoList,
+  todosTitle,
+  todosVisible,
+  TODOS_DONE_MS,
+  visibleTodos,
+  type Todo,
+  type TodoList,
+  type TodoStatus,
+} from "../src/lib/todos.ts"
 
 const list = (n: number, current: number): Todo[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -90,5 +103,54 @@ describe("visibleTodos", () => {
     const todos = list(10, 10).map((t, i) => (i >= 6 ? { ...t, status: "pending" as TodoStatus } : t))
     const v = visibleTodos(todos)
     assert.ok(v.shown.some((t) => t.content === "T7"))
+  })
+})
+
+describe("lo que pinta la sección Tareas", () => {
+  const summary = (todos: Todo[], extra: Partial<TodoList> = {}): TodoList => {
+    const done = todos.filter((t) => t.status === "completed").length
+    const cancelled = todos.filter((t) => t.status === "cancelled").length
+    return { todos, done, cancelled, total: todos.length, started: 1000, updated: 52_000, finished: done + cancelled === todos.length, ...extra }
+  }
+
+  test("se ve mientras hay trabajo, y 5 minutos después de terminar", () => {
+    assert.equal(todosVisible(undefined, 0), false)
+    assert.equal(todosVisible(summary(list(4, 1)), 10 ** 9), true)
+    const fin = summary(list(4, 4))
+    assert.equal(todosVisible(fin, fin.updated + TODOS_DONE_MS - 1), true)
+    assert.equal(todosVisible(fin, fin.updated + TODOS_DONE_MS + 1), false)
+  })
+  test("barra: los cuatro tramos suman el ancho", () => {
+    const todos: Todo[] = [
+      { content: "a", status: "completed" },
+      { content: "b", status: "in_progress" },
+      { content: "c", status: "cancelled" },
+      { content: "d", status: "pending" },
+    ]
+    assert.deepEqual(todoBar(todos, 34), { done: 9, doing: 8, cancelled: 9, rest: 8 })
+    // Sin pendientes no puede quedar ninguna celda gris (antes salía 11 + 11 + 11 y sobraba 1)
+    assert.equal(todoBar(todos.slice(0, 3), 34).rest, 0)
+    for (const n of [1, 3, 7, 12]) {
+      const b = todoBar(list(n, Math.floor(n / 2)), 34)
+      assert.equal(b.done + b.doing + b.cancelled + b.rest, 34, `lista de ${n}`)
+    }
+    assert.deepEqual(todoBar(list(4, 4), 34), { done: 34, doing: 0, cancelled: 0, rest: 0 })
+    assert.deepEqual(todoBar([], 34), { done: 0, doing: 0, cancelled: 0, rest: 34 })
+  })
+  test("título: progreso, canceladas o todo hecho", () => {
+    assert.deepEqual(todosTitle(summary(list(5, 2))), { text: "2 de 5 · 40%", allDone: false })
+    const withCancelled = summary([
+      { content: "a", status: "completed" },
+      { content: "b", status: "cancelled" },
+      { content: "c", status: "pending" },
+    ])
+    assert.equal(todosTitle(withCancelled).text, "1 de 3 · ■ 1")
+    assert.deepEqual(todosTitle(summary(list(4, 4))), { text: "4 de 4 ✓", allDone: true })
+  })
+  test("resumen al terminar y filas de lo oculto", () => {
+    assert.equal(finishedText(summary(list(4, 4)), 68_000), "terminada hace 16s · 51s")
+    assert.equal(hiddenDoneText(1), "✓ 1 hecha más")
+    assert.equal(hiddenDoneText(6), "✓ 6 hechas más")
+    assert.equal(hiddenPendingText(2), "○ 2 pendientes más")
   })
 })
