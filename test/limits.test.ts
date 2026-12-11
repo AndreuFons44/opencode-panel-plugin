@@ -1,0 +1,87 @@
+import { describe, test } from "node:test"
+import assert from "node:assert/strict"
+import { latestByWindow, rateLimitIn, splitWindows, toWindow, windowKeyOf } from "../src/lib/limits.ts"
+
+describe("rateLimitIn", () => {
+  test("encuentra el límite en cualquiera de los sitios donde lo guarda el proveedor", () => {
+    const info = { rateLimitType: "five_hour" }
+    assert.equal(rateLimitIn({ rateLimit: info }), info)
+    assert.equal(rateLimitIn({ rate_limit_info: info }), info)
+    assert.equal(rateLimitIn({ claude: { rateLimit: info } }), info)
+  })
+  test("sin datos devuelve undefined", () => {
+    assert.equal(rateLimitIn(undefined), undefined)
+    assert.equal(rateLimitIn({ otro: 1 }), undefined)
+    assert.equal(rateLimitIn([1, 2]), undefined)
+  })
+})
+
+test("windowKeyOf: los semanales de cada modelo cuentan como semanal", () => {
+  assert.equal(windowKeyOf({ rateLimitType: "five_hour" }), "five_hour")
+  assert.equal(windowKeyOf({ rateLimitType: "seven_day" }), "seven_day")
+  assert.equal(windowKeyOf({ rateLimitType: "seven_day_opus" }), "seven_day")
+  assert.equal(windowKeyOf({ rateLimitType: "otra" }), undefined)
+})
+
+describe("toWindow", () => {
+  const now = Date.UTC(2026, 11, 11, 12)
+  test("utilización 0–1 y 0–100, y reinicio en segundos o milisegundos", () => {
+    const a = toWindow({ utilization: 0.45, resetsAt: now / 1000 + 3600 }, now)
+    assert.equal(Math.round(a!.pct!), 45)
+    assert.equal(a!.resetsAt, now + 3_600_000)
+    const b = toWindow({ utilization: 45, resetsAt: now + 3_600_000 }, now)
+    assert.equal(b!.pct, 45)
+    assert.equal(b!.resetsAt, now + 3_600_000)
+  })
+  test("estado: rechazado, aviso y uso extra", () => {
+    const w = toWindow({ status: "rejected", isUsingOverage: true }, now)!
+    assert.equal(w.rejected, true)
+    assert.equal(w.overage, true)
+    assert.equal(toWindow({ status: "allowed_warning" }, now)!.warning, true)
+  })
+  test("si la ventana ya se reinició, vuelve a cero", () => {
+    const w = toWindow({ utilization: 0.9, resetsAt: now - 1000, status: "rejected" }, now)!
+    assert.equal(w.pct, 0)
+    assert.equal(w.rejected, false)
+    assert.equal(w.resetsAt, undefined)
+  })
+  test("sin utilización, pct queda sin definir", () => {
+    assert.equal(toWindow({ status: "allowed" }, now)!.pct, undefined)
+  })
+})
+
+describe("splitWindows y latestByWindow", () => {
+  const unified = {
+    at: 2000,
+    info: {
+      isUsingOverage: false,
+      unifiedWindows: {
+        five_hour: { utilization: 0.45, resetsAt: 9_999_999_999, status: "allowed" },
+        seven_day: { utilization: 0.12, resetsAt: 9_999_999_999, status: "allowed" },
+      },
+    },
+  }
+  test("unifiedWindows se separa en una muestra por ventana", () => {
+    const out = splitWindows(unified)
+    assert.deepEqual(
+      out.map((s) => [s.info.rateLimitType, s.info.utilization]),
+      [
+        ["five_hour", 0.45],
+        ["seven_day", 0.12],
+      ],
+    )
+  })
+  test("una muestra normal se queda igual", () => {
+    const s = { at: 1, info: { rateLimitType: "five_hour" } }
+    assert.deepEqual(splitWindows(s), [s])
+  })
+  test("se queda con la más reciente de cada ventana", () => {
+    const old = { at: 1000, info: { rateLimitType: "five_hour", utilization: 0.1 } }
+    const latest = latestByWindow([old, unified])
+    assert.equal(latest.five_hour!.info.utilization, 0.45)
+    assert.equal(latest.seven_day!.info.utilization, 0.12)
+  })
+  test("ignora las ventanas desconocidas", () => {
+    assert.deepEqual(latestByWindow([{ at: 1, info: { rateLimitType: "rara" } }]), {})
+  })
+})

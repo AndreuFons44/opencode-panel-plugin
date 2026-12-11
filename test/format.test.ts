@@ -1,0 +1,110 @@
+import { describe, test } from "node:test"
+import assert from "node:assert/strict"
+import { ago, clamp, duration, percent, progress, segments, sparkline, speed, tokens, until } from "../src/lib/format.ts"
+
+describe("tokens", () => {
+  test("números pequeños tal cual", () => {
+    assert.equal(tokens(0), "0")
+    assert.equal(tokens(undefined), "0")
+    assert.equal(tokens(999), "999")
+  })
+  test("miles con un decimal, sin .0", () => {
+    assert.equal(tokens(1234), "1.2k")
+    assert.equal(tokens(2000), "2k")
+    assert.equal(tokens(150_000), "150k")
+  })
+  test("millones", () => {
+    assert.equal(tokens(2_000_000), "2M")
+    assert.equal(tokens(1_500_000), "1.5M")
+  })
+})
+
+test("percent y clamp", () => {
+  assert.equal(percent(42.4), "42%")
+  assert.equal(percent(7.53, 1), "7.5%")
+  assert.equal(clamp(150), 100)
+  assert.equal(clamp(-5), 0)
+  assert.equal(clamp(5, 0, 3), 3)
+})
+
+describe("ago", () => {
+  const now = 1_000_000_000
+  test("segundos, minutos, horas y días", () => {
+    assert.equal(ago(now - 12_000, now), "12s")
+    assert.equal(ago(now - 5 * 60_000, now), "5m")
+    assert.equal(ago(now - 3 * 3_600_000, now), "3h")
+    assert.equal(ago(now - 2 * 86_400_000, now), "2d")
+  })
+  test("un momento futuro cuenta como 0s", () => {
+    assert.equal(ago(now + 5000, now), "0s")
+  })
+})
+
+describe("until", () => {
+  const now = 1_000_000_000
+  test("vacío sin fecha", () => assert.equal(until(undefined, now), ""))
+  test("minutos y horas", () => {
+    assert.equal(until(now + 42 * 60_000, now), "en 42m")
+    assert.equal(until(now + 125 * 60_000, now), "en 2h 05m")
+  })
+  test("más de un día: día de la semana y hora", () => {
+    assert.match(until(now + 3 * 86_400_000, now), /^(dom|lun|mar|mié|jue|vie|sáb) \d\d:\d\d$/)
+  })
+})
+
+test("duration", () => {
+  assert.equal(duration(42), "42s")
+  assert.equal(duration(70), "1m 10s")
+  assert.equal(duration(2 * 3600 + 5 * 60), "2h 05m")
+})
+
+test("speed: un decimal por debajo de 100", () => {
+  assert.equal(speed(47.84), "47.8")
+  assert.equal(speed(123.4), "123")
+})
+
+describe("progress", () => {
+  test("llena, medio bloque y vacío suman el ancho", () => {
+    const p = progress(55, 10)
+    assert.equal(p.full, "█████▌")
+    assert.equal(p.full.length + p.empty.length, 10)
+  })
+  test("0 % y 100 %", () => {
+    assert.deepEqual(progress(0, 4), { full: "", empty: "    " })
+    assert.deepEqual(progress(100, 4), { full: "████", empty: "" })
+  })
+  test("fuera de rango se recorta", () => {
+    assert.equal(progress(250, 4).full, "████")
+  })
+})
+
+describe("segments", () => {
+  test("reparte el ancho según el valor y deja el resto libre", () => {
+    const { parts, free } = segments([{ value: 50 }, { value: 25 }], 100, 20)
+    assert.deepEqual(
+      parts.map((p) => p.cells),
+      [10, 5],
+    )
+    assert.equal(free, 5)
+  })
+  test("un segmento pequeño recibe al menos una celda", () => {
+    const { parts } = segments([{ value: 1 }], 1000, 20)
+    assert.equal(parts[0].cells, 1)
+  })
+  test("nunca se pasa del ancho", () => {
+    const { parts, free } = segments([{ value: 90 }, { value: 90 }], 100, 10)
+    assert.equal(
+      parts.reduce((s, p) => s + p.cells, 0),
+      10,
+    )
+    assert.equal(free, 0)
+  })
+  test("sin total no pinta nada", () => {
+    assert.deepEqual(segments([{ value: 5 }], 0, 10), { parts: [], free: 10 })
+  })
+})
+
+test("sparkline", () => {
+  assert.equal(sparkline([0, 50, 100]), "▁▄█")
+  assert.equal(sparkline([]), "")
+})

@@ -1,0 +1,94 @@
+import { describe, test } from "node:test"
+import assert from "node:assert/strict"
+import { averageSpeed, cacheHit, contextOf, lastUsage, turnSpeed, turnsOf, type Msg } from "../src/lib/session.ts"
+
+const tok = (input: number, output: number, read = 0, write = 0, reasoning = 0) => ({
+  input,
+  output,
+  reasoning,
+  cache: { read, write },
+})
+
+const step = (created: number, t: ReturnType<typeof tok>, firstToken?: number, completed?: number): Msg => ({
+  type: "assistant",
+  time: { created, firstToken, completed },
+  model: { providerID: "claude-agent", id: "claude-sonnet-5" },
+  tokens: t,
+})
+const user = (created: number): Msg => ({ type: "user", time: { created } })
+
+describe("lastUsage", () => {
+  test("el último paso del asistente con tokens", () => {
+    const a = step(1, tok(10, 1))
+    const b = step(2, tok(20, 2))
+    assert.equal(lastUsage([a, user(3), b]), b)
+  })
+  test("después de una compactación terminada, el contexto está vacío", () => {
+    const msgs: Msg[] = [step(1, tok(10, 1)), { type: "compaction", status: "completed", time: { created: 2 } }]
+    assert.equal(lastUsage(msgs), undefined)
+  })
+  test("una compactación sin terminar no cuenta", () => {
+    const a = step(1, tok(10, 1))
+    assert.equal(lastUsage([a, { type: "compaction", status: "running", time: { created: 2 } }]), a)
+  })
+})
+
+describe("contextOf", () => {
+  test("suma caché, entrada y respuesta (con razonamiento)", () => {
+    const c = contextOf(step(1, tok(100, 50, 800, 40, 10)) as never, 2000)
+    assert.equal(c.used, 1000)
+    assert.equal(c.pct, 50)
+    assert.deepEqual(
+      c.parts.map((p) => p.value),
+      [800, 40, 100, 60],
+    )
+  })
+  test("sin datos o sin límite", () => {
+    assert.deepEqual(contextOf(undefined, 1000), { used: 0, limit: 1000, pct: 0, parts: [] })
+    assert.equal(contextOf(step(1, tok(10, 0)) as never, 0).pct, 0)
+  })
+  test("no pasa del 100 %", () => {
+    assert.equal(contextOf(step(1, tok(5000, 0)) as never, 1000).pct, 100)
+  })
+})
+
+describe("turnsOf", () => {
+  test("un turno agrupa los pasos entre dos mensajes del usuario", () => {
+    const turns = turnsOf([
+      user(0),
+      step(1000, tok(100, 40, 500), 1000, 3000),
+      step(3000, tok(10, 60, 600), 3000, 5000),
+      user(6000),
+      step(7000, tok(5, 10), 7000, 8000),
+    ])
+    assert.equal(turns.length, 2)
+    const [t1, t2] = turns
+    assert.equal(t1.steps, 2)
+    assert.equal(t1.input, 100 + 500 + 10 + 600)
+    assert.equal(t1.output, 100)
+    assert.equal(t1.cacheRead, 1100)
+    assert.equal(t1.generated, 100)
+    assert.equal(t1.genSecs, 4)
+    assert.equal(t1.end, 5000)
+    assert.equal(turnSpeed(t1), 25)
+    assert.equal(t2.index, 2)
+    assert.equal(turnSpeed(t2), 10)
+  })
+  test("un paso sin tiempos no cuenta para la velocidad", () => {
+    const [t] = turnsOf([step(1, tok(10, 99))])
+    assert.equal(t.genSecs, 0)
+    assert.equal(turnSpeed(t), 0)
+  })
+  test("averageSpeed pondera por tiempo, no por turno", () => {
+    // 100 tokens en 1 s y 100 en 9 s: 200 / 10 s = 20 (la media de turnos daría 55)
+    const turns = turnsOf([step(1000, tok(0, 100), 1000, 2000), user(3000), step(4000, tok(0, 100), 4000, 13000)])
+    assert.equal(averageSpeed(turns), 200 / 10)
+    assert.equal(averageSpeed([]), 0)
+  })
+})
+
+test("cacheHit: lo leído de caché sobre todo lo que entró", () => {
+  assert.equal(cacheHit(tok(100, 0, 300, 100)), 60)
+  assert.equal(cacheHit(undefined), 0)
+  assert.equal(cacheHit(tok(0, 5)), 0)
+})

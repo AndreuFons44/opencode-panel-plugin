@@ -88,9 +88,14 @@ hacerse una lista y salga la sección **Tareas**, añade a `~/.config/opencode/o
 ## Desarrollo
 
 ```bash
-npm install      # solo instala los tipos, para comprobar
-npx tsc -p .     # comprueba los tipos
+npm install        # solo instala los tipos, para comprobar
+npm test           # tests de la lógica (src/lib)
+npm run typecheck  # comprueba los tipos del plugin y de los tests
 ```
+
+Los tests están en `test/` y prueban las funciones puras de `src/lib/` (formato, límites, contexto,
+herramientas, MCP, segundo plano, tareas…). Usan el ejecutor de tests de Node, que corre TypeScript
+directamente: hace falta **Node 22.18 o superior** y ningún paquete más.
 
 No copies `node_modules` a la carpeta de plugins: opencode pone su propio Solid y OpenTUI.
 Para cambiar el orden o quitar una sección, edita la lista `SECTIONS` de `src/ui/Panel.tsx`.
@@ -98,6 +103,7 @@ Para cambiar el orden o quitar una sección, edita la lista `SECTIONS` de `src/u
 ### Estructura
 
 ```
+test/                   un archivo de tests por módulo de src/lib
 src/
 ├─ index.tsx            entrada: registra el panel en sidebar.content
 ├─ lib/                 funciones puras, sin opencode (se pueden probar solas)

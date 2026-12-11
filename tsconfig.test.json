@@ -1,0 +1,9 @@
+{
+  // Solo para comprobar los tipos de los tests (los ejecuta Node directamente, sin compilar)
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": ["test", "src/lib"]
+}

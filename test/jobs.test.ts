@@ -1,0 +1,145 @@
+import { describe, test } from "node:test"
+import assert from "node:assert/strict"
+import { activityOf, countText, FINISHED_MS, inputSummary, jobRow, jobTree, summarize, type JobLike } from "../src/lib/jobs.ts"
+
+const NOW = 10_000_000
+
+const sub = (id: string, extra: Partial<JobLike> = {}): JobLike => ({
+  id,
+  kind: "subagent",
+  status: "running",
+  sessionID: "main",
+  childSessionID: `child-${id}`,
+  agent: "General",
+  description: "Encargo",
+  time: { started: NOW - 30_000 },
+  ...extra,
+})
+const shell = (id: string, extra: Partial<JobLike> = {}): JobLike => ({
+  id,
+  kind: "shell",
+  status: "running",
+  sessionID: "main",
+  command: "Start-Sleep 10",
+  time: { started: NOW - 5000 },
+  ...extra,
+})
+const done = (job: JobLike, endedAgo: number, status = "completed") => ({
+  job: { ...job, status, time: { ...job.time, completed: NOW - endedAgo } },
+  at: NOW - endedAgo,
+})
+
+describe("jobRow", () => {
+  test("subagente: nombre del agente y su encargo", () => {
+    const r = jobRow(sub("a"))
+    assert.equal(r.name, "General")
+    assert.equal(r.detail, "Encargo")
+    assert.equal(r.state, "running")
+  })
+  test("shell: el comando, o el título con el comando debajo", () => {
+    assert.equal(jobRow(shell("s")).name, "Start-Sleep 10")
+    const r = jobRow(shell("s", { title: "Esperar" }))
+    assert.equal(r.name, "Esperar")
+    assert.equal(r.detail, "Start-Sleep 10")
+  })
+  test("estados: terminado, error y cancelado", () => {
+    assert.equal(jobRow({ ...shell("s"), status: "completed" }).state, "ok")
+    assert.equal(jobRow({ ...shell("s"), status: "error" }).state, "error")
+    assert.equal(jobRow({ ...shell("s"), status: "cancelled" }).state, "cancelled")
+  })
+})
+
+describe("jobTree", () => {
+  test("lo que lanza un subagente cuelga de él", () => {
+    const tree = jobTree([sub("a"), shell("s", { sessionID: "child-a" })], [done(shell("d", { sessionID: "child-a" }), 3000)], NOW)
+    assert.equal(tree.length, 1)
+    assert.deepEqual(tree[0].children.map((c) => c.id).sort(), ["d", "s"])
+  })
+  test("arriba: primero las activas (la más antigua antes), luego las terminadas (la más reciente antes)", () => {
+    const tree = jobTree(
+      [shell("nuevo", { time: { started: NOW - 1000 } }), shell("viejo", { time: { started: NOW - 9000 } })],
+      [done(shell("hace20"), 20_000), done(shell("hace5"), 5000)],
+      NOW,
+    )
+    assert.deepEqual(
+      tree.map((n) => n.id),
+      ["viejo", "nuevo", "hace5", "hace20"],
+    )
+  })
+  test("las principales terminadas se quitan al pasar el minuto", () => {
+    const tree = jobTree([], [done(shell("viejo"), FINISHED_MS + 1000), done(shell("reciente"), 1000)], NOW)
+    assert.deepEqual(
+      tree.map((n) => n.id),
+      ["reciente"],
+    )
+  })
+  test("un subagente con tareas suyas corriendo sigue activo aunque opencode lo dé por terminado", () => {
+    const tree = jobTree([shell("s", { sessionID: "child-a" })], [done(sub("a"), 2000)], NOW)
+    assert.equal(tree[0].id, "a")
+    assert.equal(tree[0].running, true)
+    assert.equal(tree[0].ended, undefined)
+  })
+  test("una terminada que vuelve como corriendo (subagente despierto) cuenta como activa", () => {
+    const woke = { job: { ...sub("a"), status: "running" }, at: NOW - 2000 }
+    const [n] = jobTree([], [woke], NOW)
+    assert.equal(n.running, true)
+  })
+  test("una terminada acaba cuando acaba lo último que lanzó", () => {
+    const tree = jobTree([], [done(sub("a"), 20_000), done(shell("s", { sessionID: "child-a" }), 3000)], NOW)
+    assert.equal(tree[0].ended, NOW - 3000)
+  })
+})
+
+test("summarize y countText", () => {
+  const tree = jobTree(
+    [sub("a")],
+    [
+      done(shell("1", { sessionID: "child-a" }), 1000),
+      done(shell("2", { sessionID: "child-a" }), 1000, "error"),
+      done(sub("b", { sessionID: "child-a" }), 1000, "cancelled"),
+    ],
+    NOW,
+  )
+  const s = summarize(tree[0].children)
+  assert.deepEqual(s, { commands: 2, subagents: 1, others: 0, ok: 1, errors: 1, cancelled: 1 })
+  assert.equal(countText(s), "1 subagente · 2 comandos")
+  assert.equal(countText({ commands: 1, subagents: 0, others: 2 }), "1 comando · 2 otras")
+  assert.equal(countText({ commands: 0, subagents: 0, others: 0 }), "")
+})
+
+test("inputSummary: lo más corto que dice sobre qué actúa la herramienta", () => {
+  assert.equal(inputSummary({ filePath: "C:\\a\\b\\limits.ts" }), "limits.ts")
+  assert.equal(inputSummary({ command: "npm test\nmás" }), "npm test")
+  assert.equal(inputSummary({ pattern: "src/**/*.ts" }), "src/**/*.ts")
+  assert.equal(inputSummary(undefined), "")
+  assert.equal(inputSummary({ otra: 1 }), "")
+})
+
+describe("activityOf", () => {
+  const msg = (completed: number | undefined, ...content: object[]) => ({
+    type: "assistant",
+    time: { completed },
+    content: content as never,
+  })
+  const tool = (name: string, status: string, input?: object) => ({ type: "tool", name, state: { status, input } })
+
+  test("herramienta en curso con sobre qué actúa, y cuántas lleva", () => {
+    const a = activityOf([
+      msg(1, tool("glob", "completed")),
+      msg(undefined, tool("read", "completed"), tool("read", "running", { filePath: "/x/format.ts" })),
+    ])
+    assert.equal(a.doing, "read · format.ts")
+    assert.equal(a.tools, 2)
+  })
+  test("pensando, escribiendo o esperando", () => {
+    assert.equal(activityOf([msg(undefined, { type: "text" })]).doing, "escribiendo…")
+    assert.equal(activityOf([msg(undefined, { type: "reasoning" })]).doing, "pensando…")
+    assert.equal(activityOf([msg(5, { type: "text" })]).doing, "esperando…")
+    assert.equal(activityOf([]).doing, "esperando…")
+  })
+  test("lista de tareas: la de la última llamada", () => {
+    const todos = (n: number) => Array.from({ length: 3 }, (_, i) => ({ status: i < n ? "completed" : "pending" }))
+    const a = activityOf([msg(1, tool("todowrite", "completed", { todos: todos(0) }), tool("todowrite", "completed", { todos: todos(2) }))])
+    assert.deepEqual(a.todos, { done: 2, total: 3 })
+  })
+})

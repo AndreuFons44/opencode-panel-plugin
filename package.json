@@ -7,6 +7,10 @@
   "exports": {
     "./tui": "./src/index.tsx"
   },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p . && tsc -p tsconfig.test.json"
+  },
   "devDependencies": {
     "@opencode/client": "^2.5.1",
     "@opencode/plugin": "^2.5.1",
