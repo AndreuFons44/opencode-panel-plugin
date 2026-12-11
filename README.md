@@ -1,8 +1,8 @@
 # opencode-usage-plugin
 
 Plugin para **opencode 2** (`opencode2`) que añade un panel en la barra lateral de cada sesión con
-lo que estás gastando y lo que está pasando: modelo, contexto, tareas, herramientas, trabajos en
-segundo plano, MCP, skills, límites de la suscripción de Claude, consumo y velocidad.
+lo que estás gastando y lo que está pasando: modelo, contexto, trabajos en segundo plano, tareas,
+herramientas, MCP, skills, límites de la suscripción de Claude, consumo y velocidad.
 
 Dentro de opencode el plugin se llama `usage-hud`.
 
@@ -18,15 +18,17 @@ Contexto              75.3k/1M · 7.5%
   Espacio libre             770k   77%
   compacta al llegar a 850k (85%)
 
-Tareas                  2 de 5 · 40%
-✓ Leer la configuración
-▸ Sección Tareas en el panel   ↻ 1m 20s
-○ Probar con Sonnet
-
 En segundo plano            1 activa
 ◉ General                      ↻ 32s
   ⟳ shell · npm test        2 herram.
   ✓ 2 comandos · ✗ 1
+
+Tareas                  2 de 5 · 40%
+✓ Leer la configuración
+✓ Revisar los textos largos del panel
+  para que no se descuadren
+▸ Probar con Sonnet
+○ Subir los cambios
 
 Límites Claude
   Sesión (5 h)                    45%
@@ -35,15 +37,17 @@ Límites Claude
 
 ## Secciones
 
-De arriba abajo. Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar.
+De arriba abajo, por grupos: con qué se trabaja (modelo y contexto), qué está pasando ahora (segundo
+plano y tareas), qué se ha usado en la sesión (herramientas, MCP, skills) y cuánto se gasta (límites,
+consumo, velocidad, historial). Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar.
 
 | Sección | Qué muestra |
 | --- | --- |
 | **Cabecera y Modelo** | Empresa, modelo, proveedor y nivel de esfuerzo. |
 | **Contexto** | Barra y desglose por categorías al estilo `/context` de Claude Code (prompt del sistema, herramientas, MCP, memoria, skills, mensajes…), espacio libre, reserva y a partir de cuánto se compacta. `≈` cuando el desglose es estimado. |
-| **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso con su tiempo, hechas tachadas. Las listas largas se recortan sin perder la tarea en curso. |
-| **Herramientas** | Llamadas por herramienta, errores y la que se está ejecutando. |
 | **En segundo plano** *(si hay)* | Subagentes y comandos lanzados en segundo plano. Cada subagente muestra en qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea. |
+| **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso resaltada, hechas y canceladas tachadas; el texto largo baja de línea. Las listas largas se recortan sin perder la tarea en curso. |
+| **Herramientas** | Llamadas por herramienta, errores y la que se está ejecutando. |
 | **MCP** *(si hay)* | Estado de cada servidor (conectado, fallo, pide login…) y cuántas veces se ha usado cada herramienta. |
 | **Skills** | Las activadas en la sesión. |
 | **Límites Claude** *(si aplica)* | Ventanas de 5 h y semanal de la suscripción de Claude y cuándo se reinician. |

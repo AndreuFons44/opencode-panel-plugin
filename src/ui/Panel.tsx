@@ -25,16 +25,28 @@ type Section = {
   when?: (s: Snapshot) => boolean
 }
 
+// Orden por grupos, de lo más inmediato a lo acumulado:
+//   1. Con qué se trabaja: modelo y contexto
+//   2. Qué está pasando ahora: lo que corre en segundo plano y, debajo, el plan (tareas)
+//   3. Qué se ha usado en la sesión: herramientas, MCP y skills
+//   4. Cuánto se gasta: límites de la suscripción, consumo, velocidad e historial
 const SECTIONS: Section[] = [
+  // 1. Con qué se trabaja
   { id: "model", view: Model },
   { id: "context", view: Context },
-  // Solo si el modelo se ha hecho una lista de tareas
-  { id: "todos", view: Todos, when: hasTodos },
-  { id: "tools", view: Tools },
-  // Solo mientras haya algo corriendo o recién terminado
+
+  // 2. Qué está pasando ahora (las dos solo aparecen si hay algo)
+  // Mientras haya algo corriendo o recién terminado
   { id: "background", view: Background, when: hasJobs },
+  // Si el modelo se ha hecho una lista de tareas
+  { id: "todos", view: Todos, when: hasTodos },
+
+  // 3. Qué se ha usado en la sesión
+  { id: "tools", view: Tools },
   { id: "mcp", view: Mcp, when: (s) => s.mcp.length > 0 },
   { id: "skills", view: Skills },
+
+  // 4. Cuánto se gasta
   // Solo con la suscripción de Claude, o con un modelo de Claude si ya hay datos guardados
   {
     id: "limits",
