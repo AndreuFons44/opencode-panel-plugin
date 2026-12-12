@@ -75,15 +75,18 @@ Contexto › Barra              → normal · fina · sin barra
 - **Se guarda solo** con el almacenamiento de plugins de opencode: sigue igual al cerrar y volver a
   abrir opencode, y se sincroniza entre ventanas abiertas.
 
-Opciones de **Contexto**:
+Opciones de cada sección (de serie, el primer valor):
 
-| Opción | Valores (de serie, el primero) |
-| --- | --- |
-| Barra | normal · fina · sin barra |
-| Desglose | con desglose · sin desglose |
-| Detalle | oculto · desplegable (clic en la categoría ▸/▾) · siempre abierto |
-| Libre y reserva | se ven · ocultas |
-| Nota de compactación | se ve · oculta |
+| Sección | Opción | Valores |
+| --- | --- | --- |
+| Contexto | Barra | normal ███ · mediana ▀▀▀ · fina ━━━ · sin barra |
+| Contexto | Desglose | con desglose · sin desglose |
+| Contexto | Detalle | oculto · desplegable (clic en la categoría ▸/▾) · siempre abierto |
+| Contexto | Libre y reserva | se ven · ocultas |
+| Contexto | Nota de compactación | se ve · oculta |
+| MCP | Uso en la sesión | veces y funciones · solo veces · oculto (solo el estado) |
+| Límites Claude | Barra | normal · mediana · fina · sin barra |
+| Tareas | Barra | normal · mediana · fina · sin barra |
 
 En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha mandado opencode.
 

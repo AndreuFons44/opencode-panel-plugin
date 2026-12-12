@@ -53,8 +53,8 @@ describe("Opciones de una sección y sus valores", () => {
     const cur = resolve([{ values: { context: { bar: "thin" } } }])
     const screen = { kind: "value" as const, section: "context", key: "bar" }
     const rows = rowsOf(screen, cur, base)
-    assert.deepEqual(rows.map((r) => [r.label, r.hint]), [["normal", "por defecto"], ["fina", "✓"], ["sin barra", ""]])
-    assert.equal(initialIndex(screen, rows), 1)
+    assert.deepEqual(rows.map((r) => [r.label, r.hint]), [["normal", "por defecto"], ["mediana", ""], ["fina", "✓"], ["sin barra", ""]])
+    assert.equal(initialIndex(screen, rows), 2)
   })
   test("mostrar sección: sí / no", () => {
     const rows = rowsOf({ kind: "value", section: "mcp", key: SHOW }, base, base)
@@ -101,8 +101,27 @@ describe("Buscador", () => {
 })
 
 test("←/→ cambia al valor siguiente o anterior, dando la vuelta", () => {
-  assert.equal(cycle("context", "bar", base, 1), "thin")
+  assert.equal(cycle("context", "bar", base, 1), "medium")
   assert.equal(cycle("context", "bar", base, -1), "hidden")
   assert.equal(cycle("context", SHOW, base, 1), false)
   assert.equal(cycle("context", "nada", base, 1), undefined)
+})
+
+describe("Opciones de barra y de MCP", () => {
+  test("Contexto, Límites y Tareas: normal, mediana, fina o sin barra; de serie normal", () => {
+    for (const id of ["context", "limits", "todos"]) {
+      const rows = rowsOf({ kind: "value", section: id, key: "bar" }, base, base)
+      assert.deepEqual(rows.map((r) => r.label), ["normal", "mediana", "fina", "sin barra"])
+      assert.equal(base.values[id].bar, "normal")
+    }
+  })
+  test("MCP: uso con veces y funciones de serie; se puede dejar solo el estado", () => {
+    assert.equal(base.values.mcp.usage, "detail")
+    const rows = rowsOf({ kind: "value", section: "mcp", key: "usage" }, base, base)
+    assert.deepEqual(rows.map((r) => r.label), ["veces y funciones", "solo veces", "oculto"])
+  })
+  test("el buscador encuentra las barras de todas las secciones", () => {
+    const ids = searchRows({ kind: "root" }, "barra", base, base).map((r) => r.id)
+    assert.ok(["context/bar", "limits/bar", "todos/bar"].every((id) => ids.includes(id)))
+  })
 })

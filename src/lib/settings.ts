@@ -47,6 +47,9 @@ const opt = (
   default: def,
 })
 
+/** Grosor de una barra: normal ███, mediana ▀▀▀, fina ━━━ o sin barra (la misma en todas las secciones) */
+const BAR_VALUES: [string, string][] = [["normal", "normal"], ["medium", "mediana"], ["thin", "fina"], ["hidden", "sin barra"]]
+
 /** Las secciones en su orden de serie, con sus opciones */
 export const SECTION_DEFS: readonly SectionDef[] = [
   { id: "model", title: "Modelo", on: true, options: [] },
@@ -55,7 +58,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     title: "Contexto",
     on: true,
     options: [
-      opt("Barra y desglose", "bar", "Barra", "Cómo se dibuja la barra de uso del contexto", [["normal", "normal"], ["thin", "fina"], ["hidden", "sin barra"]], "normal"),
+      opt("Barra y desglose", "bar", "Barra", "Grosor de la barra de uso del contexto", BAR_VALUES, "normal"),
       opt("Barra y desglose", "legend", "Desglose", "La lista de categorías con sus tokens", [["shown", "con desglose"], ["hidden", "sin desglose"]], "shown"),
       opt(
         "Barra y desglose",
@@ -70,14 +73,38 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     ],
   },
   { id: "tools", title: "Herramientas", on: true, options: [] },
-  { id: "mcp", title: "MCP", on: true, options: [] },
+  {
+    id: "mcp",
+    title: "MCP",
+    on: true,
+    options: [
+      opt(
+        "Uso",
+        "usage",
+        "Uso en la sesión",
+        "Cuántas veces se ha usado cada servidor y qué funciones (oculto: solo el estado)",
+        [["detail", "veces y funciones"], ["count", "solo veces"], ["hidden", "oculto"]],
+        "detail",
+      ),
+    ],
+  },
   { id: "skills", title: "Skills", on: true, options: [] },
-  { id: "limits", title: "Límites Claude", on: true, options: [] },
+  {
+    id: "limits",
+    title: "Límites Claude",
+    on: true,
+    options: [opt("Barra", "bar", "Barra", "Grosor de la barra de cada límite", BAR_VALUES, "normal")],
+  },
   { id: "usage", title: "Consumo sesión", on: true, options: [] },
   { id: "speed", title: "Velocidad", on: true, options: [] },
   { id: "history", title: "Historial", on: true, options: [] },
   { id: "background", title: "En segundo plano", on: true, options: [] },
-  { id: "todos", title: "Tareas", on: true, options: [] },
+  {
+    id: "todos",
+    title: "Tareas",
+    on: true,
+    options: [opt("Barra", "bar", "Barra", "Grosor de la barra de progreso de las tareas", BAR_VALUES, "normal")],
+  },
 ]
 
 /** Lo que se guarda (y lo que puede traer el archivo de configuración): solo lo que difiere */

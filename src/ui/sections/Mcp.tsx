@@ -1,12 +1,13 @@
 /** @jsxImportSource @opentui/solid */
 // Servidores MCP: estado de cada uno (● conectado, ✗ falló, ⚿ pide login, ○ desactivado, ◌ conectando),
 // cuántas veces se ha usado en la sesión y, debajo, las funciones usadas o el error.
+// El uso se puede quitar en el menú HUD settings (MCP → Uso en la sesión).
 
 import { For } from "solid-js"
 import { clip, fit } from "../../lib/format"
 import { connectedText, toolsLine, usageText, type McpRow, type McpState } from "../../lib/mcp"
 import type { Snapshot } from "../../data/snapshot"
-import { Title, theme } from "../parts"
+import { Title, settings, theme } from "../parts"
 import { WIDTH, type Theme } from "../style"
 
 const LOOK: Record<McpState, { icon: string; label: string; color: (t: Theme) => any }> = {
@@ -17,11 +18,16 @@ const LOOK: Record<McpState, { icon: string; label: string; color: (t: Theme) =>
   pending: { icon: "◌", label: "conectando…", color: (t) => t.text.muted },
 }
 
+/** Uso en la sesión (menú HUD settings → MCP): veces y funciones, solo veces u oculto (solo el estado) */
+const usage = () => settings().current().values.mcp.usage
+
 const Server = (props: { row: McpRow }) => {
   const look = () => LOOK[props.row.state]
   const on = () => props.row.state === "connected"
+  const showUsage = () => on() && usage() !== "hidden"
   // Lo que va a la derecha (usos y errores, o el estado): el nombre se recorta a lo que quede
-  const right = () => (on() ? `${usageText(props.row)}${props.row.errors ? ` ✗${props.row.errors}` : ""}` : look().label)
+  const right = () =>
+    showUsage() ? `${usageText(props.row)}${props.row.errors ? ` ✗${props.row.errors}` : ""}` : on() ? "" : look().label
   return (
     <box flexDirection="column">
       <box flexDirection="row" justifyContent="space-between">
@@ -29,18 +35,18 @@ const Server = (props: { row: McpRow }) => {
           <span style={{ fg: look().color(theme()) }}>{`${look().icon} `}</span>
           <span style={{ fg: on() ? theme().text.base : theme().text.muted }}>{fit(props.row.name, WIDTH, `${look().icon} `, right())}</span>
         </text>
-        {on() ? (
+        {showUsage() ? (
           <text>
             <span style={{ fg: props.row.count ? theme().text.base : theme().text.faint }}>
               {usageText(props.row)}
             </span>
             {props.row.errors ? <span style={{ fg: theme().text.feedback.error.base }}>{` ✗${props.row.errors}`}</span> : null}
           </text>
-        ) : (
+        ) : on() ? null : (
           <text fg={look().color(theme())}>{look().label}</text>
         )}
       </box>
-      {on() && props.row.tools.length ? (
+      {on() && usage() === "detail" && props.row.tools.length ? (
         <text fg={theme().text.faint}>{`  └ ${toolsLine(props.row, WIDTH - 4)}`}</text>
       ) : null}
       {!on() && props.row.error ? <text fg={theme().text.faint}>{`  └ ${clip(props.row.error, WIDTH - 4)}`}</text> : null}

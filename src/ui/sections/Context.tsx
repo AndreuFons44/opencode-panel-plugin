@@ -11,7 +11,7 @@ import { fit, share, tokens } from "../../lib/format"
 import { compactionNote, contextBar, contextTitle, usedPct, type Detail } from "../../lib/context-buckets"
 import type { Snapshot } from "../../data/snapshot"
 import { openDetails } from "../menu/DetailsDialog"
-import { Title, settings, theme } from "../parts"
+import { SegmentBar, Title, settings, theme, type BarStyle } from "../parts"
 import { CATEGORY_COLORS, CONTEXT_COLORS, WIDTH, levelColor } from "../style"
 
 type Item = { key: string; label: string; value: number; color: string; details?: Detail[]; all?: Detail[]; count?: number }
@@ -83,8 +83,6 @@ export const Context = (props: { s: Snapshot }) => {
 
   // La barra cubre todo el límite: categorías, luego libre y, al final, la reserva de autocompactación
   const bar = () => contextBar(items(), used(), limit(), reserve(), WIDTH)
-  // Barra fina: media altura (▀) y sin línea en blanco debajo
-  const thin = () => opts().bar === "thin"
 
   // Detalle de cada categoría: oculto, desplegable (clic en la fila) o siempre abierto
   const openKey = (item: Item) => `context.${item.key}`
@@ -100,15 +98,10 @@ export const Context = (props: { s: Snapshot }) => {
         rightColor={levelColor(theme(), pct())}
       />
       {limit() && opts().bar !== "hidden" ? (
-        <text paddingBottom={thin() ? 0 : 1}>
-          <For each={bar().parts}>{(p) => <span style={{ fg: p.color }}>{(thin() ? "▀" : "█").repeat(p.cells)}</span>}</For>
-          {thin() ? (
-            <span style={{ fg: theme().background.raised.high }}>{"▀".repeat(bar().freeCells)}</span>
-          ) : (
-            <span style={{ bg: theme().background.raised.high }}>{" ".repeat(bar().freeCells)}</span>
-          )}
-          <span style={{ fg: theme().text.faint }}>{(thin() ? "▀" : "░").repeat(bar().reserveCells)}</span>
-        </text>
+        // Normal deja una línea en blanco debajo; mediana y fina van pegadas a la leyenda
+        <box paddingBottom={opts().bar === "normal" ? 1 : 0}>
+          <SegmentBar parts={bar().parts} free={bar().freeCells} reserve={bar().reserveCells} style={opts().bar as BarStyle} />
+        </box>
       ) : null}
       {opts().legend === "shown" ? (
         <box flexDirection="column">
