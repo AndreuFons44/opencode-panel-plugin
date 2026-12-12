@@ -97,7 +97,7 @@ Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el
 ```
 ● Sonnet 5 · Claude Agent · alto                                       25.3k/1M · 3%  5h 30%
 ◉ Sonnet 5 trabajando 12s · shell · 84 tok/s                           27k/1M · 3%  5h 31%
-✓ Sonnet 5 listo en 34s · 72 tok/s
+✓ Sonnet 5 listo en 34s
 ```
 
 Mientras la IA trabaja se tiñe con el color de la marca del modelo. Al acabar enseña unos segundos
@@ -109,7 +109,7 @@ encendida mientras se prueba):
 | --- | --- |
 | Fondo | al trabajar · siempre de la marca · nunca |
 | Proveedor / Esfuerzo / Límite de 5 h | se ve · oculto |
-| Al acabar | con tok/s (velocidad, como el chat) · con tokens (total escrito en el turno) · no |
+| Al acabar | solo el tiempo · con tok/s (velocidad, como el chat) · con tokens (total escrito en el turno) · no |
 
 ## Requisitos
 

@@ -32,8 +32,8 @@ export type TopbarOptions = {
   limit: boolean
   /** Enseñar "✓ listo en…" unos segundos al acabar */
   done: boolean
-  /** Qué acompaña al «listo en…»: la velocidad (como el pie del chat) o los tokens escritos en el turno */
-  doneShows?: "speed" | "tokens"
+  /** Qué acompaña al «listo en…»: nada (de serie), la velocidad (como el pie del chat) o los tokens escritos en el turno */
+  doneShows?: "time" | "speed" | "tokens"
 }
 
 /** Cuánto se queda el "✓ listo en…" */
@@ -66,7 +66,7 @@ export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarSta
     out.push({ text: ` listo en ${duration(Math.max(0, Math.round((i.turn.end - i.turn.start) / 1000)))}`, tone: "ok" })
     if (opts.doneShows === "tokens") {
       if (i.turn.written) out.push({ text: ` · ${tokens(i.turn.written)} tokens`, tone: "muted", drop: 2 })
-    } else if (i.turn.genSecs > 0) {
+    } else if (opts.doneShows === "speed" && i.turn.genSecs > 0) {
       out.push({ text: ` · ${speed(i.turn.generated / i.turn.genSecs)} tok/s`, tone: "muted", drop: 2 })
     }
     return out
