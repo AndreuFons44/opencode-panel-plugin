@@ -27,6 +27,8 @@ export type SectionDef = {
   title: string
   /** Si se ve de serie (las apagadas siguen saliendo en el menú) */
   on: boolean
+  /** Fuera del panel (p. ej. la barra de la conversación): no entra en el orden de secciones */
+  extra?: true
   options: readonly OptionDef[]
 }
 
@@ -105,7 +107,32 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: true,
     options: [opt("Barra", "bar", "Barra", "Grosor de la barra de progreso de las tareas", BAR_VALUES, "normal")],
   },
+  {
+    id: "topbar",
+    title: "Barra de la conversación",
+    // De serie encendida mientras se prueba; se apagará antes de juntar con main
+    on: true,
+    extra: true,
+    options: [
+      opt(
+        "Aspecto",
+        "background",
+        "Fondo",
+        "Cuándo se pinta el fondo con el color de la marca del modelo",
+        [["working", "al trabajar"], ["always", "siempre de la marca"], ["never", "nunca"]],
+        "working",
+      ),
+      opt("Aspecto", "minibar", "Minibarra de contexto", "La rayita de colores del contexto a la derecha", [["shown", "se ve"], ["hidden", "oculta"]], "shown"),
+      opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
+      opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
+      opt("Datos", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
+      opt("Datos", "done", "Al acabar", "«✓ listo en 34s» durante unos segundos al terminar", [["shown", "unos segundos"], ["hidden", "no"]], "shown"),
+    ],
+  },
 ]
+
+/** Las secciones del panel (las que se ordenan); las extra van aparte */
+export const panelIds = (defs: readonly SectionDef[] = SECTION_DEFS) => defs.filter((d) => !d.extra).map((d) => d.id)
 
 /** Lo que se guarda (y lo que puede traer el archivo de configuración): solo lo que difiere */
 export type Saved = {
@@ -178,7 +205,7 @@ export function mergeOrder(defaultOrder: readonly string[], custom?: readonly st
 /** Los valores de serie, sin capas */
 export function defaults(defs: readonly SectionDef[] = SECTION_DEFS): Resolved {
   return {
-    order: defs.map((d) => d.id),
+    order: panelIds(defs),
     on: Object.fromEntries(defs.map((d) => [d.id, d.on])),
     values: Object.fromEntries(defs.map((d) => [d.id, Object.fromEntries(d.options.map((o) => [o.key, o.default]))])),
   }
@@ -188,7 +215,7 @@ export function defaults(defs: readonly SectionDef[] = SECTION_DEFS): Resolved {
 export function resolve(layers: readonly Saved[], defs: readonly SectionDef[] = SECTION_DEFS): Resolved {
   const out = defaults(defs)
   for (const layer of layers) {
-    if (layer.order) out.order = mergeOrder(defs.map((d) => d.id), layer.order)
+    if (layer.order) out.order = mergeOrder(panelIds(defs), layer.order)
     for (const [id, v] of Object.entries(layer.on ?? {})) if (id in out.on) out.on[id] = v
     for (const [id, sec] of Object.entries(layer.values ?? {}))
       for (const [k, v] of Object.entries(sec)) if (out.values[id] && k in out.values[id]) out.values[id][k] = v
@@ -234,7 +261,12 @@ export function resetSection(saved: Saved, section: string): Saved {
 }
 
 /** Deja el orden y lo encendido como de partida (las opciones de cada sección no se tocan) */
-export const resetLayout = (saved: Saved): Saved => ({ values: saved.values })
+export const resetLayout = (saved: Saved): Saved => {
+  // Lo encendido de lo que va fuera del panel no es "disposición": se queda
+  const extras = new Set(SECTION_DEFS.filter((d) => d.extra).map((d) => d.id))
+  const on = Object.fromEntries(Object.entries(saved.on ?? {}).filter(([id]) => extras.has(id)))
+  return Object.keys(on).length ? { values: saved.values, on } : { values: saved.values }
+}
 
 // ── Lo que pinta el menú ──
 

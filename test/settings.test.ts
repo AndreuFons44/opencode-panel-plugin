@@ -11,6 +11,7 @@ import {
   resetLayout,
   resetSection,
   resolve,
+  panelIds,
   SECTION_DEFS,
   sectionHint,
   setOn,
@@ -18,7 +19,7 @@ import {
   type SectionDef,
 } from "../src/lib/settings.ts"
 
-const ids = SECTION_DEFS.map((d) => d.id)
+const ids = panelIds()
 
 describe("capas", () => {
   test("sin nada guardado, todo como de serie", () => {
@@ -127,5 +128,22 @@ describe("textos del menú", () => {
         assert.ok(o.values.includes(o.default), `${d.id}.${o.key}`)
         assert.equal(o.labels.length, o.values.length, `${d.id}.${o.key}`)
       }
+  })
+})
+
+describe("lo que va fuera del panel (barra de la conversación)", () => {
+  test("no entra en el orden aunque venga en lo guardado, pero se puede encender y apagar", () => {
+    const r = resolve([{ order: ["topbar", "todos", "model"], on: { topbar: false } }])
+    assert.ok(!r.order.includes("topbar"))
+    assert.deepEqual(r.order.slice(0, 2), ["todos", "model"])
+    assert.equal(r.on.topbar, false)
+  })
+  test("restablecer la disposición no toca la barra", () => {
+    assert.deepEqual(resetLayout({ on: { topbar: false, mcp: false }, order: ["todos"] }), { values: undefined, on: { topbar: false } })
+  })
+  test("de serie encendida, fondo al trabajar y todo a la vista", () => {
+    const r = resolve([])
+    assert.equal(r.on.topbar, true)
+    assert.deepEqual(r.values.topbar, { background: "working", minibar: "shown", provider: "shown", effort: "shown", limit: "shown", done: "shown" })
   })
 })

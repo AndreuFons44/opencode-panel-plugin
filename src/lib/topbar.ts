@@ -1,0 +1,154 @@
+// Barra de la conversación: una línea arriba de la pantalla con el modelo y el contexto.
+//   reposo:     ● Sonnet 5 · Claude Agent · alto            ━━━━━━  25k/1M · 3%  5h 30%
+//   trabajando: ◉ Sonnet 5 trabajando 12s · shell · 84 tok/s  ━━━━━━  27k/1M · 3%  5h 31%
+//   al acabar:  ✓ Sonnet 5 listo en 34s · 2.1k tokens          (unos segundos, luego reposo)
+// Sin opencode: se puede probar. Si no cabe, se quitan trozos por orden (primero el esfuerzo…).
+
+import { contextTitle } from "./context-buckets.ts"
+import { duration, speed, tokens } from "./format.ts"
+
+export type TopbarState = "idle" | "running" | "done"
+
+/** Lo que necesita la barra (sale del snapshot del panel) */
+export type TopbarInput = {
+  running: boolean
+  modelName: string
+  providerName: string
+  effort?: string
+  used: number
+  limit: number
+  /** % de la ventana de 5 h de Claude, si aplica */
+  five?: number
+  /** Herramienta que se está ejecutando */
+  tool?: string
+  /** Último turno (el que está en marcha, si trabaja) */
+  turn?: { start: number; end?: number; generated: number; genSecs: number }
+}
+
+export type TopbarOptions = {
+  provider: boolean
+  effort: boolean
+  limit: boolean
+  minibar: boolean
+  /** Enseñar "✓ listo en…" unos segundos al acabar */
+  done: boolean
+}
+
+/** Cuánto se queda el "✓ listo en…" */
+export const DONE_MS = 8000
+/** Celdas de la minibarra de contexto */
+export const MINIBAR = 16
+
+export function topbarState(i: TopbarInput, now: number, opts: Pick<TopbarOptions, "done">): TopbarState {
+  if (i.running) return "running"
+  const end = i.turn?.end
+  if (opts.done && end && now - end >= 0 && now - end < DONE_MS) return "done"
+  return "idle"
+}
+
+/** Un trozo de texto. tone: cómo se pinta. drop: orden en que se quita si no cabe (menor = antes) */
+export type Piece = { text: string; tone: "icon" | "name" | "muted" | "accent" | "ok" | "level" | "bar"; drop?: number }
+
+export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarState, now: number): Piece[] {
+  const icon = state === "running" ? "◉" : state === "done" ? "✓" : "●"
+  const out: Piece[] = [
+    { text: `${icon} `, tone: state === "done" ? "ok" : "icon" },
+    { text: i.modelName, tone: "name" },
+  ]
+  if (state === "running") {
+    const secs = i.turn ? Math.max(0, Math.round((now - i.turn.start) / 1000)) : 0
+    out.push({ text: ` trabajando ${duration(secs)}`, tone: "accent" })
+    if (i.tool) out.push({ text: ` · ${i.tool}`, tone: "muted", drop: 3 })
+    if (i.turn && i.turn.genSecs > 0) out.push({ text: ` · ${speed(i.turn.generated / i.turn.genSecs)} tok/s`, tone: "muted", drop: 2 })
+    return out
+  }
+  if (state === "done" && i.turn?.end) {
+    out.push({ text: ` listo en ${duration(Math.max(0, Math.round((i.turn.end - i.turn.start) / 1000)))}`, tone: "ok" })
+    if (i.turn.generated) out.push({ text: ` · ${tokens(i.turn.generated)} tokens`, tone: "muted", drop: 2 })
+    return out
+  }
+  if (opts.provider) out.push({ text: ` · ${i.providerName}`, tone: "muted", drop: 2 })
+  if (opts.effort && i.effort) out.push({ text: ` · ${i.effort}`, tone: "muted", drop: 1 })
+  return out
+}
+
+export function rightPieces(i: TopbarInput, opts: TopbarOptions): Piece[] {
+  const out: Piece[] = []
+  if (!i.limit) return [{ text: i.used ? tokens(i.used) : "", tone: "muted" }]
+  if (opts.minibar) out.push({ text: " ".repeat(MINIBAR), tone: "bar", drop: 4 })
+  // El mismo texto que el título de la sección Contexto ("25.3k/1M · 3%")
+  out.push({ text: `${out.length ? " " : ""}${contextTitle(i.used, i.limit)}`, tone: "level" })
+  if (opts.limit && i.five !== undefined) {
+    out.push({ text: "  5h ", tone: "muted", drop: 5 })
+    out.push({ text: `${Math.round(i.five)}%`, tone: "level", drop: 5 })
+  }
+  return out
+}
+
+const len = (ps: readonly Piece[]) => ps.reduce((n, p) => n + [...p.text].length, 0)
+
+/**
+ * Quita trozos hasta que izquierda + derecha quepan en `width` (con un hueco de 2 entre medias).
+ * Se quitan por `drop` (menor primero); los que no tienen drop se quedan. Si aún no cabe, se recorta la izquierda.
+ */
+export function fitPieces(left: readonly Piece[], right: readonly Piece[], width: number): { left: Piece[]; right: Piece[] } {
+  let l = [...left]
+  let r = [...right]
+  const fits = () => len(l) + len(r) + 2 <= width
+  const drops = [...new Set([...l, ...r].map((p) => p.drop).filter((d): d is number => d !== undefined))].sort((a, b) => a - b)
+  for (const d of drops) {
+    if (fits()) break
+    // Los del mismo nivel se van juntos (p. ej. "5h" y su %)
+    l = l.filter((p) => p.drop !== d)
+    r = r.filter((p) => p.drop !== d)
+  }
+  if (!fits()) {
+    let room = Math.max(1, width - len(r) - 2)
+    l = l.flatMap((p) => {
+      const chars = [...p.text]
+      if (room <= 0) return []
+      if (chars.length <= room) {
+        room -= chars.length
+        return [p]
+      }
+      const cut = { ...p, text: chars.slice(0, Math.max(0, room - 1)).join("") + "…" }
+      room = 0
+      return [cut]
+    })
+  }
+  return { left: l, right: r }
+}
+
+/** Mezcla dos colores #rrggbb: t = 0 → a, t = 1 → b */
+export function mixHex(a: string, b: string, t: number): string {
+  const pa = parseInt(a.slice(1), 16)
+  const pb = parseInt(b.slice(1), 16)
+  const ch = (shift: number) => {
+    const x = (pa >> shift) & 255
+    const y = (pb >> shift) & 255
+    return Math.round(x + (y - x) * t)
+  }
+  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0")}`
+}
+
+/**
+ * Colores de la barra según el fondo elegido y el estado. undefined en bg = el fondo neutro del tema.
+ * Sobre fondo de marca el texto va claro, con tonos sacados del propio color.
+ */
+export function barColors(
+  brand: string | undefined,
+  background: "working" | "always" | "never",
+  state: TopbarState,
+): { bg?: string; name?: string; muted?: string; accent?: string } {
+  const tinted = !!brand && (background === "always" || (background === "working" && state === "running"))
+  if (!brand) return {}
+  if (!tinted) return { accent: brand }
+  // Trabajando: más intenso; en reposo (siempre de la marca): un tono suave
+  const bg = mixHex(brand, "#000000", state === "running" ? 0.62 : 0.8)
+  return {
+    bg,
+    name: "#FFFFFF",
+    muted: mixHex(brand, "#FFFFFF", 0.45),
+    accent: mixHex(brand, "#FFFFFF", 0.3),
+  }
+}
