@@ -1,7 +1,8 @@
 /** @jsxImportSource @opentui/solid */
 // Contexto al estilo /context de Claude Code: barra █████ con un tramo por categoría
 // (prompt del sistema, herramientas, MCP, memoria, skills, mensajes…), espacio libre y reserva
-// de autocompactación ░, y la leyenda debajo con el detalle └ de cada categoría y sus tokens.
+// de autocompactación ░, y la leyenda debajo con sus tokens. El detalle └ de cada categoría,
+// la barra y lo demás se ajustan en el menú /hud-settings (lib/settings.ts).
 // "≈" delante del total cuando opencode solo estima el desglose.
 // Si opencode no da el desglose (API experimental), se usa el reparto por tipo de token.
 
@@ -9,17 +10,36 @@ import { For } from "solid-js"
 import { fit, share, tokens } from "../../lib/format"
 import { compactionNote, contextBar, contextTitle, usedPct, type Detail } from "../../lib/context-buckets"
 import type { Snapshot } from "../../data/snapshot"
-import { Title, theme } from "../parts"
+import { openDetails } from "../menu/DetailsDialog"
+import { SegmentBar, Title, settings, theme, type BarStyle } from "../parts"
 import { CATEGORY_COLORS, CONTEXT_COLORS, WIDTH, levelColor } from "../style"
 
-type Item = { key: string; label: string; value: number; color: string; details?: Detail[] }
+type Item = { key: string; label: string; value: number; color: string; details?: Detail[]; all?: Detail[]; count?: number }
 
-/** Una fila de la leyenda: ■ etiqueta ........ tokens  % */
-const Legend = (props: { color: any; label: string; value: number; limit: number; details?: Detail[] }) => (
+/** Opciones de la sección (menú /hud-settings → Contexto) */
+const opts = () => settings().current().values.context
+
+/**
+ * Una fila de la leyenda: ■ etiqueta ........ tokens  %
+ * arrow: ▸/▾ si se puede desplegar (clic para abrir o cerrar). onMore: clic en "y N más".
+ */
+const Legend = (props: {
+  color: any
+  label: string
+  value: number
+  limit: number
+  details?: Detail[]
+  arrow?: string
+  onToggle?: () => void
+  onMore?: () => void
+}) => (
   <box flexDirection="column">
-    <box flexDirection="row" justifyContent="space-between">
+    <box flexDirection="row" justifyContent="space-between" onMouseUp={() => props.onToggle?.()}>
       <text>
         <span style={{ fg: props.color }}>■ </span>
+        {props.arrow ? (
+          <span style={{ fg: props.arrow === "▾" ? theme().text.feedback.info.base : theme().text.faint }}>{`${props.arrow} `}</span>
+        ) : null}
         <span style={{ fg: theme().text.muted }}>{props.label}</span>
       </text>
       <text fg={theme().text.muted}>
@@ -28,8 +48,10 @@ const Legend = (props: { color: any; label: string; value: number; limit: number
     </box>
     <For each={props.details ?? []}>
       {(d) => (
-        <box flexDirection="row" justifyContent="space-between">
-          <text fg={theme().text.faint}>{`  └ ${fit(d.label, WIDTH, "  └ ", d.tokens !== undefined ? tokens(d.tokens) : "")}`}</text>
+        <box flexDirection="row" justifyContent="space-between" onMouseUp={() => (d.more ? props.onMore?.() : undefined)}>
+          <text fg={d.more && props.onMore ? theme().text.feedback.info.base : theme().text.faint}>
+            {`  └ ${fit(d.label, WIDTH, "  └ ", d.tokens !== undefined ? tokens(d.tokens) : "")}`}
+          </text>
           <text fg={theme().text.faint}>{d.tokens !== undefined ? tokens(d.tokens) : ""}</text>
         </box>
       )}
@@ -52,6 +74,8 @@ export const Context = (props: { s: Snapshot }) => {
           value: c.tokens,
           color: CATEGORY_COLORS[c.key] ?? CATEGORY_COLORS.other,
           details: c.details,
+          all: c.all,
+          count: c.count,
         }))
       : props.s.context.parts
           .filter((p) => p.value > 0)
@@ -60,6 +84,12 @@ export const Context = (props: { s: Snapshot }) => {
   // La barra cubre todo el límite: categorías, luego libre y, al final, la reserva de autocompactación
   const bar = () => contextBar(items(), used(), limit(), reserve(), WIDTH)
 
+  // Detalle de cada categoría: oculto, desplegable (clic en la fila) o siempre abierto
+  const openKey = (item: Item) => `context.${item.key}`
+  const canOpen = (item: Item) => opts().details === "toggle" && !!item.details?.length
+  const isOpen = (item: Item) =>
+    opts().details === "open" || (opts().details === "toggle" && settings().isOpen(openKey(item)))
+
   return (
     <box flexDirection="column">
       <Title
@@ -67,29 +97,41 @@ export const Context = (props: { s: Snapshot }) => {
         right={contextTitle(used(), limit(), b()?.estimated)}
         rightColor={levelColor(theme(), pct())}
       />
-      {limit() ? (
-        <text paddingBottom={1}>
-          <For each={bar().parts}>{(p) => <span style={{ fg: p.color }}>{"█".repeat(p.cells)}</span>}</For>
-          <span style={{ bg: theme().background.raised.high }}>{" ".repeat(bar().freeCells)}</span>
-          <span style={{ fg: theme().text.faint }}>{"░".repeat(bar().reserveCells)}</span>
-        </text>
+      {limit() && opts().bar !== "hidden" ? (
+        // Normal deja una línea en blanco debajo; mediana y fina van pegadas a la leyenda
+        <box paddingBottom={opts().bar === "normal" ? 1 : 0}>
+          <SegmentBar parts={bar().parts} free={bar().freeCells} reserve={bar().reserveCells} style={opts().bar as BarStyle} />
+        </box>
       ) : null}
-      <For each={items()}>
-        {(item) => <Legend color={item.color} label={item.label} value={item.value} limit={limit()} details={item.details} />}
-      </For>
-      {limit() ? (
+      {opts().legend === "shown" ? (
         <box flexDirection="column">
-          <Legend color={theme().background.raised.high} label="Espacio libre" value={bar().freeTokens} limit={limit()} />
-          {reserve() ? <Legend color={theme().text.faint} label="Reserva autocompactar" value={reserve()} limit={limit()} /> : null}
-          {b()?.trigger ? (
-            <text fg={theme().text.faint}>
-              {compactionNote(b()!.trigger!, limit())}
-            </text>
+          <For each={items()}>
+            {(item) => (
+              <Legend
+                color={item.color}
+                label={item.label}
+                value={item.value}
+                limit={limit()}
+                details={isOpen(item) ? item.details : undefined}
+                arrow={canOpen(item) ? (isOpen(item) ? "▾" : "▸") : undefined}
+                onToggle={canOpen(item) ? () => settings().toggleOpen(openKey(item)) : undefined}
+                onMore={opts().details !== "hidden" ? () => openDetails(item.label, item.all ?? [], item.count ?? 0) : undefined}
+              />
+            )}
+          </For>
+          {limit() && opts().free === "shown" ? (
+            <box flexDirection="column">
+              <Legend color={theme().background.raised.high} label="Espacio libre" value={bar().freeTokens} limit={limit()} />
+              {reserve() ? <Legend color={theme().text.faint} label="Reserva autocompactar" value={reserve()} limit={limit()} /> : null}
+            </box>
           ) : null}
         </box>
-      ) : (
+      ) : null}
+      {!limit() ? (
         <text fg={theme().text.faint}>Límite de contexto desconocido</text>
-      )}
+      ) : b()?.trigger && opts().note === "shown" ? (
+        <text fg={theme().text.faint}>{compactionNote(b()!.trigger!, limit())}</text>
+      ) : null}
     </box>
   )
 }

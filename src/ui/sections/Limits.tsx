@@ -4,8 +4,11 @@
 import { ago, until } from "../../lib/format"
 import { windowBarPct, windowText, type Window } from "../../lib/limits"
 import type { Snapshot } from "../../data/snapshot"
-import { Bar, Note, Row, Title, theme } from "../parts"
+import { Bar, Note, Row, Title, settings, theme, type BarStyle } from "../parts"
 import { levelColor } from "../style"
+
+/** Grosor de la barra (menú HUD settings → Límites Claude) */
+const barStyle = () => settings().current().values.limits.bar
 
 const WindowView = (props: { label: string; w?: Window }) => {
   const color = () =>
@@ -13,7 +16,9 @@ const WindowView = (props: { label: string; w?: Window }) => {
   return (
     <box flexDirection="column">
       <Row label={props.label} value={windowText(props.w)} color={props.w ? color() : undefined} />
-      {props.w?.pct !== undefined ? <Bar pct={windowBarPct(props.w)} color={color()} /> : null}
+      {props.w?.pct !== undefined && barStyle() !== "hidden" ? (
+        <Bar pct={windowBarPct(props.w)} color={color()} style={barStyle() as BarStyle} />
+      ) : null}
       {props.w?.resetsAt ? <Note>{`se reinicia ${until(props.w.resetsAt)}`}</Note> : null}
     </box>
   )

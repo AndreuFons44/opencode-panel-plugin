@@ -12,15 +12,34 @@ import type { Plugin } from "@opencode/plugin/tui"
 import { createContextUsage } from "./data/context-usage"
 import { createJobsStore } from "./data/jobs-store"
 import { createLimitsStore } from "./data/limits-store"
+import { createSettings } from "./data/settings-store"
 import { createSnapshot } from "./data/snapshot"
 import { Panel } from "./ui/Panel"
+import { openMenu } from "./ui/menu/Menu"
 import { bindContext } from "./ui/parts"
 
 const plugin: Plugin.Definition = {
   id: "usage-hud",
   setup(ctx) {
     try {
-      bindContext(ctx)
+      bindContext(ctx, createSettings(ctx))
+
+      // Menú de ajustes: /hud-settings o desde la paleta de comandos
+      // mode "global": sin esto opencode deja el comando solo en el modo base y en otros no sale en /
+      ctx.keymap.layer(() => ({
+        mode: "global",
+        commands: [
+          {
+            id: "usage-hud.settings",
+            title: "HUD settings",
+            description: "Ajustes del panel usage-hud: secciones, orden y opciones",
+            group: "usage-hud",
+            palette: true,
+            slash: { name: "hud-settings" },
+            run: () => openMenu(),
+          },
+        ],
+      }))
       const limits = createLimitsStore(ctx)
       const contextUsage = createContextUsage(ctx)
       const jobs = createJobsStore(ctx)

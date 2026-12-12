@@ -1,0 +1,127 @@
+import { describe, test } from "node:test"
+import assert from "node:assert/strict"
+import { cycle, footerOf, initialIndex, rowsOf, searchRows, SHOW, titleOf } from "../src/lib/menu.ts"
+import { resolve, SECTION_DEFS } from "../src/lib/settings.ts"
+
+const base = resolve([])
+
+describe("HUD settings (primera pantalla)", () => {
+  test("Panel: Secciones y orden; Secciones: una entrada por sección en el orden actual", () => {
+    const rows = rowsOf({ kind: "root" }, base, base)
+    assert.equal(rows[0].id, "order")
+    assert.deepEqual(rows.slice(1).map((r) => r.id), SECTION_DEFS.map((d) => d.id))
+    assert.equal(rows[0].group, "Panel")
+    assert.ok(rows.slice(1).every((r) => r.group === "Secciones"))
+  })
+  test("a la derecha: cambios u oculta", () => {
+    const cur = resolve([{ values: { context: { bar: "thin" } }, on: { mcp: false } }])
+    const rows = rowsOf({ kind: "root" }, cur, base)
+    assert.equal(rows.find((r) => r.id === "context")!.hint, "1 cambio ›")
+    assert.equal(rows.find((r) => r.id === "mcp")!.hint, "oculta ›")
+    assert.equal(rows[0].hint, "cambiado ●")
+    assert.equal(rowsOf({ kind: "root" }, base, base)[0].hint, "›")
+  })
+})
+
+describe("Secciones y orden", () => {
+  test("todas salen, también las apagadas, con [✓]/[ ] y la marca de cambio", () => {
+    const cur = resolve([{ on: { mcp: false } }])
+    const rows = rowsOf({ kind: "order" }, cur, base)
+    assert.equal(rows.length, SECTION_DEFS.length)
+    const mcp = rows.find((r) => r.id === "mcp")!
+    assert.deepEqual([mcp.check, mcp.hint, mcp.changed], [false, "desactivada ●", true])
+    assert.equal(rows.find((r) => r.id === "context")!.hint, "")
+  })
+  test("una apagada de serie lo dice", () => {
+    const off = resolve([{ on: { speed: false } }])
+    const rows = rowsOf({ kind: "order" }, off, off)
+    assert.equal(rows.find((r) => r.id === "speed")!.hint, "desactivada por defecto")
+  })
+})
+
+describe("Opciones de una sección y sus valores", () => {
+  test("Contexto: mostrar sección y sus opciones con el valor actual", () => {
+    const cur = resolve([{ values: { context: { details: "toggle" } } }])
+    const rows = rowsOf({ kind: "section", section: "context" }, cur, base)
+    assert.equal(rows[0].id, SHOW)
+    assert.equal(rows[0].hint, "sí")
+    const det = rows.find((r) => r.id === "details")!
+    assert.deepEqual([det.hint, det.changed], ["desplegable ●", true])
+    assert.equal(rows.find((r) => r.id === "bar")!.hint, "normal")
+  })
+  test("valores: el actual con ✓ y el de serie lo indica; la selección empieza en el actual", () => {
+    const cur = resolve([{ values: { context: { bar: "thin" } } }])
+    const screen = { kind: "value" as const, section: "context", key: "bar" }
+    const rows = rowsOf(screen, cur, base)
+    assert.deepEqual(rows.map((r) => [r.label, r.hint]), [["normal", "por defecto"], ["mediana", ""], ["fina", "✓"], ["sin barra", ""]])
+    assert.equal(initialIndex(screen, rows), 2)
+  })
+  test("mostrar sección: sí / no", () => {
+    const rows = rowsOf({ kind: "value", section: "mcp", key: SHOW }, base, base)
+    assert.deepEqual(rows.map((r) => [r.id, r.hint]), [["true", "✓"], ["false", ""]])
+  })
+})
+
+test("títulos y pies de cada pantalla", () => {
+  assert.equal(titleOf({ kind: "root" }), "HUD settings")
+  assert.equal(titleOf({ kind: "section", section: "context" }), "HUD settings › Contexto")
+  assert.equal(titleOf({ kind: "value", section: "context", key: "bar" }), "Contexto › Barra")
+  assert.equal(titleOf({ kind: "value", section: "context", key: SHOW }), "Contexto › Mostrar sección")
+  assert.match(footerOf({ kind: "order" }), /shift\+↑↓ mover/)
+})
+
+describe("Cabeceras de grupo", () => {
+  test("Contexto: Sección, Barra y desglose, Extras", () => {
+    const rows = rowsOf({ kind: "section", section: "context" }, base, base)
+    assert.deepEqual([...new Set(rows.map((r) => r.group))], ["Sección", "Barra y desglose", "Extras"])
+  })
+})
+
+describe("Buscador", () => {
+  test("sin texto, las filas de la pantalla", () => {
+    assert.deepEqual(searchRows({ kind: "root" }, "  ", base, base), rowsOf({ kind: "root" }, base, base))
+  })
+  test("en la primera pantalla busca opciones de todas las secciones y abre su pantalla", () => {
+    const rows = searchRows({ kind: "root" }, "barra", base, base)
+    const bar = rows.find((r) => r.id === "context/bar")!
+    assert.equal(bar.label, "Contexto › Barra")
+    assert.deepEqual(bar.target, { kind: "value", section: "context", key: "bar" })
+    assert.ok(rows.every((r) => r.group === "Resultados"))
+  })
+  test("sin acentos y por palabras; también por el nombre de los valores", () => {
+    assert.ok(searchRows({ kind: "root" }, "compactacion", base, base).some((r) => r.id === "context/note"))
+    assert.ok(searchRows({ kind: "root" }, "desplegable", base, base).some((r) => r.id === "context/details"))
+    assert.ok(searchRows({ kind: "root" }, "tareas", base, base).some((r) => r.target?.kind === "section"))
+    assert.equal(searchRows({ kind: "root" }, "zzz", base, base).length, 0)
+  })
+  test("en las demás pantallas filtra sus filas", () => {
+    const rows = searchRows({ kind: "section", section: "context" }, "libre", base, base)
+    assert.deepEqual(rows.map((r) => r.id), ["free"])
+  })
+})
+
+test("←/→ cambia al valor siguiente o anterior, dando la vuelta", () => {
+  assert.equal(cycle("context", "bar", base, 1), "medium")
+  assert.equal(cycle("context", "bar", base, -1), "hidden")
+  assert.equal(cycle("context", SHOW, base, 1), false)
+  assert.equal(cycle("context", "nada", base, 1), undefined)
+})
+
+describe("Opciones de barra y de MCP", () => {
+  test("Contexto, Límites y Tareas: normal, mediana, fina o sin barra; de serie normal", () => {
+    for (const id of ["context", "limits", "todos"]) {
+      const rows = rowsOf({ kind: "value", section: id, key: "bar" }, base, base)
+      assert.deepEqual(rows.map((r) => r.label), ["normal", "mediana", "fina", "sin barra"])
+      assert.equal(base.values[id].bar, "normal")
+    }
+  })
+  test("MCP: uso con veces y funciones de serie; se puede dejar solo el estado", () => {
+    assert.equal(base.values.mcp.usage, "detail")
+    const rows = rowsOf({ kind: "value", section: "mcp", key: "usage" }, base, base)
+    assert.deepEqual(rows.map((r) => r.label), ["veces y funciones", "solo veces", "oculto"])
+  })
+  test("el buscador encuentra las barras de todas las secciones", () => {
+    const ids = searchRows({ kind: "root" }, "barra", base, base).map((r) => r.id)
+    assert.ok(["context/bar", "limits/bar", "todos/bar"].every((id) => ids.includes(id)))
+  })
+})

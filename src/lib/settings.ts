@@ -1,0 +1,260 @@
+// Ajustes del panel: qué secciones se ven, en qué orden y las opciones de cada una.
+//
+// Todo sale de una sola lista (SECTION_DEFS). El menú /hud-settings se genera a partir de ella y cada
+// sección solo lee su valor. Para añadir una opción basta con añadirla aquí.
+//
+// Los valores se buscan por capas, de abajo arriba:
+//   1. los de serie (esta lista)
+//   2. el archivo de configuración (opcional, escrito a mano)
+//   3. lo elegido en /hud-settings (guardado con opencode; manda sobre lo demás)
+// Lo que no se reconoce (secciones, opciones o valores que ya no existen) se ignora sin romper nada.
+
+export type OptionDef = {
+  key: string
+  title: string
+  /** Una frase de qué hace */
+  description: string
+  values: readonly string[]
+  /** Nombre visible de cada valor (mismo orden que values) */
+  labels: readonly string[]
+  default: string
+  /** Cabecera bajo la que sale en el menú */
+  group: string
+}
+
+export type SectionDef = {
+  id: string
+  title: string
+  /** Si se ve de serie (las apagadas siguen saliendo en el menú) */
+  on: boolean
+  options: readonly OptionDef[]
+}
+
+const opt = (
+  group: string,
+  key: string,
+  title: string,
+  description: string,
+  pairs: [string, string][],
+  def: string,
+): OptionDef => ({
+  group,
+  key,
+  title,
+  description,
+  values: pairs.map((p) => p[0]),
+  labels: pairs.map((p) => p[1]),
+  default: def,
+})
+
+/** Grosor de una barra: normal ███, mediana ▀▀▀, fina ━━━ o sin barra (la misma en todas las secciones) */
+const BAR_VALUES: [string, string][] = [["normal", "normal"], ["medium", "mediana"], ["thin", "fina"], ["hidden", "sin barra"]]
+
+/** Las secciones en su orden de serie, con sus opciones */
+export const SECTION_DEFS: readonly SectionDef[] = [
+  { id: "model", title: "Modelo", on: true, options: [] },
+  {
+    id: "context",
+    title: "Contexto",
+    on: true,
+    options: [
+      opt("Barra y desglose", "bar", "Barra", "Grosor de la barra de uso del contexto", BAR_VALUES, "normal"),
+      opt("Barra y desglose", "legend", "Desglose", "La lista de categorías con sus tokens", [["shown", "con desglose"], ["hidden", "sin desglose"]], "shown"),
+      opt(
+        "Barra y desglose",
+        "details",
+        "Detalle",
+        "Lo que hay dentro de cada categoría (archivos, herramientas…)",
+        [["hidden", "oculto"], ["toggle", "desplegable"], ["open", "siempre abierto"]],
+        "hidden",
+      ),
+      opt("Extras", "free", "Libre y reserva", "Las filas de espacio libre y reserva de autocompactación", [["shown", "se ven"], ["hidden", "ocultas"]], "shown"),
+      opt("Extras", "note", "Nota de compactación", "La línea «compacta al llegar a…»", [["shown", "se ve"], ["hidden", "oculta"]], "shown"),
+    ],
+  },
+  { id: "tools", title: "Herramientas", on: true, options: [] },
+  {
+    id: "mcp",
+    title: "MCP",
+    on: true,
+    options: [
+      opt(
+        "Uso",
+        "usage",
+        "Uso en la sesión",
+        "Cuántas veces se ha usado cada servidor y qué funciones (oculto: solo el estado)",
+        [["detail", "veces y funciones"], ["count", "solo veces"], ["hidden", "oculto"]],
+        "detail",
+      ),
+    ],
+  },
+  { id: "skills", title: "Skills", on: true, options: [] },
+  {
+    id: "limits",
+    title: "Límites Claude",
+    on: true,
+    options: [opt("Barra", "bar", "Barra", "Grosor de la barra de cada límite", BAR_VALUES, "normal")],
+  },
+  { id: "usage", title: "Consumo sesión", on: true, options: [] },
+  { id: "speed", title: "Velocidad", on: true, options: [] },
+  { id: "history", title: "Historial", on: true, options: [] },
+  { id: "background", title: "En segundo plano", on: true, options: [] },
+  {
+    id: "todos",
+    title: "Tareas",
+    on: true,
+    options: [opt("Barra", "bar", "Barra", "Grosor de la barra de progreso de las tareas", BAR_VALUES, "normal")],
+  },
+]
+
+/** Lo que se guarda (y lo que puede traer el archivo de configuración): solo lo que difiere */
+export type Saved = {
+  order?: string[]
+  on?: Record<string, boolean>
+  values?: Record<string, Record<string, string>>
+}
+
+/** El resultado de juntar las capas: un valor para todo */
+export type Resolved = {
+  order: string[]
+  on: Record<string, boolean>
+  values: Record<string, Record<string, string>>
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
+
+/** Limpia algo leído de fuera (archivo o disco): se queda solo con lo que existe y es válido */
+export function clean(raw: unknown, defs: readonly SectionDef[] = SECTION_DEFS): Saved {
+  if (!isObj(raw)) return {}
+  const ids = new Set(defs.map((d) => d.id))
+  const out: Saved = {}
+  if (Array.isArray(raw.order)) {
+    const order = [...new Set(raw.order.filter((id): id is string => typeof id === "string" && ids.has(id)))]
+    if (order.length) out.order = order
+  }
+  if (isObj(raw.on)) {
+    const on: Record<string, boolean> = {}
+    for (const [id, v] of Object.entries(raw.on)) if (ids.has(id) && typeof v === "boolean") on[id] = v
+    if (Object.keys(on).length) out.on = on
+  }
+  if (isObj(raw.values)) {
+    const values: Record<string, Record<string, string>> = {}
+    for (const def of defs) {
+      const sec = raw.values[def.id]
+      if (!isObj(sec)) continue
+      for (const o of def.options) {
+        const v = sec[o.key]
+        if (typeof v === "string" && o.values.includes(v)) (values[def.id] ??= {})[o.key] = v
+      }
+    }
+    if (Object.keys(values).length) out.values = values
+  }
+  return out
+}
+
+/**
+ * Orden final: el elegido, y las secciones que no aparecen en él (nuevas en el plugin) en su sitio
+ * de serie, justo detrás de la que tienen delante de serie.
+ */
+export function mergeOrder(defaultOrder: readonly string[], custom?: readonly string[]): string[] {
+  if (!custom?.length) return [...defaultOrder]
+  const out = custom.filter((id) => defaultOrder.includes(id))
+  defaultOrder.forEach((id, i) => {
+    if (out.includes(id)) return
+    // Detrás de la anterior de serie que ya esté colocada; si no hay ninguna, al principio
+    let at = 0
+    for (let j = i - 1; j >= 0; j--) {
+      const k = out.indexOf(defaultOrder[j])
+      if (k >= 0) {
+        at = k + 1
+        break
+      }
+    }
+    out.splice(at, 0, id)
+  })
+  return out
+}
+
+/** Los valores de serie, sin capas */
+export function defaults(defs: readonly SectionDef[] = SECTION_DEFS): Resolved {
+  return {
+    order: defs.map((d) => d.id),
+    on: Object.fromEntries(defs.map((d) => [d.id, d.on])),
+    values: Object.fromEntries(defs.map((d) => [d.id, Object.fromEntries(d.options.map((o) => [o.key, o.default]))])),
+  }
+}
+
+/** Junta las capas: serie < archivo < guardado */
+export function resolve(layers: readonly Saved[], defs: readonly SectionDef[] = SECTION_DEFS): Resolved {
+  const out = defaults(defs)
+  for (const layer of layers) {
+    if (layer.order) out.order = mergeOrder(defs.map((d) => d.id), layer.order)
+    for (const [id, v] of Object.entries(layer.on ?? {})) if (id in out.on) out.on[id] = v
+    for (const [id, sec] of Object.entries(layer.values ?? {}))
+      for (const [k, v] of Object.entries(sec)) if (out.values[id] && k in out.values[id]) out.values[id][k] = v
+  }
+  return out
+}
+
+// ── Cambios (cada uno devuelve el nuevo Saved; base = serie + archivo, para saber qué es "cambio") ──
+
+/** Cambia una opción; si vuelve al valor de partida, deja de guardarse */
+export function setValue(saved: Saved, base: Resolved, section: string, key: string, value: string): Saved {
+  const values = { ...saved.values, [section]: { ...saved.values?.[section] } }
+  if (base.values[section]?.[key] === value) delete values[section][key]
+  else values[section][key] = value
+  if (!Object.keys(values[section]).length) delete values[section]
+  return { ...saved, values }
+}
+
+/** Enciende o apaga una sección */
+export function setOn(saved: Saved, base: Resolved, section: string, on: boolean): Saved {
+  const next = { ...saved.on, [section]: on }
+  if (base.on[section] === on) delete next[section]
+  return { ...saved, on: next }
+}
+
+/** Mueve una sección arriba (-1) o abajo (+1) en el orden actual */
+export function move(saved: Saved, current: Resolved, section: string, delta: number): Saved {
+  const order = [...current.order]
+  const i = order.indexOf(section)
+  const j = i + delta
+  if (i < 0 || j < 0 || j >= order.length) return saved
+  ;[order[i], order[j]] = [order[j], order[i]]
+  return { ...saved, order }
+}
+
+/** Deja una sección como de partida (sus opciones y si se ve; el orden no se toca) */
+export function resetSection(saved: Saved, section: string): Saved {
+  const values = { ...saved.values }
+  delete values[section]
+  const on = { ...saved.on }
+  delete on[section]
+  return { ...saved, values, on }
+}
+
+/** Deja el orden y lo encendido como de partida (las opciones de cada sección no se tocan) */
+export const resetLayout = (saved: Saved): Saved => ({ values: saved.values })
+
+// ── Lo que pinta el menú ──
+
+/** Nombre visible de un valor */
+export const labelOf = (o: OptionDef, value: string) => o.labels[o.values.indexOf(value)] ?? value
+
+/** Cuántas opciones de una sección difieren de las de partida (contando si se ve o no) */
+export function changes(current: Resolved, base: Resolved, section: string): number {
+  const def = SECTION_DEFS.find((d) => d.id === section)
+  let n = current.on[section] !== base.on[section] ? 1 : 0
+  for (const o of def?.options ?? []) if (current.values[section]?.[o.key] !== base.values[section]?.[o.key]) n++
+  return n
+}
+
+/** Lo que va a la derecha de una sección en la primera pantalla: "oculta", "2 cambios"… */
+export function sectionHint(current: Resolved, base: Resolved, section: string): string {
+  if (!current.on[section]) return "oculta"
+  const n = changes(current, base, section)
+  return n ? `${n} ${n === 1 ? "cambio" : "cambios"}` : ""
+}
+
+/** Si el orden difiere del de partida */
+export const orderChanged = (current: Resolved, base: Resolved) => current.order.join() !== base.order.join()

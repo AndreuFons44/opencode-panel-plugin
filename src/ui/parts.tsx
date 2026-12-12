@@ -2,17 +2,26 @@
 // Piezas comunes del panel: título de sección, fila etiqueta/valor y barra de progreso.
 
 import type { Plugin } from "@opencode/plugin/tui"
-import { For } from "solid-js"
+import { For, Show } from "solid-js"
 import { fit, progress } from "../lib/format"
 import type { Piece } from "../lib/jobs"
+import type { Settings } from "../data/settings-store"
 import { WIDTH, type Theme } from "./style"
 
 type Color = Theme["text"]["base"] | string
 
 // El contexto del plugin se fija una vez en setup(); las piezas leen el tema de aquí.
 let current: Plugin.Context | undefined
-export const bindContext = (ctx: Plugin.Context) => (current = ctx)
+let currentSettings: Settings | undefined
+export const bindContext = (ctx: Plugin.Context, settings: Settings) => {
+  current = ctx
+  currentSettings = settings
+}
 export const theme = (): Theme => current!.theme
+/** El contexto del plugin (diálogos, teclas…) */
+export const pluginContext = (): Plugin.Context => current!
+/** Los ajustes del panel */
+export const settings = (): Settings => currentSettings!
 
 /** Título de sección con un dato opcional a la derecha */
 export const Title = (props: { label: string; right?: string; rightColor?: Color }) => (
@@ -36,12 +45,55 @@ export const Row = (props: { label: string; value: string; color?: Color }) => (
 export const Note = (props: { children: string }) => <text fg={theme().text.faint}>{props.children}</text>
 
 /** Barra de progreso estilo Claude Code: █████▌ sobre un carril de fondo */
-export const Bar = (props: { pct: number; color: Color; width?: number }) => {
-  const parts = () => progress(props.pct, props.width ?? WIDTH)
+export const Bar = (props: { pct: number; color: Color; width?: number; style?: BarStyle }) => {
+  const width = () => props.width ?? WIDTH
+  const parts = () => progress(props.pct, width())
+  // Mediana y fina no tienen media celda: se redondea
+  const cells = () => Math.round((Math.max(0, Math.min(100, props.pct)) / 100) * width())
+  // Show (y no un ?: suelto) para que cambie al momento si se cambia el grosor en el menú
+  return (
+    <Show
+      when={props.style && props.style !== "normal"}
+      fallback={
+        <text>
+          <span style={{ fg: props.color }}>{parts().full}</span>
+          <span style={{ bg: theme().background.raised.high }}>{parts().empty}</span>
+        </text>
+      }
+    >
+      <SegmentBar parts={[{ cells: cells(), color: props.color }]} free={width() - cells()} style={props.style} />
+    </Show>
+  )
+}
+
+/** Grosor de barra (menú HUD settings): normal ███, mediana ▀▀▀, fina ━━━ */
+export type BarStyle = "normal" | "medium" | "thin"
+
+const BAR_CHAR: Record<BarStyle, string> = { normal: "█", medium: "▀", thin: "━" }
+
+/**
+ * Barra en tramos de colores, luego el hueco libre y, opcional, un tramo de reserva al final.
+ * En normal el hueco es fondo y la reserva ░; en mediana y fina todo es el mismo carácter en tonos apagados.
+ */
+export const SegmentBar = (props: {
+  parts: readonly { cells: number; color: Color }[]
+  free: number
+  reserve?: number
+  style?: BarStyle
+}) => {
+  const style = () => props.style ?? "normal"
+  const ch = () => BAR_CHAR[style()]
   return (
     <text>
-      <span style={{ fg: props.color }}>{parts().full}</span>
-      <span style={{ bg: theme().background.raised.high }}>{parts().empty}</span>
+      <For each={props.parts}>{(p) => <span style={{ fg: p.color }}>{ch().repeat(Math.max(0, p.cells))}</span>}</For>
+      {style() === "normal" ? (
+        <span style={{ bg: theme().background.raised.high }}>{" ".repeat(Math.max(0, props.free))}</span>
+      ) : (
+        <span style={{ fg: theme().background.raised.high }}>{ch().repeat(Math.max(0, props.free))}</span>
+      )}
+      {props.reserve ? (
+        <span style={{ fg: theme().text.faint }}>{(style() === "normal" ? "░" : ch()).repeat(props.reserve)}</span>
+      ) : null}
     </text>
   )
 }

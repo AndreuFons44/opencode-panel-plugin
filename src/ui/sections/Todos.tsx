@@ -16,24 +16,30 @@ import {
   type Todo,
 } from "../../lib/todos"
 import type { Snapshot } from "../../data/snapshot"
-import { Title, theme } from "../parts"
+import { SegmentBar, Title, settings, theme, type BarStyle } from "../parts"
 import { WIDTH } from "../style"
 
 /** Hay lista que enseñar (las terminadas solo unos minutos) */
 export const hasTodos = (s: Snapshot) => todosVisible(s.todos, Date.now())
 
 /** Barra en cuatro tramos: hechas · en curso · canceladas · pendientes */
-const TodoBar = (props: { todos: readonly Todo[] }) => {
+const TodoBar = (props: { todos: readonly Todo[]; style: BarStyle }) => {
   const seg = () => todoBar(props.todos, WIDTH)
   return (
-    <text>
-      <span style={{ fg: theme().text.feedback.success.base }}>{"█".repeat(seg().done)}</span>
-      <span style={{ fg: theme().text.feedback.info.base }}>{"█".repeat(seg().doing)}</span>
-      <span style={{ fg: theme().text.feedback.warning.base }}>{"█".repeat(seg().cancelled)}</span>
-      <span style={{ bg: theme().background.raised.high }}>{" ".repeat(seg().rest)}</span>
-    </text>
+    <SegmentBar
+      parts={[
+        { cells: seg().done, color: theme().text.feedback.success.base },
+        { cells: seg().doing, color: theme().text.feedback.info.base },
+        { cells: seg().cancelled, color: theme().text.feedback.warning.base },
+      ]}
+      free={seg().rest}
+      style={props.style}
+    />
   )
 }
+
+/** Grosor de la barra (menú HUD settings → Tareas) */
+const barStyle = () => settings().current().values.todos.bar
 
 const ICON: Record<Todo["status"], string> = { in_progress: "▸", completed: "✓", cancelled: "■", pending: "○" }
 
@@ -92,7 +98,7 @@ export const Todos = (props: { s: Snapshot }) => {
             right={title().text}
             rightColor={title().allDone ? theme().text.feedback.success.base : undefined}
           />
-          <TodoBar todos={l()!.todos} />
+          {barStyle() !== "hidden" ? <TodoBar todos={l()!.todos} style={barStyle() as BarStyle} /> : null}
           {l()!.finished ? (
             <text fg={theme().text.faint}>
               {`  └ ${finishedText(l()!, now())}`}

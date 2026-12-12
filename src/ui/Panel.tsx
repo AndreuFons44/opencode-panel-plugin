@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 // El panel completo. Calcula el snapshot una sola vez por cambio y se lo pasa a cada sección.
-// Para cambiar el orden o quitar una sección, basta con tocar la lista SECTIONS.
+// El orden y qué secciones se ven salen de los ajustes (menú /hud-settings).
 
 import { createMemo, For } from "solid-js"
 import type { JSX } from "@opentui/solid"
@@ -17,6 +17,7 @@ import { Speed } from "./sections/Speed"
 import { Tools } from "./sections/Tools"
 import { Todos, hasTodos } from "./sections/Todos"
 import { Usage } from "./sections/Usage"
+import { settings } from "./parts"
 
 type Section = {
   id: string
@@ -25,46 +26,43 @@ type Section = {
   when?: (s: Snapshot) => boolean
 }
 
-// Orden por grupos:
-//   1. Con qué se trabaja: modelo y contexto
-//   2. Qué se ha usado en la sesión: herramientas, MCP y skills
-//   3. Cuánto se gasta: límites de la suscripción, consumo, velocidad e historial
-//   4. Qué está pasando ahora, al final: lo que corre en segundo plano y, debajo, el plan (tareas)
-const SECTIONS: Section[] = [
-  // 1. Con qué se trabaja
-  { id: "model", view: Model },
-  { id: "context", view: Context },
-
-  // 2. Qué se ha usado en la sesión
-  { id: "tools", view: Tools },
-  { id: "mcp", view: Mcp, when: (s) => s.mcp.length > 0 },
-  { id: "skills", view: Skills },
-
-  // 3. Cuánto se gasta
+// Las secciones por id. El orden y si se ven salen de los ajustes (lib/settings.ts: SECTION_DEFS
+// tiene el orden de serie; el menú /hud-settings deja cambiarlo). `when` decide además si hay algo que enseñar.
+const SECTIONS: Record<string, Section> = {
+  model: { id: "model", view: Model },
+  context: { id: "context", view: Context },
+  tools: { id: "tools", view: Tools },
+  mcp: { id: "mcp", view: Mcp, when: (s) => s.mcp.length > 0 },
+  skills: { id: "skills", view: Skills },
   // Solo con la suscripción de Claude, o con un modelo de Claude si ya hay datos guardados
-  {
+  limits: {
     id: "limits",
     view: Limits,
     when: (s) => s.limits.applies || (s.company.key === "Claude" && !!(s.limits.five || s.limits.week)),
   },
-  { id: "usage", view: Usage },
-  { id: "speed", view: Speed },
-  { id: "history", view: History },
-
-  // 4. Qué está pasando ahora (las dos solo aparecen si hay algo)
+  usage: { id: "usage", view: Usage },
+  speed: { id: "speed", view: Speed },
+  history: { id: "history", view: History },
   // Mientras haya algo corriendo o recién terminado
-  { id: "background", view: Background, when: hasJobs },
+  background: { id: "background", view: Background, when: hasJobs },
   // Si el modelo se ha hecho una lista de tareas
-  { id: "todos", view: Todos, when: hasTodos },
-]
+  todos: { id: "todos", view: Todos, when: hasTodos },
+}
 
 export const Panel = (props: { sessionID: string; snapshot: (sessionID: string) => Snapshot }) => {
   const s = createMemo(() => props.snapshot(props.sessionID))
+  // En el orden de los ajustes, solo las encendidas y con algo que enseñar
+  const visible = () => {
+    const cfg = settings().current()
+    return cfg.order
+      .map((id) => SECTIONS[id])
+      .filter((x): x is Section => !!x && cfg.on[x.id] !== false && (!x.when || x.when(s())))
+  }
   return (
     <box flexDirection="column" paddingBottom={1}>
       <Header s={s()} />
       <box flexDirection="column" paddingLeft={1} paddingRight={1}>
-        <For each={SECTIONS.filter((x) => !x.when || x.when(s()))}>{(x) => x.view({ get s() { return s() } })}</For>
+        <For each={visible()}>{(x) => x.view({ get s() { return s() } })}</For>
       </box>
     </box>
   )
