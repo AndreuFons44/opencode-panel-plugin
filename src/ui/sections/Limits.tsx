@@ -7,7 +7,7 @@ import type { Snapshot } from "../../data/snapshot"
 import { Bar, Note, Row, Title, settings, theme, type BarStyle } from "../parts"
 import { levelColor } from "../style"
 
-/** Grosor de la barra (menú HUD settings → Límites Claude) */
+/** Grosor de la barra (menú HUD settings → Límites de Claude) */
 const barStyle = () => settings().current().values.limits.bar
 
 const WindowView = (props: { label: string; w?: Window }) => {
@@ -29,7 +29,7 @@ export const Limits = (props: { s: Snapshot }) => {
   const overage = () => l().five?.overage || l().week?.overage
   return (
     <box flexDirection="column">
-      <Title label="Límites Claude" right={l().at ? `hace ${ago(l().at!)}` : undefined} />
+      <Title label="Límites de Claude" right={l().at ? `hace ${ago(l().at!)}` : undefined} />
       {!l().five && !l().week ? (
         <Note>Sin datos todavía: llegan con cada respuesta de Claude</Note>
       ) : (

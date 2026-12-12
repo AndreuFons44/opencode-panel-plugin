@@ -49,6 +49,8 @@ export type Row = {
 }
 
 const def = (id: string) => SECTION_DEFS.find((d) => d.id === id)
+/** «Mostrar sección» en las del panel; «Mostrar» en lo que va fuera (la barra no es una sección) */
+const showLabel = (id: string) => (def(id)?.extra ? "Mostrar" : "Mostrar sección")
 const optionOf = (section: string, key: string) => def(section)?.options.find((o) => o.key === key)
 const yesNo = (on: boolean) => (on ? "sí" : "no")
 
@@ -57,21 +59,21 @@ export function titleOf(s: Screen): string {
   if (s.kind === "order") return `${MENU_TITLE} › Secciones y orden`
   const sec = def(s.section)?.title ?? s.section
   if (s.kind === "section") return `${MENU_TITLE} › ${sec}`
-  const opt = s.key === SHOW ? "Mostrar sección" : (optionOf(s.section, s.key)?.title ?? s.key)
+  const opt = s.key === SHOW ? showLabel(s.section) : (optionOf(s.section, s.key)?.title ?? s.key)
   return `${sec} › ${opt}`
 }
 
 export function footerOf(s: Screen): string {
   if (s.kind === "root") return "↑↓ moverse · enter abrir · ctrl+r restablecer todo"
   if (s.kind === "order") return "espacio ver/ocultar · shift+↑↓ mover · ctrl+r restablecer"
-  if (s.kind === "section") return "←→ cambiar · enter elegir · ctrl+r restablecer sección"
+  if (s.kind === "section") return `←→ cambiar · enter elegir · ctrl+r restablecer${def(s.section)?.extra ? "" : " sección"}`
   return "↑↓ moverse · enter elegir"
 }
 
 const layoutChanged = (cur: Resolved, base: Resolved) =>
   orderChanged(cur, base) || SECTION_DEFS.some((d) => !d.extra && cur.on[d.id] !== base.on[d.id])
 
-/** Lo que va fuera del panel (barra de la conversación…): sale en su propio grupo */
+/** Lo que va fuera del panel (barra de conversación…): sale en su propio grupo */
 const extraIds = () => SECTION_DEFS.filter((d) => d.extra).map((d) => d.id)
 
 function sectionRow(id: string, cur: Resolved, base: Resolved, group: string): Row {
@@ -99,11 +101,11 @@ function showRow(section: string, cur: Resolved, base: Resolved): Row {
   const changed = on !== base.on[section]
   return {
     id: SHOW,
-    label: "Mostrar sección",
+    label: showLabel(section),
     hint: `${yesNo(on)}${changed ? " ●" : ""}`,
     changed,
-    description: "Si la sección sale en el panel",
-    group: "Sección",
+    description: def(section)?.showDescription ?? "Si la sección sale en el panel",
+    group: def(section)?.extra ? "General" : "Sección",
   }
 }
 
@@ -118,7 +120,7 @@ export function rowsOf(s: Screen, cur: Resolved, base: Resolved): Row[] {
         description: "Qué secciones se ven en el panel y en qué orden",
         group: "Panel",
       },
-      ...extraIds().map((id) => sectionRow(id, cur, base, "Pantalla")),
+      ...extraIds().map((id) => sectionRow(id, cur, base, "Fuera del panel")),
       ...cur.order.map((id) => sectionRow(id, cur, base, "Secciones")),
     ]
 

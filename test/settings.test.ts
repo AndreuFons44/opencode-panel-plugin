@@ -131,7 +131,7 @@ describe("textos del menú", () => {
   })
 })
 
-describe("lo que va fuera del panel (barra de la conversación)", () => {
+describe("lo que va fuera del panel (barra de conversación)", () => {
   test("no entra en el orden aunque venga en lo guardado, pero se puede encender y apagar", () => {
     const r = resolve([{ order: ["topbar", "todos", "model"], on: { topbar: false } }])
     assert.ok(!r.order.includes("topbar"))

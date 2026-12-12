@@ -10,7 +10,7 @@ export const Usage = (props: { s: Snapshot }) => {
   const t = () => props.s.totals
   return (
     <box flexDirection="column">
-      <Title label="Consumo sesión" right={`${tokens(sessionTotal(t()))} tokens`} />
+      <Title label="Consumo de la sesión" right={`${tokens(sessionTotal(t()))} tokens`} />
       <Row label="↑ Entrada" value={tokens(t()?.input)} />
       <Row label="↓ Salida" value={tokens(t()?.output)} />
       {t()?.reasoning ? <Row label="✻ Razonamiento" value={tokens(t()?.reasoning)} /> : null}
@@ -19,7 +19,7 @@ export const Usage = (props: { s: Snapshot }) => {
         <box flexDirection="column">
           <Row label="⟳ Caché leída" value={tokens(t()?.cache.read)} />
           <Row label="⟳ Caché escrita" value={tokens(t()?.cache.write)} />
-          <Row label="Acierto caché" value={percent(props.s.cacheHit)} color={theme().text.feedback.info.base} />
+          <Row label="Acierto de caché" value={percent(props.s.cacheHit)} color={theme().text.feedback.info.base} />
           <Bar pct={props.s.cacheHit} color={theme().text.feedback.info.base} />
         </box>
       ) : null}

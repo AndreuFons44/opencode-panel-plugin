@@ -29,8 +29,10 @@ export type SectionDef = {
   title: string
   /** Si se ve de serie (las apagadas siguen saliendo en el menú) */
   on: boolean
-  /** Fuera del panel (p. ej. la barra de la conversación): no entra en el orden de secciones */
+  /** Fuera del panel (p. ej. la barra de conversación): no entra en el orden de secciones */
   extra?: true
+  /** Descripción de la fila «Mostrar», si no es la de una sección del panel */
+  showDescription?: string
   options: readonly OptionDef[]
 }
 
@@ -63,7 +65,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: true,
     options: [
       opt("Barra y desglose", "bar", "Barra", "Grosor de la barra de uso del contexto", BAR_VALUES, "normal"),
-      opt("Barra y desglose", "legend", "Desglose", "La lista de categorías con sus tokens", [["shown", "con desglose"], ["hidden", "sin desglose"]], "shown"),
+      opt("Barra y desglose", "legend", "Desglose", "La lista de categorías con sus tokens", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt(
         "Barra y desglose",
         "details",
@@ -95,11 +97,11 @@ export const SECTION_DEFS: readonly SectionDef[] = [
   { id: "skills", title: "Skills", on: true, options: [] },
   {
     id: "limits",
-    title: "Límites Claude",
+    title: "Límites de Claude",
     on: true,
     options: [opt("Barra", "bar", "Barra", "Grosor de la barra de cada límite", BAR_VALUES, "normal")],
   },
-  { id: "usage", title: "Consumo sesión", on: true, options: [] },
+  { id: "usage", title: "Consumo de la sesión", on: true, options: [] },
   { id: "speed", title: "Velocidad", on: true, options: [] },
   { id: "history", title: "Historial", on: true, options: [] },
   { id: "background", title: "En segundo plano", on: true, options: [] },
@@ -111,44 +113,45 @@ export const SECTION_DEFS: readonly SectionDef[] = [
   },
   {
     id: "topbar",
-    title: "Barra de la conversación",
+    title: "Barra de conversación",
     // De serie encendida mientras se prueba; se apagará antes de juntar con main
     on: true,
     extra: true,
+    showDescription: "Si la barra sale encima del cuadro de texto",
     options: [
       opt(
         "Aspecto",
         "background",
         "Fondo",
         "Cuándo se pinta el fondo con el color de la marca del modelo",
-        [["working", "al trabajar"], ["always", "siempre de la marca"], ["never", "nunca"]],
+        [["working", "al trabajar"], ["always", "siempre"], ["never", "nunca"]],
         "working",
-      ),
-      opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
-      opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
-      opt("Datos", "mode", "Modo", "El modo de opencode (Build, Plan…) delante del modelo, con su color", [["shown", "se ve"], ["hidden", "oculto"]], "hidden"),
-      opt(
-        "Datos",
-        "modeNotice",
-        "Aviso al cambiar de modo",
-        "Cómo avisa un par de segundos al cambiar de modo. Etiqueta: «Modo Plan» encima de la barra. Pestaña: «Plan» encima, con el fondo del color del modo. Barra de color: la barra entera se pinta del color del modo con «◆ Modo Plan», sin fila extra",
-        [["label", "etiqueta encima"], ["tab", "pestaña de color"], ["flash", "barra de color"], ["hidden", "no"]],
-        "tab",
       ),
       opt(
         "Aspecto",
         "repeated",
-        "Lo que repite opencode",
-        "Con la barra puesta, esconde la línea «Build · modelo · proveedor» del cuadro y el «26K (3%)» de abajo; al quitar la barra vuelven",
-        [["hidden", "oculto"], ["shown", "se ve"]],
+        "Repetidos de opencode",
+        "Esconde la línea «Build · modelo» del cuadro y el consumo de abajo, que ya salen en la barra. Al quitar la barra vuelven",
+        [["hidden", "ocultos"], ["shown", "se ven"]],
         "hidden",
       ),
+      opt("Datos", "mode", "Modo", "El modo de opencode (Build, Plan…) delante del modelo, con su color", [["shown", "se ve"], ["hidden", "oculto"]], "hidden"),
+      opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
+      opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt(
-        "Datos",
+        "Avisos",
+        "modeNotice",
+        "Aviso al cambiar de modo",
+        "Cómo avisa durante un par de segundos cuando cambias de modo: pestaña con el color del modo, etiqueta encima o la barra entera de color",
+        [["label", "etiqueta encima"], ["tab", "pestaña de color"], ["flash", "barra de color"], ["hidden", "no"]],
+        "tab",
+      ),
+      opt(
+        "Avisos",
         "done",
         "Al acabar",
-        "«✓ listo en 34s» unos segundos al terminar; si quieres, con la velocidad (como el chat) o el total de tokens escritos",
+        "Qué enseña unos segundos al terminar: «✓ listo en 34s», solo o con tok/s o con los tokens escritos",
         [["time", "solo el tiempo"], ["speed", "con tok/s"], ["tokens", "con tokens"], ["hidden", "no"]],
         "time",
       ),

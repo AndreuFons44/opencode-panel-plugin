@@ -122,7 +122,7 @@ export const Context = (props: { s: Snapshot }) => {
           {limit() && opts().free === "shown" ? (
             <box flexDirection="column">
               <Legend color={theme().background.raised.high} label="Espacio libre" value={bar().freeTokens} limit={limit()} />
-              {reserve() ? <Legend color={theme().text.faint} label="Reserva autocompactar" value={reserve()} limit={limit()} /> : null}
+              {reserve() ? <Legend color={theme().text.faint} label="Reserva para autocompactar" value={reserve()} limit={limit()} /> : null}
             </box>
           ) : null}
         </box>
