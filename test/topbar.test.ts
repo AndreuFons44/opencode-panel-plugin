@@ -46,7 +46,9 @@ describe("textos", () => {
     assert.equal(text(leftPieces(run, all, "running", 22_000)), "◉ Sonnet 5 trabajando 12s · shell · 84.0 tok/s")
   })
   test("al acabar: ✓ listo en y tokens", () => {
-    assert.equal(text(leftPieces(idle, all, "done", 35_000)), "✓ Sonnet 5 listo en 34s · 2.1k tokens")
+    // De serie, la velocidad, como el pie del chat (1800 tokens en 25 s); o el total del turno
+    assert.equal(text(leftPieces(idle, all, "done", 35_000)), "✓ Sonnet 5 listo en 34s · 72.0 tok/s")
+    assert.equal(text(leftPieces(idle, { ...all, doneShows: "tokens" }, "done", 35_000)), "✓ Sonnet 5 listo en 34s · 2.1k tokens")
   })
   test("las opciones quitan cada dato", () => {
     const none = { provider: false, effort: false, limit: false, done: true }

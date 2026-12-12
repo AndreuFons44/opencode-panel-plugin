@@ -144,6 +144,8 @@ describe("lo que va fuera del panel (barra de la conversación)", () => {
   test("de serie encendida, fondo al trabajar y todo a la vista", () => {
     const r = resolve([])
     assert.equal(r.on.topbar, true)
-    assert.deepEqual(r.values.topbar, { background: "working", provider: "shown", effort: "shown", limit: "shown", done: "shown" })
+    assert.deepEqual(r.values.topbar, { background: "working", provider: "shown", effort: "shown", limit: "shown", done: "speed" })
+    // Un valor de una versión anterior que ya no existe vuelve al de serie
+    assert.equal(resolve([{ values: { topbar: { done: "shown" } } }]).values.topbar.done, "speed")
   })
 })

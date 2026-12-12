@@ -67,7 +67,8 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
     provider: v().provider === "shown",
     effort: v().effort === "shown",
     limit: v().limit === "shown",
-    done: v().done === "shown",
+    done: v().done !== "hidden",
+    doneShows: v().done === "tokens" ? "tokens" : "speed",
   })
 
   // Cuándo empezó a trabajar: el turno nuevo tarda en aparecer en la lista de mensajes, así que se

@@ -125,7 +125,14 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
-      opt("Datos", "done", "Al acabar", "«✓ listo en 34s» durante unos segundos al terminar", [["shown", "unos segundos"], ["hidden", "no"]], "shown"),
+      opt(
+        "Datos",
+        "done",
+        "Al acabar",
+        "«✓ listo en 34s» unos segundos al terminar, con la velocidad (como el chat) o el total de tokens escritos",
+        [["speed", "con tok/s"], ["tokens", "con tokens"], ["hidden", "no"]],
+        "speed",
+      ),
     ],
   },
 ]
@@ -216,8 +223,12 @@ export function resolve(layers: readonly Saved[], defs: readonly SectionDef[] = 
   for (const layer of layers) {
     if (layer.order) out.order = mergeOrder(panelIds(defs), layer.order)
     for (const [id, v] of Object.entries(layer.on ?? {})) if (id in out.on) out.on[id] = v
+    // Solo valores que la opción todavía admite (uno guardado de una versión anterior se ignora)
     for (const [id, sec] of Object.entries(layer.values ?? {}))
-      for (const [k, v] of Object.entries(sec)) if (out.values[id] && k in out.values[id]) out.values[id][k] = v
+      for (const [k, v] of Object.entries(sec)) {
+        const opt = defs.find((d) => d.id === id)?.options.find((o) => o.key === k)
+        if (opt?.values.includes(v)) out.values[id][k] = v
+      }
   }
   return out
 }
