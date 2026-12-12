@@ -68,6 +68,7 @@ describe("turnsOf", () => {
     assert.equal(t1.output, 100)
     assert.equal(t1.cacheRead, 1100)
     assert.equal(t1.generated, 100)
+    assert.equal(t1.written, 100)
     assert.equal(t1.genSecs, 4)
     assert.equal(t1.end, 5000)
     assert.equal(turnSpeed(t1), 25)
@@ -78,6 +79,13 @@ describe("turnsOf", () => {
     const [t] = turnsOf([step(1, tok(10, 99))])
     assert.equal(t.genSecs, 0)
     assert.equal(turnSpeed(t), 0)
+  })
+  test("el total del turno suma todos los pasos, también los que no tienen tiempos", () => {
+    // Paso de herramienta sin firstToken (30 + 20 de razonamiento) y respuesta con tiempos (10)
+    const [t] = turnsOf([step(1000, tok(5, 30, 0, 0, 20)), step(2000, tok(5, 10), 2000, 3000)])
+    assert.equal(t.written, 60)
+    assert.equal(t.generated, 10)
+    assert.equal(turnSpeed(t), 10)
   })
   test("averageSpeed pondera por tiempo, no por turno", () => {
     // 100 tokens en 1 s y 100 en 9 s: 200 / 10 s = 20 (la media de turnos daría 55)

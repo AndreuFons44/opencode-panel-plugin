@@ -66,7 +66,9 @@ export type Turn = {
   input: number
   output: number
   cacheRead: number
-  /** tokens generados (salida + razonamiento) */
+  /** tokens escritos en todo el turno (salida + razonamiento de todos los pasos) */
+  written: number
+  /** tokens generados en los pasos con tiempos: solo para la velocidad, va con genSecs */
   generated: number
   /** segundos generando (del primer token al final de cada paso) */
   genSecs: number
@@ -90,6 +92,7 @@ export function turnsOf(messages: readonly Msg[]): Turn[] {
         input: 0,
         output: 0,
         cacheRead: 0,
+        written: 0,
         generated: 0,
         genSecs: 0,
       }
@@ -99,6 +102,7 @@ export function turnsOf(messages: readonly Msg[]): Turn[] {
     current.steps++
     current.input += t.input + t.cache.read + t.cache.write
     current.output += t.output
+    current.written += t.output + t.reasoning
     current.cacheRead += t.cache.read
     current.end = m.time.completed ?? current.end
     current.model = m.model ? { providerID: m.model.providerID, id: m.model.id } : current.model

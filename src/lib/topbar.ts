@@ -22,7 +22,8 @@ export type TopbarInput = {
   /** Herramienta que se está ejecutando */
   tool?: string
   /** Último turno (el que está en marcha, si trabaja) */
-  turn?: { start: number; end?: number; generated: number; genSecs: number }
+  /** written: tokens de todo el turno; generated y genSecs: solo los pasos con tiempos, para los tok/s */
+  turn?: { start: number; end?: number; written: number; generated: number; genSecs: number }
 }
 
 export type TopbarOptions = {
@@ -61,7 +62,7 @@ export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarSta
   }
   if (state === "done" && i.turn?.end) {
     out.push({ text: ` listo en ${duration(Math.max(0, Math.round((i.turn.end - i.turn.start) / 1000)))}`, tone: "ok" })
-    if (i.turn.generated) out.push({ text: ` · ${tokens(i.turn.generated)} tokens`, tone: "muted", drop: 2 })
+    if (i.turn.written) out.push({ text: ` · ${tokens(i.turn.written)} tokens`, tone: "muted", drop: 2 })
     return out
   }
   if (opts.provider) out.push({ text: ` · ${i.providerName}`, tone: "muted", drop: 2 })

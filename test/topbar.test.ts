@@ -22,7 +22,7 @@ const idle: TopbarInput = {
   used: 25_300,
   limit: 1_000_000,
   five: 30,
-  turn: { start: 0, end: 34_000, generated: 2100, genSecs: 25 },
+  turn: { start: 0, end: 34_000, written: 2100, generated: 1800, genSecs: 25 },
 }
 const text = (ps: readonly Piece[]) => ps.map((p) => p.text).join("")
 
@@ -42,7 +42,7 @@ describe("textos", () => {
     assert.equal(text(right), "25.3k/1M · 3%  5h 30%")
   })
   test("trabajando: tiempo, herramienta y tok/s", () => {
-    const run = { ...idle, running: true, tool: "shell", turn: { start: 10_000, generated: 840, genSecs: 10 } }
+    const run = { ...idle, running: true, tool: "shell", turn: { start: 10_000, written: 900, generated: 840, genSecs: 10 } }
     assert.equal(text(leftPieces(run, all, "running", 22_000)), "◉ Sonnet 5 trabajando 12s · shell · 84.0 tok/s")
   })
   test("al acabar: ✓ listo en y tokens", () => {

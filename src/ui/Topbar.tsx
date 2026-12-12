@@ -90,10 +90,10 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
     // Trabajando: el turno abierto, o uno vacío desde que se vio empezar (nunca el anterior ya acabado)
     const turn = s().running
       ? open
-        ? { start: Math.min(last.start, since() ?? last.start), generated: last.generated, genSecs: last.genSecs }
-        : { start: since() ?? now(), generated: 0, genSecs: 0 }
+        ? { start: Math.min(last.start, since() ?? last.start), written: last.written, generated: last.generated, genSecs: last.genSecs }
+        : { start: since() ?? now(), written: 0, generated: 0, genSecs: 0 }
       : last
-        ? { start: last.start, end: last.end, generated: last.generated, genSecs: last.genSecs }
+        ? { start: last.start, end: last.end, written: last.written, generated: last.generated, genSecs: last.genSecs }
         : undefined
     return {
       running: s().running,
