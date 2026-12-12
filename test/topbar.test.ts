@@ -5,6 +5,7 @@ import {
   DONE_MS,
   fitPieces,
   leftPieces,
+  isOpencodeUsage,
   mixHex,
   rightPieces,
   topbarState,
@@ -81,6 +82,14 @@ describe("recorte por ancho", () => {
     const { left } = fitPieces(leftPieces(idle, all, "idle", 0), rightPieces(idle, all), 20)
     assert.match(text(left), /…$/)
   })
+})
+
+test("reconoce el consumo que pinta opencode debajo del cuadro", () => {
+  assert.ok(isOpencodeUsage("26.0K (3%)"))
+  assert.ok(isOpencodeUsage("812 (0%)"))
+  assert.ok(isOpencodeUsage("1.2M (85%)"))
+  assert.ok(!isOpencodeUsage("ctrl+p commands"))
+  assert.ok(!isOpencodeUsage("compacta al llegar a 850k (85%)"))
 })
 
 describe("colores", () => {

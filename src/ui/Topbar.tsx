@@ -11,6 +11,7 @@ import {
   barColors,
   fitPieces,
   leftPieces,
+  isOpencodeUsage,
   rightPieces,
   topbarState,
   type Piece,
@@ -30,6 +31,8 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
   onCleanup(() => clearInterval(timer))
 
   const s = createMemo(() => props.snapshot(props.sessionID))
+  const cfg = () => settings().current()
+  const v = () => cfg().values.topbar
 
   // La línea de la izquierda sigue la del cuadro de texto (su color cambia con el modo: Build, Plan…).
   // Opencode no da a los plugins el modo elegido, así que se copia del cuadro que hay debajo.
@@ -53,15 +56,57 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
     }
     return best
   }
+  // Lo que opencode repite y la barra ya enseña: la línea «Build · modelo · proveedor» de dentro del
+  // cuadro y el consumo de debajo. Opencode no da huecos para quitarlos, así que se esconden sus piezas
+  // mientras la barra está puesta y se devuelven al quitarla (o al cambiar la opción).
+  const hidden = new Set<any>()
+  const hide = (n: any) => {
+    if (n.visible) {
+      n.visible = false
+      hidden.add(n)
+    }
+  }
+  const restore = () => {
+    for (const n of hidden) if (!n.isDestroyed) n.visible = true
+    hidden.clear()
+  }
+  const hideRepeated = (prompt: any) => {
+    // Dentro del cuadro: lo que va después del área de texto
+    const stack: any[] = [prompt]
+    while (stack.length) {
+      const n = stack.pop()
+      const kids: any[] = n.getChildren?.() ?? []
+      const i = kids.findIndex((c) => String(c.id).startsWith("textarea"))
+      if (i >= 0) {
+        for (const after of kids.slice(i + 1)) for (const c of after.getChildren?.() ?? []) hide(c)
+        break
+      }
+      stack.push(...kids)
+    }
+    // Debajo del cuadro: el texto del consumo
+    const below: any[] = [...(prompt.parent?.getChildren?.() ?? [])].filter((c: any) => c !== prompt && c.y > prompt.y)
+    while (below.length) {
+      const n = below.pop()
+      let text = ""
+      try {
+        text = n.plainText ?? ""
+      } catch {}
+      if (text && isOpencodeUsage(text)) hide(n)
+      below.push(...(n.getChildren?.() ?? []))
+    }
+  }
   const watch = setInterval(() => {
     const box = findPrompt()
     const cur = line()
+    if (box && v().repeated === "hidden") hideRepeated(box)
+    else if (hidden.size) restore()
     if (!box) return cur && setLine(undefined)
     if (!cur || cur.box !== box || !cur.color.equals(box.borderColor)) setLine({ color: box.borderColor, box })
   }, 150)
-  onCleanup(() => clearInterval(watch))
-  const cfg = () => settings().current()
-  const v = () => cfg().values.topbar
+  onCleanup(() => {
+    clearInterval(watch)
+    restore()
+  })
 
   const opts = (): TopbarOptions => ({
     provider: v().provider === "shown",

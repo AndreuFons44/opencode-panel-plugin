@@ -36,6 +36,9 @@ export type TopbarOptions = {
   doneShows?: "time" | "speed" | "tokens"
 }
 
+/** El consumo que opencode pinta debajo del cuadro de texto ("26.0K (3%)"), que la barra ya enseña */
+export const isOpencodeUsage = (text: string) => /^\s*[\d.,]+\s*[kKmM]?\s*\(\d+%\)\s*$/.test(text)
+
 /** Cuánto se queda el "✓ listo en…" */
 export const DONE_MS = 8000
 

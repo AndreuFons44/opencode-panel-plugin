@@ -109,6 +109,7 @@ encendida mientras se prueba):
 | --- | --- |
 | Fondo | al trabajar · siempre de la marca · nunca |
 | Proveedor / Esfuerzo / Límite de 5 h | se ve · oculto |
+| Lo que repite opencode | oculto · se ve (con la barra puesta, esconde «Build · modelo · proveedor» del cuadro y el «26K (3%)» de abajo; al quitar la barra vuelven) |
 | Al acabar | solo el tiempo · con tok/s (velocidad, como el chat) · con tokens (total escrito en el turno) · no |
 
 ## Requisitos

@@ -124,6 +124,14 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       ),
       opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
+      opt(
+        "Aspecto",
+        "repeated",
+        "Lo que repite opencode",
+        "Con la barra puesta, esconde la línea «Build · modelo · proveedor» del cuadro y el «26K (3%)» de abajo; al quitar la barra vuelven",
+        [["hidden", "oculto"], ["shown", "se ve"]],
+        "hidden",
+      ),
       opt("Datos", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt(
         "Datos",
