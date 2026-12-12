@@ -12,6 +12,8 @@ import {
   fitPieces,
   leftPieces,
   isOpencodeUsage,
+  MODE_NOTICE_MS,
+  modeChanged,
   rightPieces,
   topbarState,
   type Piece,
@@ -95,9 +97,51 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       below.push(...(n.getChildren?.() ?? []))
     }
   }
+  // El modo (Build, Plan…): opencode no lo da a los plugins; es el primer texto que pinta el cuadro
+  // después del área de texto (aunque esté escondido, lo sigue actualizando)
+  const readMode = (prompt: any): string => {
+    const stack: any[] = [prompt]
+    while (stack.length) {
+      const n = stack.pop()
+      const kids: any[] = n.getChildren?.() ?? []
+      const i = kids.findIndex((c) => String(c.id).startsWith("textarea"))
+      if (i < 0) {
+        stack.push(...kids)
+        continue
+      }
+      const rest: any[] = kids.slice(i + 1)
+      while (rest.length) {
+        const m = rest.shift()
+        let text = ""
+        try {
+          text = m.plainText ?? ""
+        } catch {}
+        if (text.trim()) return text.trim()
+        rest.unshift(...(m.getChildren?.() ?? []))
+      }
+      return ""
+    }
+    return ""
+  }
+  const mountedAt = Date.now()
+  const [mode, setMode] = createSignal("")
+  let seen: { mode: string; sessionID?: string } | undefined
+  const [notice, setNotice] = createSignal<{ text: string; until: number }>()
+
   const watch = setInterval(() => {
     const box = findPrompt()
     const cur = line()
+    if (box) {
+      const next = { mode: readMode(box), sessionID: props.sessionID }
+      if (next.mode) {
+        if (v().modeNotice === "shown" && modeChanged(seen, next, Date.now() - mountedAt))
+          setNotice({ text: `Modo ${next.mode}`, until: Date.now() + MODE_NOTICE_MS })
+        seen = next
+        if (next.mode !== mode()) setMode(next.mode)
+      }
+    }
+    const n = notice()
+    if (n && Date.now() >= n.until) setNotice(undefined)
     if (box && v().repeated === "hidden") hideRepeated(box)
     else if (hidden.size) restore()
     if (!box) return cur && setLine(undefined)
@@ -109,6 +153,7 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
   })
 
   const opts = (): TopbarOptions => ({
+    mode: v().mode === "shown",
     provider: v().provider === "shown",
     effort: v().effort === "shown",
     limit: v().limit === "shown",
@@ -143,6 +188,7 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
         : undefined
     return {
       running: s().running,
+      mode: mode() || undefined,
       modelName: s().modelName,
       providerName: s().providerName,
       effort: s().effort,
@@ -168,6 +214,8 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
   const color = (p: Piece) => {
     const c = colors()
     switch (p.tone) {
+      case "mode":
+        return line()?.color ?? c.accent ?? theme().text.base
       case "icon":
         return c.accent ?? theme().text.base
       case "name":
@@ -190,6 +238,16 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       height={1}
       flexDirection="row"
     >
+      {/* Aviso de cambio de modo: flota encima de la barra, sin mover la conversación */}
+      <Show when={notice()}>
+        {(n) => (
+          <box position="absolute" top={-1} left={line() ? 1 : 0} height={1} zIndex={10} backgroundColor={theme().background.raised.high} paddingLeft={1} paddingRight={1}>
+            <text>
+              <span style={{ fg: line()?.color ?? theme().text.base, bold: true }}>{n().text}</span>
+            </text>
+          </box>
+        )}
+      </Show>
       <Show when={line()}>
         {(l) => (
           <box

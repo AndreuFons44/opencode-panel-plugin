@@ -12,6 +12,8 @@ export type TopbarState = "idle" | "running" | "done"
 /** Lo que necesita la barra (sale del snapshot del panel) */
 export type TopbarInput = {
   running: boolean
+  /** Modo de opencode (Build, Plan…), leído del cuadro de texto */
+  mode?: string
   modelName: string
   providerName: string
   effort?: string
@@ -27,6 +29,8 @@ export type TopbarInput = {
 }
 
 export type TopbarOptions = {
+  /** Enseñar el modo delante del modelo (de serie sí) */
+  mode?: boolean
   provider: boolean
   effort: boolean
   limit: boolean
@@ -39,6 +43,25 @@ export type TopbarOptions = {
 /** El consumo que opencode pinta debajo del cuadro de texto ("26.0K (3%)"), que la barra ya enseña */
 export const isOpencodeUsage = (text: string) => /^\s*[\d.,]+\s*[kKmM]?\s*\(\d+%\)\s*$/.test(text)
 
+/** Cuánto se queda el aviso de cambio de modo encima de la barra */
+export const MODE_NOTICE_MS = 2000
+/** Tras montar la barra, opencode aún está cargando y el modo cambia solo: esos cambios no avisan */
+export const MODE_SETTLE_MS = 3000
+
+/**
+ * ¿Avisar del cambio de modo? Solo si lo ha cambiado el usuario: no el primero que se lee, no mientras
+ * opencode carga, y no al pasar a otra conversación (cada una guarda su modo).
+ */
+export function modeChanged(
+  prev: { mode: string; sessionID?: string } | undefined,
+  next: { mode: string; sessionID?: string },
+  sinceMount: number,
+): boolean {
+  if (!prev || !prev.mode || !next.mode || prev.mode === next.mode) return false
+  if (sinceMount < MODE_SETTLE_MS) return false
+  return prev.sessionID === next.sessionID
+}
+
 /** Cuánto se queda el "✓ listo en…" */
 export const DONE_MS = 8000
 
@@ -50,14 +73,16 @@ export function topbarState(i: TopbarInput, now: number, opts: Pick<TopbarOption
 }
 
 /** Un trozo de texto. tone: cómo se pinta. drop: orden en que se quita si no cabe (menor = antes) */
-export type Piece = { text: string; tone: "icon" | "name" | "muted" | "accent" | "ok" | "level"; drop?: number }
+export type Piece = { text: string; tone: "icon" | "mode" | "name" | "muted" | "accent" | "ok" | "level"; drop?: number }
 
 export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarState, now: number): Piece[] {
   const icon = state === "running" ? "◉" : state === "done" ? "✓" : "●"
   const out: Piece[] = [
     { text: `${icon} `, tone: state === "done" ? "ok" : "icon" },
-    { text: i.modelName, tone: "name" },
   ]
+  // El modo, con el color de su línea; se va el último si no cabe
+  if (opts.mode !== false && i.mode) out.push({ text: i.mode, tone: "mode", drop: 6 }, { text: " · ", tone: "muted", drop: 6 })
+  out.push({ text: i.modelName, tone: "name" })
   if (state === "running") {
     const secs = i.turn ? Math.max(0, Math.round((now - i.turn.start) / 1000)) : 0
     out.push({ text: ` trabajando ${duration(secs)}`, tone: "accent" })

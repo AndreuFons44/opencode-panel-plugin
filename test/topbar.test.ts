@@ -6,6 +6,8 @@ import {
   fitPieces,
   leftPieces,
   isOpencodeUsage,
+  MODE_SETTLE_MS,
+  modeChanged,
   mixHex,
   rightPieces,
   topbarState,
@@ -90,6 +92,26 @@ test("reconoce el consumo que pinta opencode debajo del cuadro", () => {
   assert.ok(isOpencodeUsage("1.2M (85%)"))
   assert.ok(!isOpencodeUsage("ctrl+p commands"))
   assert.ok(!isOpencodeUsage("compacta al llegar a 850k (85%)"))
+})
+
+describe("modo", () => {
+  test("delante del modelo, y se puede quitar", () => {
+    assert.equal(text(leftPieces({ ...idle, mode: "Plan" }, all, "idle", 0)), "● Plan · Sonnet 5 · Claude Agent · alto")
+    assert.equal(text(leftPieces({ ...idle, mode: "Plan" }, { ...all, mode: false }, "idle", 0)), "● Sonnet 5 · Claude Agent · alto")
+    assert.equal(text(leftPieces(idle, all, "idle", 0)), "● Sonnet 5 · Claude Agent · alto")
+  })
+  test("es lo último que se quita si no cabe", () => {
+    const l = leftPieces({ ...idle, mode: "Plan" }, all, "idle", 0)
+    assert.equal(text(fitPieces(l, rightPieces(idle, all), 34).left), "● Plan · Sonnet 5")
+  })
+  test("el aviso solo sale cuando lo cambia el usuario", () => {
+    const late = MODE_SETTLE_MS + 1
+    assert.ok(modeChanged({ mode: "Build", sessionID: "a" }, { mode: "Plan", sessionID: "a" }, late))
+    assert.ok(!modeChanged(undefined, { mode: "Plan", sessionID: "a" }, late), "primera lectura")
+    assert.ok(!modeChanged({ mode: "Build", sessionID: "a" }, { mode: "Plan", sessionID: "a" }, 500), "opencode aún cargando")
+    assert.ok(!modeChanged({ mode: "Build", sessionID: "a" }, { mode: "Plan", sessionID: "b" }, late), "otra conversación")
+    assert.ok(!modeChanged({ mode: "Plan", sessionID: "a" }, { mode: "Plan", sessionID: "a" }, late), "sin cambio")
+  })
 })
 
 describe("colores", () => {

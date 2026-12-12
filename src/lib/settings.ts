@@ -124,6 +124,15 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       ),
       opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
+      opt("Datos", "mode", "Modo", "El modo de opencode (Build, Plan…) delante del modelo, con su color", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
+      opt(
+        "Datos",
+        "modeNotice",
+        "Aviso al cambiar de modo",
+        "Al cambiar de modo sale «Modo Plan» encima de la barra un par de segundos",
+        [["shown", "encima de la barra"], ["hidden", "no"]],
+        "shown",
+      ),
       opt(
         "Aspecto",
         "repeated",
