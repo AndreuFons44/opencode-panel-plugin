@@ -1,17 +1,17 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
 import { cycle, footerOf, initialIndex, rowsOf, searchRows, SHOW, titleOf } from "../src/lib/menu.ts"
-import { resolve, SECTION_DEFS } from "../src/lib/settings.ts"
+import { panelIds, resolve, SECTION_DEFS } from "../src/lib/settings.ts"
 
 const base = resolve([])
 
 describe("HUD settings (primera pantalla)", () => {
-  test("Panel: Secciones y orden; Secciones: una entrada por sección en el orden actual", () => {
+  test("Panel: Secciones y orden; Pantalla: la barra de la conversación; Secciones: las del panel en orden", () => {
     const rows = rowsOf({ kind: "root" }, base, base)
     assert.equal(rows[0].id, "order")
-    assert.deepEqual(rows.slice(1).map((r) => r.id), SECTION_DEFS.map((d) => d.id))
     assert.equal(rows[0].group, "Panel")
-    assert.ok(rows.slice(1).every((r) => r.group === "Secciones"))
+    assert.deepEqual(rows.filter((r) => r.group === "Pantalla").map((r) => r.id), ["topbar"])
+    assert.deepEqual(rows.filter((r) => r.group === "Secciones").map((r) => r.id), panelIds())
   })
   test("a la derecha: cambios u oculta", () => {
     const cur = resolve([{ values: { context: { bar: "thin" } }, on: { mcp: false } }])
@@ -27,7 +27,8 @@ describe("Secciones y orden", () => {
   test("todas salen, también las apagadas, con [✓]/[ ] y la marca de cambio", () => {
     const cur = resolve([{ on: { mcp: false } }])
     const rows = rowsOf({ kind: "order" }, cur, base)
-    assert.equal(rows.length, SECTION_DEFS.length)
+    assert.equal(rows.length, panelIds().length)
+    assert.ok(!rows.some((r) => r.id === "topbar"))
     const mcp = rows.find((r) => r.id === "mcp")!
     assert.deepEqual([mcp.check, mcp.hint, mcp.changed], [false, "desactivada ●", true])
     assert.equal(rows.find((r) => r.id === "context")!.hint, "")

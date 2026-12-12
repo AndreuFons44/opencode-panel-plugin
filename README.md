@@ -90,6 +90,27 @@ Opciones de cada sección (de serie, el primer valor):
 
 En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha mandado opencode.
 
+## Barra de la conversación
+
+Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el contexto de un vistazo:
+
+```
+● Sonnet 5 · Claude Agent · alto                                       25.3k/1M · 3%  5h 30%
+◉ Sonnet 5 trabajando 12s · shell · 84 tok/s                           27k/1M · 3%  5h 31%
+✓ Sonnet 5 listo en 34s · 2.1k tokens
+```
+
+Mientras la IA trabaja se tiñe con el color de la marca del modelo. Al acabar enseña unos segundos
+cuánto ha tardado. Si la ventana es estrecha se quitan trozos: primero el esfuerzo, luego el
+proveedor y luego el 5 h. Se ajusta en **HUD settings › Barra de la conversación** (de serie
+encendida mientras se prueba):
+
+| Opción | Valores |
+| --- | --- |
+| Fondo | al trabajar · siempre de la marca · nunca |
+| Proveedor / Esfuerzo / Límite de 5 h | se ve · oculto |
+| Al acabar | unos segundos · no |
+
 ## Requisitos
 
 - opencode **2.x** (probado con 2.5.1). No funciona con opencode 1.x: la API de plugins es otra.
@@ -160,6 +181,7 @@ src/
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
 │  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
 │  ├─ menu.ts           lo que enseña cada pantalla del menú /hud-settings
+│  ├─ topbar.ts         textos, estados y recorte de la barra de la conversación
 │  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
 ├─ data/
 │  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
@@ -170,6 +192,7 @@ src/
 └─ ui/
    ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
    ├─ menu/             menú /hud-settings y diálogo de detalle del contexto
+   ├─ Topbar.tsx        barra de la conversación (hueco "session.composer.top")
    ├─ parts.tsx         Title, Row, Note, Bar
    ├─ style.ts          ancho, colores y umbrales
    └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)

@@ -68,7 +68,23 @@ export function footerOf(s: Screen): string {
 }
 
 const layoutChanged = (cur: Resolved, base: Resolved) =>
-  orderChanged(cur, base) || SECTION_DEFS.some((d) => cur.on[d.id] !== base.on[d.id])
+  orderChanged(cur, base) || SECTION_DEFS.some((d) => !d.extra && cur.on[d.id] !== base.on[d.id])
+
+/** Lo que va fuera del panel (barra de la conversación…): sale en su propio grupo */
+const extraIds = () => SECTION_DEFS.filter((d) => d.extra).map((d) => d.id)
+
+function sectionRow(id: string, cur: Resolved, base: Resolved, group: string): Row {
+  const hint = sectionHint(cur, base, id)
+  const n = def(id)?.options.length ?? 0
+  return {
+    id,
+    label: def(id)?.title ?? id,
+    hint: hint ? `${hint} ›` : "›",
+    changed: changes(cur, base, id) > 0,
+    group,
+    description: n ? `${n} opciones` : "Por ahora solo se puede ver u ocultar",
+  }
+}
 
 /** Una opción en su sección: el valor actual (● si no es el de partida) */
 function optionRow(section: string, o: OptionDef, cur: Resolved, base: Resolved): Row {
@@ -101,18 +117,8 @@ export function rowsOf(s: Screen, cur: Resolved, base: Resolved): Row[] {
         description: "Qué secciones se ven en el panel y en qué orden",
         group: "Panel",
       },
-      ...cur.order.map((id) => {
-        const hint = sectionHint(cur, base, id)
-        const n = def(id)?.options.length ?? 0
-        return {
-          id,
-          label: def(id)?.title ?? id,
-          hint: hint ? `${hint} ›` : "›",
-          changed: changes(cur, base, id) > 0,
-          group: "Secciones",
-          description: n ? `${n} opciones` : "Por ahora solo se puede ver u ocultar",
-        }
-      }),
+      ...extraIds().map((id) => sectionRow(id, cur, base, "Pantalla")),
+      ...cur.order.map((id) => sectionRow(id, cur, base, "Secciones")),
     ]
 
   if (s.kind === "order")
@@ -167,7 +173,7 @@ export function searchRows(s: Screen, query: string, cur: Resolved, base: Resolv
   const out: Row[] = []
   if (matches(query, "Secciones y orden", "ocultar mostrar mover"))
     out.push({ ...rowsOf(s, cur, base)[0], group: "Resultados", target: { kind: "order" } })
-  for (const id of cur.order) {
+  for (const id of [...extraIds(), ...cur.order]) {
     const d = def(id)
     if (!d) continue
     if (matches(query, d.title))

@@ -16,7 +16,9 @@ import { createSettings } from "./data/settings-store"
 import { createSnapshot } from "./data/snapshot"
 import { Panel } from "./ui/Panel"
 import { openMenu } from "./ui/menu/Menu"
-import { bindContext } from "./ui/parts"
+import { bindContext, settings } from "./ui/parts"
+import { Topbar } from "./ui/Topbar"
+import { Show } from "solid-js"
 
 const plugin: Plugin.Definition = {
   id: "usage-hud",
@@ -50,8 +52,19 @@ const plugin: Plugin.Definition = {
         render: (input) => <Panel sessionID={input.sessionID} snapshot={snapshot} />,
       })
 
+      // Barra de la conversación, encima del cuadro de texto (se enciende y apaga en HUD settings)
+      const disposeTopbar = ctx.ui.slot({
+        prepend: "session.composer.top",
+        render: (input) => (
+          <Show when={settings().current().on.topbar}>
+            <Topbar sessionID={input.sessionID} snapshot={snapshot} />
+          </Show>
+        ),
+      })
+
       return () => {
         disposeSlot()
+        disposeTopbar()
         limits.dispose()
         contextUsage.dispose()
         jobs.dispose()
