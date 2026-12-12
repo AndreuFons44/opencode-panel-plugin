@@ -16,25 +16,24 @@ import { createSettings } from "./data/settings-store"
 import { createSnapshot } from "./data/snapshot"
 import { Panel } from "./ui/Panel"
 import { openMenu } from "./ui/menu/Menu"
-import { bindContext, bindMenu } from "./ui/parts"
+import { bindContext } from "./ui/parts"
 
 const plugin: Plugin.Definition = {
   id: "usage-hud",
   setup(ctx) {
     try {
       bindContext(ctx, createSettings(ctx))
-      bindMenu(openMenu)
 
-      // Menú de ajustes: /hud o desde la paleta de comandos
+      // Menú de ajustes: /hud-settings o desde la paleta de comandos
       ctx.keymap.layer(() => ({
         commands: [
           {
             id: "usage-hud.settings",
-            title: "Ajustes del panel (usage-hud)",
-            description: "Qué secciones se ven, en qué orden y sus opciones",
+            title: "HUD settings",
+            description: "Ajustes del panel usage-hud: secciones, orden y opciones",
             group: "usage-hud",
             palette: true,
-            slash: { name: "hud" },
+            slash: { name: "hud-settings" },
             run: () => openMenu(),
           },
         ],

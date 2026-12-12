@@ -1,46 +1,52 @@
 /** @jsxImportSource @opentui/solid */
-// Menú de ajustes /hud: un diálogo de opencode con pantallas que se apilan.
-//   Ajustes del panel → (Secciones y orden | una sección) → (una opción) → elegir valor
-// Enter entra, Esc vuelve (en la primera pantalla, cierra). Los cambios se ven en el panel al momento
-// y se guardan solos.
+// Menú HUD settings (/hud-settings): un diálogo de opencode con pantallas que se apilan.
+//   HUD settings → (Secciones y orden | una sección) → (una opción) → elegir valor
+// Arriba el título con "esc" a la derecha y un buscador; las filas van bajo su cabecera de grupo
+// y la frase de ayuda sale bajo la fila elegida. Los cambios se ven en el panel al momento y se guardan solos.
 
+import type { InputRenderable } from "@opentui/core"
 import { createSignal, For } from "solid-js"
-import { footerOf, initialIndex, rowsOf, SHOW, titleOf, type Screen } from "../../lib/menu"
+import { cycle, footerOf, initialIndex, searchRows, SHOW, titleOf, type Screen } from "../../lib/menu"
 import { move, resetLayout, resetSection, setOn, setValue } from "../../lib/settings"
 import { pluginContext, settings, theme } from "../parts"
 
-/** Ancho de las filas del diálogo */
-const MENU_WIDTH = 48
-
-/** Abre el menú; con una sección, directamente en sus opciones (Esc vuelve a la lista de secciones) */
-export function openMenu(section?: string) {
+/** Abre el menú en la primera pantalla */
+export function openMenu() {
   const ctx = pluginContext()
-  ctx.ui.dialog.show(() => <Menu section={section} />)
+  ctx.ui.dialog.show(() => <Menu />)
   ctx.ui.dialog.set({ size: "medium" })
 }
 
 type Level = { screen: Screen; sel: number }
 
-const Menu = (props: { section?: string }) => {
+const Menu = () => {
   const ctx = pluginContext()
   const cfg = settings()
-  const rowsFor = (screen: Screen) => rowsOf(screen, cfg.current(), cfg.base())
 
-  const root: Level = { screen: { kind: "root" }, sel: 0 }
-  if (props.section) root.sel = Math.max(0, rowsFor(root.screen).findIndex((r) => r.id === props.section))
-  const [stack, setStack] = createSignal<Level[]>(
-    props.section ? [root, { screen: { kind: "section", section: props.section }, sel: 0 }] : [root],
-  )
+  const [stack, setStack] = createSignal<Level[]>([{ screen: { kind: "root" }, sel: 0 }])
+  const [query, setQuery] = createSignal("")
+  let input: InputRenderable | undefined
 
   const top = () => stack()[stack().length - 1]
-  const rows = () => rowsFor(top().screen)
+  const rowsFor = (screen: Screen, q = "") => searchRows(screen, q, cfg.current(), cfg.base())
+  const rows = () => rowsFor(top().screen, query())
   const sel = () => Math.max(0, Math.min(top().sel, rows().length - 1))
-  const setSel = (i: number) => setStack((st) => [...st.slice(0, -1), { ...st[st.length - 1], sel: Math.max(0, Math.min(i, rows().length - 1)) }])
+  const setSel = (i: number) =>
+    setStack((st) => [...st.slice(0, -1), { ...st[st.length - 1], sel: Math.max(0, Math.min(i, rows().length - 1)) }])
 
-  const push = (screen: Screen) => setStack((st) => [...st, { screen, sel: initialIndex(screen, rowsFor(screen)) }])
+  // El buscador se vacía al cambiar de pantalla
+  const clearQuery = () => {
+    setQuery("")
+    if (input) input.value = ""
+  }
+  const push = (screen: Screen) => {
+    clearQuery()
+    setStack((st) => [...st, { screen, sel: initialIndex(screen, rowsFor(screen)) }])
+  }
   const back = () => {
-    if (stack().length <= 1) ctx.ui.dialog.clear()
-    else setStack((st) => st.slice(0, -1))
+    if (query()) return clearQuery()
+    if (stack().length <= 1) return ctx.ui.dialog.clear()
+    setStack((st) => st.slice(0, -1))
   }
 
   const enter = (i = sel()) => {
@@ -48,6 +54,7 @@ const Menu = (props: { section?: string }) => {
     const s = top().screen
     const row = rows()[i]
     if (!row) return
+    if (row.target) return push(row.target)
     if (s.kind === "root") return push(row.id === "order" ? { kind: "order" } : { kind: "section", section: row.id })
     if (s.kind === "order") return push({ kind: "section", section: row.id })
     if (s.kind === "section") return push({ kind: "value", section: s.section, key: row.id })
@@ -56,14 +63,23 @@ const Menu = (props: { section?: string }) => {
     back()
   }
 
+  // ←/→ en las opciones de una sección: cambia el valor sin entrar
+  const change = (delta: number) => {
+    const s = top().screen
+    if (s.kind !== "section") return delta > 0 ? enter() : back()
+    const key = rows()[sel()]?.id
+    if (!key) return
+    const next = cycle(s.section, key, cfg.current(), delta)
+    if (typeof next === "boolean") cfg.update((sv) => setOn(sv, cfg.base(), s.section, next))
+    else if (next !== undefined) cfg.update((sv) => setValue(sv, cfg.base(), s.section, key, next))
+  }
+
   // Solo en Secciones y orden
   const toggle = () => {
-    if (top().screen.kind !== "order") return
     const id = rows()[sel()]?.id
     if (id) cfg.update((sv) => setOn(sv, cfg.base(), id, !cfg.current().on[id]))
   }
   const shift = (delta: number) => {
-    if (top().screen.kind !== "order") return
     const id = rows()[sel()]?.id
     if (!id) return
     cfg.update((sv) => move(sv, cfg.current(), id, delta))
@@ -74,37 +90,64 @@ const Menu = (props: { section?: string }) => {
     const s = top().screen
     if (s.kind === "root") cfg.update(() => ({}))
     else if (s.kind === "order") cfg.update(resetLayout)
-    else if (s.kind === "section") cfg.update((sv) => resetSection(sv, s.section))
+    else cfg.update((sv) => resetSection(sv, s.section))
   }
+
+  const onOrder = () => top().screen.kind === "order" && !query()
+  // Con texto en el buscador, ←/→ mueven el cursor del buscador
+  const noQuery = () => !query()
 
   // Teclas del diálogo (se quitan solas al cerrarlo)
   ctx.keymap.layer(() => ({
     mode: "modal",
     priority: 100,
     commands: [
-      { bind: "up", title: "Arriba", group: "Ajustes", run: () => setSel(sel() - 1) },
-      { bind: "down", title: "Abajo", group: "Ajustes", run: () => setSel(sel() + 1) },
-      { bind: "return", title: "Abrir / elegir", group: "Ajustes", run: () => enter() },
-      { bind: "right", title: "Abrir", group: "Ajustes", run: () => enter() },
-      { bind: "escape", title: "Volver", group: "Ajustes", run: back },
-      { bind: "left", title: "Volver", group: "Ajustes", run: back },
-      { bind: "space", title: "Ver u ocultar", group: "Ajustes", run: toggle },
-      { bind: "shift+up", title: "Subir", group: "Ajustes", run: () => shift(-1) },
-      { bind: "shift+down", title: "Bajar", group: "Ajustes", run: () => shift(1) },
-      { bind: "r", title: "Restablecer", group: "Ajustes", run: reset },
+      { bind: "up", title: "Arriba", group: "HUD settings", run: () => setSel(sel() - 1) },
+      { bind: "down", title: "Abajo", group: "HUD settings", run: () => setSel(sel() + 1) },
+      { bind: "return", title: "Abrir / elegir", group: "HUD settings", run: () => enter() },
+      { bind: "escape", title: "Volver", group: "HUD settings", run: back },
+      { bind: "right", title: "Siguiente valor", group: "HUD settings", enabled: noQuery, run: () => change(1) },
+      { bind: "left", title: "Valor anterior", group: "HUD settings", enabled: noQuery, run: () => change(-1) },
+      { bind: "space", title: "Ver u ocultar", group: "HUD settings", enabled: onOrder, run: toggle },
+      { bind: "shift+up", title: "Subir", group: "HUD settings", enabled: onOrder, run: () => shift(-1) },
+      { bind: "shift+down", title: "Bajar", group: "HUD settings", enabled: onOrder, run: () => shift(1) },
+      { bind: "ctrl+r", title: "Restablecer", group: "HUD settings", run: reset },
     ],
   }))
 
+  const placeholder = () => (top().screen.kind === "root" ? "Buscar ajustes…" : "Buscar…")
+
   return (
     <box flexDirection="column" paddingLeft={2} paddingRight={2} paddingTop={1} paddingBottom={1}>
-      <text fg={theme().text.base}>
-        <b>{titleOf(top().screen)}</b>
-      </text>
-      <text> </text>
+      <box flexDirection="row" justifyContent="space-between">
+        <text fg={theme().text.base}>
+          <b>{titleOf(top().screen)}</b>
+        </text>
+        <text fg={theme().text.faint} onMouseUp={() => ctx.ui.dialog.clear()}>
+          esc
+        </text>
+      </box>
+      <box flexDirection="row" paddingTop={1} paddingBottom={1}>
+        <text fg={theme().text.faint}>{"› "}</text>
+        <input
+          ref={(r: InputRenderable) => (input = r)}
+          focused
+          flexGrow={1}
+          placeholder={placeholder()}
+          onInput={(v: string) => {
+            setQuery(v)
+            setSel(0)
+          }}
+        />
+      </box>
       <For each={rows()}>
         {(row, i) => (
           <box flexDirection="column">
-            {row.separator ? <text fg={theme().text.faint}>{"─".repeat(MENU_WIDTH)}</text> : null}
+            {row.group && row.group !== rows()[i() - 1]?.group ? (
+              <text fg={theme().text.feedback.info.base} paddingTop={i() === 0 ? 0 : 1}>
+                <b>{row.group}</b>
+              </text>
+            ) : null}
             <box
               flexDirection="row"
               justifyContent="space-between"
@@ -123,11 +166,16 @@ const Menu = (props: { section?: string }) => {
               </text>
               <text fg={row.changed ? theme().text.feedback.info.base : theme().text.faint}>{row.hint ?? ""}</text>
             </box>
+            {i() === sel() && row.description ? (
+              <text fg={theme().text.muted} paddingLeft={3}>
+                {row.description}
+              </text>
+            ) : null}
           </box>
         )}
       </For>
+      {rows().length === 0 ? <text fg={theme().text.faint}>Nada coincide con «{query()}»</text> : null}
       <text> </text>
-      <text fg={theme().text.muted}>{rows()[sel()]?.description ?? " "}</text>
       <text fg={theme().text.faint}>{footerOf(top().screen)}</text>
     </box>
   )

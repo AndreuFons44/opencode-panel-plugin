@@ -1,22 +1,23 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { footerOf, initialIndex, rowsOf, SHOW, titleOf } from "../src/lib/menu.ts"
+import { cycle, footerOf, initialIndex, rowsOf, searchRows, SHOW, titleOf } from "../src/lib/menu.ts"
 import { resolve, SECTION_DEFS } from "../src/lib/settings.ts"
 
 const base = resolve([])
 
-describe("Ajustes del panel (primera pantalla)", () => {
-  test("Secciones y orden arriba, luego una entrada por sección en el orden actual", () => {
+describe("HUD settings (primera pantalla)", () => {
+  test("Panel: Secciones y orden; Secciones: una entrada por sección en el orden actual", () => {
     const rows = rowsOf({ kind: "root" }, base, base)
     assert.equal(rows[0].id, "order")
     assert.deepEqual(rows.slice(1).map((r) => r.id), SECTION_DEFS.map((d) => d.id))
-    assert.equal(rows[1].separator, true)
+    assert.equal(rows[0].group, "Panel")
+    assert.ok(rows.slice(1).every((r) => r.group === "Secciones"))
   })
   test("a la derecha: cambios u oculta", () => {
     const cur = resolve([{ values: { context: { bar: "thin" } }, on: { mcp: false } }])
     const rows = rowsOf({ kind: "root" }, cur, base)
-    assert.equal(rows.find((r) => r.id === "context")!.hint, "1 cambio")
-    assert.equal(rows.find((r) => r.id === "mcp")!.hint, "oculta")
+    assert.equal(rows.find((r) => r.id === "context")!.hint, "1 cambio ›")
+    assert.equal(rows.find((r) => r.id === "mcp")!.hint, "oculta ›")
     assert.equal(rows[0].hint, "cambiado ●")
     assert.equal(rowsOf({ kind: "root" }, base, base)[0].hint, "›")
   })
@@ -62,9 +63,46 @@ describe("Opciones de una sección y sus valores", () => {
 })
 
 test("títulos y pies de cada pantalla", () => {
-  assert.equal(titleOf({ kind: "root" }), "Ajustes del panel")
-  assert.equal(titleOf({ kind: "section", section: "context" }), "Ajustes › Contexto")
+  assert.equal(titleOf({ kind: "root" }), "HUD settings")
+  assert.equal(titleOf({ kind: "section", section: "context" }), "HUD settings › Contexto")
   assert.equal(titleOf({ kind: "value", section: "context", key: "bar" }), "Contexto › Barra")
   assert.equal(titleOf({ kind: "value", section: "context", key: SHOW }), "Contexto › Mostrar sección")
   assert.match(footerOf({ kind: "order" }), /shift\+↑↓ mover/)
+})
+
+describe("Cabeceras de grupo", () => {
+  test("Contexto: Sección, Barra y desglose, Extras", () => {
+    const rows = rowsOf({ kind: "section", section: "context" }, base, base)
+    assert.deepEqual([...new Set(rows.map((r) => r.group))], ["Sección", "Barra y desglose", "Extras"])
+  })
+})
+
+describe("Buscador", () => {
+  test("sin texto, las filas de la pantalla", () => {
+    assert.deepEqual(searchRows({ kind: "root" }, "  ", base, base), rowsOf({ kind: "root" }, base, base))
+  })
+  test("en la primera pantalla busca opciones de todas las secciones y abre su pantalla", () => {
+    const rows = searchRows({ kind: "root" }, "barra", base, base)
+    const bar = rows.find((r) => r.id === "context/bar")!
+    assert.equal(bar.label, "Contexto › Barra")
+    assert.deepEqual(bar.target, { kind: "value", section: "context", key: "bar" })
+    assert.ok(rows.every((r) => r.group === "Resultados"))
+  })
+  test("sin acentos y por palabras; también por el nombre de los valores", () => {
+    assert.ok(searchRows({ kind: "root" }, "compactacion", base, base).some((r) => r.id === "context/note"))
+    assert.ok(searchRows({ kind: "root" }, "desplegable", base, base).some((r) => r.id === "context/details"))
+    assert.ok(searchRows({ kind: "root" }, "tareas", base, base).some((r) => r.target?.kind === "section"))
+    assert.equal(searchRows({ kind: "root" }, "zzz", base, base).length, 0)
+  })
+  test("en las demás pantallas filtra sus filas", () => {
+    const rows = searchRows({ kind: "section", section: "context" }, "libre", base, base)
+    assert.deepEqual(rows.map((r) => r.id), ["free"])
+  })
+})
+
+test("←/→ cambia al valor siguiente o anterior, dando la vuelta", () => {
+  assert.equal(cycle("context", "bar", base, 1), "thin")
+  assert.equal(cycle("context", "bar", base, -1), "hidden")
+  assert.equal(cycle("context", SHOW, base, 1), false)
+  assert.equal(cycle("context", "nada", base, 1), undefined)
 })

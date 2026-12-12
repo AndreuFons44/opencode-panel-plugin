@@ -1,12 +1,12 @@
 // Ajustes del panel: qué secciones se ven, en qué orden y las opciones de cada una.
 //
-// Todo sale de una sola lista (SECTION_DEFS). El menú /hud se genera a partir de ella y cada
+// Todo sale de una sola lista (SECTION_DEFS). El menú /hud-settings se genera a partir de ella y cada
 // sección solo lee su valor. Para añadir una opción basta con añadirla aquí.
 //
 // Los valores se buscan por capas, de abajo arriba:
 //   1. los de serie (esta lista)
 //   2. el archivo de configuración (opcional, escrito a mano)
-//   3. lo elegido en /hud (guardado con opencode; manda sobre lo demás)
+//   3. lo elegido en /hud-settings (guardado con opencode; manda sobre lo demás)
 // Lo que no se reconoce (secciones, opciones o valores que ya no existen) se ignora sin romper nada.
 
 export type OptionDef = {
@@ -18,6 +18,8 @@ export type OptionDef = {
   /** Nombre visible de cada valor (mismo orden que values) */
   labels: readonly string[]
   default: string
+  /** Cabecera bajo la que sale en el menú */
+  group: string
 }
 
 export type SectionDef = {
@@ -28,7 +30,15 @@ export type SectionDef = {
   options: readonly OptionDef[]
 }
 
-const opt = (key: string, title: string, description: string, pairs: [string, string][], def: string): OptionDef => ({
+const opt = (
+  group: string,
+  key: string,
+  title: string,
+  description: string,
+  pairs: [string, string][],
+  def: string,
+): OptionDef => ({
+  group,
   key,
   title,
   description,
@@ -45,17 +55,18 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     title: "Contexto",
     on: true,
     options: [
-      opt("bar", "Barra", "Cómo se dibuja la barra de uso del contexto", [["normal", "normal"], ["thin", "fina"], ["hidden", "sin barra"]], "normal"),
-      opt("legend", "Desglose", "La lista de categorías con sus tokens", [["shown", "con desglose"], ["hidden", "sin desglose"]], "shown"),
+      opt("Barra y desglose", "bar", "Barra", "Cómo se dibuja la barra de uso del contexto", [["normal", "normal"], ["thin", "fina"], ["hidden", "sin barra"]], "normal"),
+      opt("Barra y desglose", "legend", "Desglose", "La lista de categorías con sus tokens", [["shown", "con desglose"], ["hidden", "sin desglose"]], "shown"),
       opt(
+        "Barra y desglose",
         "details",
         "Detalle",
         "Lo que hay dentro de cada categoría (archivos, herramientas…)",
         [["hidden", "oculto"], ["toggle", "desplegable"], ["open", "siempre abierto"]],
         "hidden",
       ),
-      opt("free", "Libre y reserva", "Las filas de espacio libre y reserva de autocompactación", [["shown", "se ven"], ["hidden", "ocultas"]], "shown"),
-      opt("note", "Nota de compactación", "La línea «compacta al llegar a…»", [["shown", "se ve"], ["hidden", "oculta"]], "shown"),
+      opt("Extras", "free", "Libre y reserva", "Las filas de espacio libre y reserva de autocompactación", [["shown", "se ven"], ["hidden", "ocultas"]], "shown"),
+      opt("Extras", "note", "Nota de compactación", "La línea «compacta al llegar a…»", [["shown", "se ve"], ["hidden", "oculta"]], "shown"),
     ],
   },
   { id: "tools", title: "Herramientas", on: true, options: [] },

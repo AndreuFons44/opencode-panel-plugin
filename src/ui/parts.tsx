@@ -6,7 +6,6 @@ import { For } from "solid-js"
 import { fit, progress } from "../lib/format"
 import type { Piece } from "../lib/jobs"
 import type { Settings } from "../data/settings-store"
-import { SECTION_DEFS } from "../lib/settings"
 import { WIDTH, type Theme } from "./style"
 
 type Color = Theme["text"]["base"] | string
@@ -24,24 +23,9 @@ export const pluginContext = (): Plugin.Context => current!
 /** Los ajustes del panel */
 export const settings = (): Settings => currentSettings!
 
-// Abre el menú de ajustes en una sección (lo fija index.tsx, para no importar el menú desde aquí)
-let menuOpener: ((section?: string) => void) | undefined
-export const bindMenu = (open: (section?: string) => void) => (menuOpener = open)
-
-/** El id de sección cuyo título es este (para que clicar en el título abra sus ajustes) */
-const sectionByTitle = (label: string) => SECTION_DEFS.find((d) => d.title === label)?.id
-
-/** Título de sección con un dato opcional a la derecha. Clic: abre los ajustes de la sección */
+/** Título de sección con un dato opcional a la derecha */
 export const Title = (props: { label: string; right?: string; rightColor?: Color }) => (
-  <box
-    flexDirection="row"
-    justifyContent="space-between"
-    paddingTop={1}
-    onMouseUp={() => {
-      const id = sectionByTitle(props.label)
-      if (id) menuOpener?.(id)
-    }}
-  >
+  <box flexDirection="row" justifyContent="space-between" paddingTop={1}>
     <text fg={theme().text.base}>
       <b>{props.label}</b>
     </text>

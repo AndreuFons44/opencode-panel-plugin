@@ -53,17 +53,21 @@ está pasando ahora (segundo plano y tareas). Las marcadas con *(si hay)* solo s
 | **En segundo plano** *(si hay)* | Subagentes y comandos lanzados en segundo plano. Cada subagente muestra en qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea. |
 | **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso resaltada, hechas y canceladas tachadas; el texto largo baja de línea. Las listas largas se recortan sin perder la tarea en curso. |
 
-## Ajustes
+## Ajustes (HUD settings)
 
-Escribe `/hud` en opencode (o búscalo en la paleta de comandos), o haz clic en el título de una sección.
+Escribe `/hud-settings` en opencode, o busca «HUD settings» en la paleta de comandos.
 
 ```
-Ajustes del panel             → Secciones y orden · una entrada por sección
-Ajustes › Contexto            → Mostrar sección · Barra · Desglose · Detalle · …
+HUD settings                  → Panel: Secciones y orden · Secciones: una entrada por sección
+HUD settings › Contexto       → Sección · Barra y desglose · Extras
 Contexto › Barra              → normal · fina · sin barra
 ```
 
-- **Teclas:** ↑↓ moverse, Enter (o →) entrar o elegir, Esc (o ←) volver, `r` restablecer (todo, la
+- **Arriba:** el título con `esc` a la derecha (clic para cerrar) y un **buscador**. En la primera
+  pantalla busca en todo: «barra» lleva a Contexto › Barra. Sin acentos y por palabras.
+- Las filas van bajo su cabecera de grupo y la frase de ayuda sale bajo la fila elegida.
+- **Teclas:** ↑↓ moverse, Enter entrar o elegir, Esc volver (o vaciar el buscador; en la primera
+  pantalla, cerrar), ←/→ cambiar el valor de una opción sin entrar, ctrl+r restablecer (todo, la
   disposición o la sección, según la pantalla). Con el ratón, clic en una fila; clic fuera cierra.
 - **Secciones y orden:** todas las secciones salen, también las apagadas (`[✓]` se ve, `[ ]` no).
   Espacio para ver u ocultar, shift+↑↓ para moverla.
@@ -133,7 +137,7 @@ directamente: hace falta **Node 22.18 o superior** y ningún paquete más.
 
 No copies `node_modules` a la carpeta de plugins: opencode pone su propio Solid y OpenTUI.
 Los ajustes salen de una sola lista, `SECTION_DEFS` en `src/lib/settings.ts` (secciones, orden y si
-se ven de serie, y las opciones de cada una). El menú `/hud` se genera a partir de ella: para añadir
+se ven de serie, y las opciones de cada una). El menú `/hud-settings` se genera a partir de ella: para añadir
 una opción basta con añadirla ahí y leerla en su sección.
 
 ### Estructura
@@ -152,7 +156,7 @@ src/
 │  ├─ mcp.ts            estado y uso de cada servidor MCP
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
 │  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
-│  ├─ menu.ts           lo que enseña cada pantalla del menú /hud
+│  ├─ menu.ts           lo que enseña cada pantalla del menú /hud-settings
 │  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
 ├─ data/
 │  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
@@ -162,7 +166,7 @@ src/
 │  └─ limits-store.ts   guarda en disco el último dato de cada ventana de límites
 └─ ui/
    ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
-   ├─ menu/             menú /hud y diálogo de detalle del contexto
+   ├─ menu/             menú /hud-settings y diálogo de detalle del contexto
    ├─ parts.tsx         Title, Row, Note, Bar
    ├─ style.ts          ancho, colores y umbrales
    └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)
