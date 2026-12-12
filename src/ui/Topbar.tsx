@@ -6,20 +6,19 @@
 import type { BoxRenderable, RGBA } from "@opentui/core"
 import { useTerminalDimensions } from "@opentui/solid"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
-import { contextBar, usedPct } from "../lib/context-buckets"
+import { usedPct } from "../lib/context-buckets"
 import {
   barColors,
   fitPieces,
   leftPieces,
-  MINIBAR,
   rightPieces,
   topbarState,
   type Piece,
   type TopbarOptions,
 } from "../lib/topbar"
 import type { Snapshot } from "../data/snapshot"
-import { SegmentBar, pluginContext, settings, theme } from "./parts"
-import { CATEGORY_COLORS, CONTEXT_COLORS, levelColor } from "./style"
+import { pluginContext, settings, theme } from "./parts"
+import { levelColor } from "./style"
 
 export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string | undefined) => Snapshot }) => {
   const ctx = pluginContext()
@@ -68,7 +67,6 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
     provider: v().provider === "shown",
     effort: v().effort === "shown",
     limit: v().limit === "shown",
-    minibar: v().minibar === "shown",
     done: v().done === "shown",
   })
 
@@ -120,15 +118,6 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       rightPieces(input(), opts()),
       Math.max(10, (width() || dims().width) - 2),
     )
-
-  // Minibarra: los mismos tramos de colores que la sección Contexto, en MINIBAR celdas
-  const bar = () => {
-    const b = s().breakdown
-    const items = b
-      ? b.categories.map((c) => ({ value: c.tokens, color: CATEGORY_COLORS[c.key] ?? CATEGORY_COLORS.other }))
-      : s().context.parts.filter((p) => p.value > 0).map((p) => ({ value: p.value, color: CONTEXT_COLORS[p.key] }))
-    return contextBar(items, used(), limit(), b?.reserve ?? 0, MINIBAR)
-  }
 
   const color = (p: Piece) => {
     const c = colors()
@@ -192,15 +181,7 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
         </For>
       </text>
       <box flexDirection="row">
-        <For each={pieces().right}>
-          {(p) =>
-            p.tone === "bar" ? (
-              <SegmentBar parts={bar().parts} free={bar().freeCells} reserve={bar().reserveCells} style="thin" />
-            ) : (
-              <text fg={color(p)}>{p.text}</text>
-            )
-          }
-        </For>
+        <For each={pieces().right}>{(p) => <text fg={color(p)}>{p.text}</text>}</For>
       </box>
     </box>
     </box>

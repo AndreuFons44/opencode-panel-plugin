@@ -29,15 +29,12 @@ export type TopbarOptions = {
   provider: boolean
   effort: boolean
   limit: boolean
-  minibar: boolean
   /** Enseñar "✓ listo en…" unos segundos al acabar */
   done: boolean
 }
 
 /** Cuánto se queda el "✓ listo en…" */
 export const DONE_MS = 8000
-/** Celdas de la minibarra de contexto */
-export const MINIBAR = 16
 
 export function topbarState(i: TopbarInput, now: number, opts: Pick<TopbarOptions, "done">): TopbarState {
   if (i.running) return "running"
@@ -47,7 +44,7 @@ export function topbarState(i: TopbarInput, now: number, opts: Pick<TopbarOption
 }
 
 /** Un trozo de texto. tone: cómo se pinta. drop: orden en que se quita si no cabe (menor = antes) */
-export type Piece = { text: string; tone: "icon" | "name" | "muted" | "accent" | "ok" | "level" | "bar"; drop?: number }
+export type Piece = { text: string; tone: "icon" | "name" | "muted" | "accent" | "ok" | "level"; drop?: number }
 
 export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarState, now: number): Piece[] {
   const icon = state === "running" ? "◉" : state === "done" ? "✓" : "●"
@@ -75,9 +72,8 @@ export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarSta
 export function rightPieces(i: TopbarInput, opts: TopbarOptions): Piece[] {
   const out: Piece[] = []
   if (!i.limit) return [{ text: i.used ? tokens(i.used) : "", tone: "muted" }]
-  if (opts.minibar) out.push({ text: " ".repeat(MINIBAR), tone: "bar", drop: 4 })
   // El mismo texto que el título de la sección Contexto ("25.3k/1M · 3%")
-  out.push({ text: `${out.length ? " " : ""}${contextTitle(i.used, i.limit)}`, tone: "level" })
+  out.push({ text: contextTitle(i.used, i.limit), tone: "level" })
   if (opts.limit && i.five !== undefined) {
     out.push({ text: "  5h ", tone: "muted", drop: 5 })
     out.push({ text: `${Math.round(i.five)}%`, tone: "level", drop: 5 })

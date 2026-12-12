@@ -13,7 +13,7 @@ import {
   type TopbarOptions,
 } from "../src/lib/topbar.ts"
 
-const all: TopbarOptions = { provider: true, effort: true, limit: true, minibar: true, done: true }
+const all: TopbarOptions = { provider: true, effort: true, limit: true, done: true }
 const idle: TopbarInput = {
   running: false,
   modelName: "Sonnet 5",
@@ -36,11 +36,10 @@ describe("estado", () => {
 })
 
 describe("textos", () => {
-  test("reposo: modelo · proveedor · esfuerzo; derecha: minibarra, contexto y 5 h", () => {
+  test("reposo: modelo · proveedor · esfuerzo; derecha: contexto y 5 h", () => {
     assert.equal(text(leftPieces(idle, all, "idle", 0)), "● Sonnet 5 · Claude Agent · alto")
     const right = rightPieces(idle, all)
-    assert.equal(right[0].tone, "bar")
-    assert.match(text(right), /25\.3k\/1M · 3%  5h 30%$/)
+    assert.equal(text(right), "25.3k/1M · 3%  5h 30%")
   })
   test("trabajando: tiempo, herramienta y tok/s", () => {
     const run = { ...idle, running: true, tool: "shell", turn: { start: 10_000, generated: 840, genSecs: 10 } }
@@ -50,7 +49,7 @@ describe("textos", () => {
     assert.equal(text(leftPieces(idle, all, "done", 35_000)), "✓ Sonnet 5 listo en 34s · 2.1k tokens")
   })
   test("las opciones quitan cada dato", () => {
-    const none = { provider: false, effort: false, limit: false, minibar: false, done: true }
+    const none = { provider: false, effort: false, limit: false, done: true }
     assert.equal(text(leftPieces(idle, none, "idle", 0)), "● Sonnet 5")
     assert.equal(text(rightPieces(idle, none)), "25.3k/1M · 3%")
   })
@@ -63,9 +62,9 @@ describe("recorte por ancho", () => {
   test("si cabe, todo", () => {
     const { left, right } = fitPieces(leftPieces(idle, all, "idle", 0), rightPieces(idle, all), 120)
     assert.equal(text(left), "● Sonnet 5 · Claude Agent · alto")
-    assert.equal(right.length, 4)
+    assert.equal(right.length, 3)
   })
-  test("primero se va el esfuerzo, luego el proveedor, luego la minibarra y el 5 h", () => {
+  test("primero se va el esfuerzo, luego el proveedor, luego el 5 h", () => {
     const l = leftPieces(idle, all, "idle", 0)
     const r = rightPieces(idle, all)
     const total = text(l).length + text(r).length + 2
@@ -73,7 +72,7 @@ describe("recorte por ancho", () => {
     assert.match(text(fitPieces(l, r, total - 1).left), /Claude Agent/)
     const narrow = fitPieces(l, r, 30)
     assert.equal(text(narrow.left), "● Sonnet 5")
-    assert.ok(!narrow.right.some((p) => p.tone === "bar"))
+    assert.doesNotMatch(text(narrow.right), /5h/)
   })
   test("muy estrecho: se recorta el nombre con …", () => {
     const { left } = fitPieces(leftPieces(idle, all, "idle", 0), rightPieces(idle, all), 20)

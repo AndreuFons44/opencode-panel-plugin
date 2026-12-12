@@ -144,6 +144,6 @@ describe("lo que va fuera del panel (barra de la conversación)", () => {
   test("de serie encendida, fondo al trabajar y todo a la vista", () => {
     const r = resolve([])
     assert.equal(r.on.topbar, true)
-    assert.deepEqual(r.values.topbar, { background: "working", minibar: "shown", provider: "shown", effort: "shown", limit: "shown", done: "shown" })
+    assert.deepEqual(r.values.topbar, { background: "working", provider: "shown", effort: "shown", limit: "shown", done: "shown" })
   })
 })

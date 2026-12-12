@@ -122,7 +122,6 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         [["working", "al trabajar"], ["always", "siempre de la marca"], ["never", "nunca"]],
         "working",
       ),
-      opt("Aspecto", "minibar", "Minibarra de contexto", "La rayita de colores del contexto a la derecha", [["shown", "se ve"], ["hidden", "oculta"]], "shown"),
       opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "se ve"], ["hidden", "oculto"]], "shown"),
