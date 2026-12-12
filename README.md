@@ -92,8 +92,7 @@ En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha ma
 
 ## Barra de la conversación
 
-Una línea a todo el ancho, abajo del todo de la pantalla (opencode solo deja a los plugins añadir ahí,
-no arriba), con el modelo y el contexto de un vistazo:
+Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el contexto de un vistazo:
 
 ```
 ● Sonnet 5 · Claude Agent · alto                               ━━━━━━  25.3k/1M · 3%  5h 30%
@@ -194,7 +193,7 @@ src/
 └─ ui/
    ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
    ├─ menu/             menú /hud-settings y diálogo de detalle del contexto
-   ├─ Topbar.tsx        barra de la conversación (hueco "app" de opencode)
+   ├─ Topbar.tsx        barra de la conversación (hueco "session.composer.top")
    ├─ parts.tsx         Title, Row, Note, Bar
    ├─ style.ts          ancho, colores y umbrales
    └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)

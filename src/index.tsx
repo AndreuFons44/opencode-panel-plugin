@@ -52,12 +52,12 @@ const plugin: Plugin.Definition = {
         render: (input) => <Panel sessionID={input.sessionID} snapshot={snapshot} />,
       })
 
-      // Barra de la conversación, arriba de la pantalla (se enciende y apaga en HUD settings)
+      // Barra de la conversación, encima del cuadro de texto (se enciende y apaga en HUD settings)
       const disposeTopbar = ctx.ui.slot({
-        prepend: "app",
-        render: () => (
+        prepend: "session.composer.top",
+        render: (input) => (
           <Show when={settings().current().on.topbar}>
-            <Topbar snapshot={snapshot} />
+            <Topbar sessionID={input.sessionID} snapshot={snapshot} />
           </Show>
         ),
       })

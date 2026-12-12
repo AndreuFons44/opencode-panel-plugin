@@ -1,5 +1,5 @@
 /** @jsxImportSource @opentui/solid */
-// Barra de la conversación: una línea arriba de la pantalla con el modelo, el proveedor y el contexto.
+// Barra de la conversación: una línea encima del cuadro de texto con el modelo, el proveedor y el contexto.
 // Mientras la IA trabaja se tiñe con el color de la marca y dice qué hace; al acabar, "✓ listo en…".
 // Todo se ajusta en HUD settings › Barra de la conversación (lib/settings.ts); los textos, en lib/topbar.ts.
 
@@ -20,7 +20,7 @@ import type { Snapshot } from "../data/snapshot"
 import { SegmentBar, pluginContext, settings, theme } from "./parts"
 import { CATEGORY_COLORS, CONTEXT_COLORS, levelColor } from "./style"
 
-export const Topbar = (props: { snapshot: (sessionID: string | undefined) => Snapshot }) => {
+export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string | undefined) => Snapshot }) => {
   const ctx = pluginContext()
   const dims = useTerminalDimensions()
 
@@ -29,12 +29,7 @@ export const Topbar = (props: { snapshot: (sessionID: string | undefined) => Sna
   const timer = setInterval(() => setNow(Date.now()), 1000)
   onCleanup(() => clearInterval(timer))
 
-  const sessionID = () => {
-    now()
-    const r = ctx.ui.router.current()
-    return r.type === "session" ? r.sessionID : undefined
-  }
-  const s = createMemo(() => props.snapshot(sessionID()))
+  const s = createMemo(() => props.snapshot(props.sessionID))
   const cfg = () => settings().current()
   const v = () => cfg().values.topbar
 
@@ -86,9 +81,14 @@ export const Topbar = (props: { snapshot: (sessionID: string | undefined) => Sna
   const state = () => topbarState(input(), now(), opts())
   const colors = () => barColors(s().company.color, v().background as "working" | "always" | "never", state())
 
-  // Ancho útil: toda la pantalla menos el margen de 1 a cada lado
+  // Ancho útil: el del cuadro de texto (lo que deja el panel lateral), menos el margen de 1 a cada lado
+  const [width, setWidth] = createSignal(0)
   const pieces = () =>
-    fitPieces(leftPieces(input(), opts(), state(), now()), rightPieces(input(), opts()), Math.max(10, dims().width - 2))
+    fitPieces(
+      leftPieces(input(), opts(), state(), now()),
+      rightPieces(input(), opts()),
+      Math.max(10, (width() || dims().width) - 2),
+    )
 
   // Minibarra: los mismos tramos de colores que la sección Contexto, en MINIBAR celdas
   const bar = () => {
@@ -121,6 +121,9 @@ export const Topbar = (props: { snapshot: (sessionID: string | undefined) => Sna
     <box
       width="100%"
       height={1}
+      onSizeChange={function (this: { width: number }) {
+        setWidth(this.width)
+      }}
       flexDirection="row"
       justifyContent="space-between"
       backgroundColor={colors().bg ?? theme().background.raised.high}
