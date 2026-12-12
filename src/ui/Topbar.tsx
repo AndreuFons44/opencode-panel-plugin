@@ -11,6 +11,13 @@ import {
   barColors,
   fitPieces,
   leftPieces,
+  hexOfInts,
+  isOpencodeUsage,
+  mixHex,
+  modeNoticeText,
+  type ModeNoticeStyle,
+  MODE_NOTICE_MS,
+  modeChanged,
   rightPieces,
   topbarState,
   type Piece,
@@ -30,6 +37,8 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
   onCleanup(() => clearInterval(timer))
 
   const s = createMemo(() => props.snapshot(props.sessionID))
+  const cfg = () => settings().current()
+  const v = () => cfg().values.topbar
 
   // La línea de la izquierda sigue la del cuadro de texto (su color cambia con el modo: Build, Plan…).
   // Opencode no da a los plugins el modo elegido, así que se copia del cuadro que hay debajo.
@@ -53,21 +62,110 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
     }
     return best
   }
+  // Lo que opencode repite y la barra ya enseña: la línea «Build · modelo · proveedor» de dentro del
+  // cuadro y el consumo de debajo. Opencode no da huecos para quitarlos, así que se esconden sus piezas
+  // mientras la barra está puesta y se devuelven al quitarla (o al cambiar la opción).
+  const hidden = new Set<any>()
+  const hide = (n: any) => {
+    if (n.visible) {
+      n.visible = false
+      hidden.add(n)
+    }
+  }
+  const restore = () => {
+    for (const n of hidden) if (!n.isDestroyed) n.visible = true
+    hidden.clear()
+  }
+  const hideRepeated = (prompt: any) => {
+    // Dentro del cuadro: lo que va después del área de texto
+    const stack: any[] = [prompt]
+    while (stack.length) {
+      const n = stack.pop()
+      const kids: any[] = n.getChildren?.() ?? []
+      const i = kids.findIndex((c) => String(c.id).startsWith("textarea"))
+      if (i >= 0) {
+        for (const after of kids.slice(i + 1)) for (const c of after.getChildren?.() ?? []) hide(c)
+        break
+      }
+      stack.push(...kids)
+    }
+    // Debajo del cuadro: el texto del consumo
+    const below: any[] = [...(prompt.parent?.getChildren?.() ?? [])].filter((c: any) => c !== prompt && c.y > prompt.y)
+    while (below.length) {
+      const n = below.pop()
+      let text = ""
+      try {
+        text = n.plainText ?? ""
+      } catch {}
+      if (text && isOpencodeUsage(text)) hide(n)
+      below.push(...(n.getChildren?.() ?? []))
+    }
+  }
+  // El modo (Build, Plan…): opencode no lo da a los plugins; es el primer texto que pinta el cuadro
+  // después del área de texto (aunque esté escondido, lo sigue actualizando)
+  const readMode = (prompt: any): string => {
+    const stack: any[] = [prompt]
+    while (stack.length) {
+      const n = stack.pop()
+      const kids: any[] = n.getChildren?.() ?? []
+      const i = kids.findIndex((c) => String(c.id).startsWith("textarea"))
+      if (i < 0) {
+        stack.push(...kids)
+        continue
+      }
+      const rest: any[] = kids.slice(i + 1)
+      while (rest.length) {
+        const m = rest.shift()
+        let text = ""
+        try {
+          text = m.plainText ?? ""
+        } catch {}
+        if (text.trim()) return text.trim()
+        rest.unshift(...(m.getChildren?.() ?? []))
+      }
+      return ""
+    }
+    return ""
+  }
+  const mountedAt = Date.now()
+  const [mode, setMode] = createSignal("")
+  let seen: { mode: string; sessionID?: string } | undefined
+  const [notice, setNotice] = createSignal<{ style: ModeNoticeStyle; text: string; until: number }>()
+
   const watch = setInterval(() => {
     const box = findPrompt()
     const cur = line()
+    if (box) {
+      const next = { mode: readMode(box), sessionID: props.sessionID }
+      if (next.mode) {
+        const style = v().modeNotice
+        if (style !== "hidden" && modeChanged(seen, next, Date.now() - mountedAt)) {
+          const st = (["label", "tab", "flash"].includes(style) ? style : "label") as ModeNoticeStyle
+          setNotice({ style: st, text: modeNoticeText(st, next.mode), until: Date.now() + MODE_NOTICE_MS })
+        }
+        seen = next
+        if (next.mode !== mode()) setMode(next.mode)
+      }
+    }
+    const n = notice()
+    if (n && Date.now() >= n.until) setNotice(undefined)
+    if (box && v().repeated === "hidden") hideRepeated(box)
+    else if (hidden.size) restore()
     if (!box) return cur && setLine(undefined)
     if (!cur || cur.box !== box || !cur.color.equals(box.borderColor)) setLine({ color: box.borderColor, box })
   }, 150)
-  onCleanup(() => clearInterval(watch))
-  const cfg = () => settings().current()
-  const v = () => cfg().values.topbar
+  onCleanup(() => {
+    clearInterval(watch)
+    restore()
+  })
 
   const opts = (): TopbarOptions => ({
+    mode: v().mode === "shown",
     provider: v().provider === "shown",
     effort: v().effort === "shown",
     limit: v().limit === "shown",
-    done: v().done === "shown",
+    done: v().done !== "hidden",
+    doneShows: v().done === "tokens" ? "tokens" : v().done === "speed" ? "speed" : "time",
   })
 
   // Cuándo empezó a trabajar: el turno nuevo tarda en aparecer en la lista de mensajes, así que se
@@ -90,13 +188,14 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
     // Trabajando: el turno abierto, o uno vacío desde que se vio empezar (nunca el anterior ya acabado)
     const turn = s().running
       ? open
-        ? { start: Math.min(last.start, since() ?? last.start), generated: last.generated, genSecs: last.genSecs }
-        : { start: since() ?? now(), generated: 0, genSecs: 0 }
+        ? { start: Math.min(last.start, since() ?? last.start), written: last.written, generated: last.generated, genSecs: last.genSecs }
+        : { start: since() ?? now(), written: 0, generated: 0, genSecs: 0 }
       : last
-        ? { start: last.start, end: last.end, generated: last.generated, genSecs: last.genSecs }
+        ? { start: last.start, end: last.end, written: last.written, generated: last.generated, genSecs: last.genSecs }
         : undefined
     return {
       running: s().running,
+      mode: mode() || undefined,
       modelName: s().modelName,
       providerName: s().providerName,
       effort: s().effort,
@@ -119,9 +218,26 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       Math.max(10, (width() || dims().width) - 2),
     )
 
+  // Color del modo (el de su línea) y un texto oscuro que se lea encima
+  const modeHex = () => {
+    const c = line()?.color
+    return c ? hexOfInts(c.toInts()) : (s().company.color ?? "#888888")
+  }
+  const onMode = () => mixHex(modeHex(), "#000000", 0.78)
+  const above = () => {
+    const n = notice()
+    return n && n.style !== "flash" ? n : undefined
+  }
+  const flash = () => {
+    const n = notice()
+    return n && n.style === "flash" ? n : undefined
+  }
+
   const color = (p: Piece) => {
     const c = colors()
     switch (p.tone) {
+      case "mode":
+        return line()?.color ?? c.accent ?? theme().text.base
       case "icon":
         return c.accent ?? theme().text.base
       case "name":
@@ -144,6 +260,37 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       height={1}
       flexDirection="row"
     >
+      {/* Aviso de cambio de modo (etiqueta o pestaña): flota encima de la barra sin mover la conversación,
+          con la línea del modo subiendo hasta él */}
+      <Show when={above()}>
+        {(n) => (
+          <box position="absolute" top={-1} left={0} height={1} zIndex={10} flexDirection="row">
+            <Show when={line()}>
+              {(l) => (
+                <box
+                  height={1}
+                  width={1}
+                  flexShrink={0}
+                  border={["left"]}
+                  borderColor={l().color}
+                  borderStyle={l().box.borderStyle}
+                  customBorderChars={l().box.customBorderChars}
+                />
+              )}
+            </Show>
+            <box
+              height={1}
+              paddingLeft={n().style === "tab" ? 0 : 1}
+              paddingRight={n().style === "tab" ? 0 : 1}
+              backgroundColor={n().style === "tab" ? modeHex() : theme().background.raised.high}
+            >
+              <text>
+                <span style={{ fg: n().style === "tab" ? onMode() : modeHex(), bold: true }}>{n().text}</span>
+              </text>
+            </box>
+          </box>
+        )}
+      </Show>
       <Show when={line()}>
         {(l) => (
           <box
@@ -165,10 +312,13 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       }}
       flexDirection="row"
       justifyContent="space-between"
-      backgroundColor={colors().bg ?? theme().background.raised.high}
+      backgroundColor={flash() ? modeHex() : (colors().bg ?? theme().background.raised.high)}
       paddingLeft={1}
       paddingRight={1}
     >
+      <Show
+        when={flash()}
+        fallback={
       <text>
         <For each={pieces().left}>
           {(p) =>
@@ -180,8 +330,16 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
           }
         </For>
       </text>
+        }
+      >
+        {(n) => (
+          <text>
+            <span style={{ fg: onMode(), bold: true }}>{n().text}</span>
+          </text>
+        )}
+      </Show>
       <box flexDirection="row">
-        <For each={pieces().right}>{(p) => <text fg={color(p)}>{p.text}</text>}</For>
+        <For each={pieces().right}>{(p) => <text fg={flash() ? onMode() : color(p)}>{p.text}</text>}</For>
       </box>
     </box>
     </box>

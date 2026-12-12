@@ -18,7 +18,7 @@ Contexto              75.3k/1M · 7.5%
   Espacio libre             770k   77%
   compacta al llegar a 850k (85%)
 
-Límites Claude
+Límites de Claude
   Sesión (5 h)                    45%
   Semana                          12%
 …
@@ -48,7 +48,7 @@ está pasando ahora (segundo plano y tareas). Las marcadas con *(si hay)* solo s
 | **Herramientas** | Llamadas por herramienta, errores y la que se está ejecutando. |
 | **MCP** *(si hay)* | Estado de cada servidor (conectado, fallo, pide login…) y cuántas veces se ha usado cada herramienta. |
 | **Skills** | Las activadas en la sesión. |
-| **Límites Claude** *(si aplica)* | Ventanas de 5 h y semanal de la suscripción de Claude y cuándo se reinician. |
+| **Límites de Claude** *(si aplica)* | Ventanas de 5 h y semanal de la suscripción de Claude y cuándo se reinician. |
 | **Consumo, Velocidad e Historial** | Tokens de la sesión, acierto de caché, tokens/s y los últimos turnos. |
 | **En segundo plano** *(si hay)* | Subagentes y comandos lanzados en segundo plano. Cada subagente muestra en qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea. |
 | **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso resaltada, hechas y canceladas tachadas; el texto largo baja de línea. Las listas largas se recortan sin perder la tarea en curso. |
@@ -80,36 +80,39 @@ Opciones de cada sección (de serie, el primer valor):
 | Sección | Opción | Valores |
 | --- | --- | --- |
 | Contexto | Barra | normal ███ · mediana ▀▀▀ · fina ━━━ · sin barra |
-| Contexto | Desglose | con desglose · sin desglose |
+| Contexto | Desglose | se ve · oculto |
 | Contexto | Detalle | oculto · desplegable (clic en la categoría ▸/▾) · siempre abierto |
 | Contexto | Libre y reserva | se ven · ocultas |
 | Contexto | Nota de compactación | se ve · oculta |
 | MCP | Uso en la sesión | veces y funciones · solo veces · oculto (solo el estado) |
-| Límites Claude | Barra | normal · mediana · fina · sin barra |
+| Límites de Claude | Barra | normal · mediana · fina · sin barra |
 | Tareas | Barra | normal · mediana · fina · sin barra |
 
 En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha mandado opencode.
 
-## Barra de la conversación
+## Barra de conversación
 
 Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el contexto de un vistazo:
 
 ```
-● Sonnet 5 · Claude Agent · alto                                       25.3k/1M · 3%  5h 30%
-◉ Sonnet 5 trabajando 12s · shell · 84 tok/s                           27k/1M · 3%  5h 31%
-✓ Sonnet 5 listo en 34s · 2.1k tokens
+● Sonnet 5 · Claude Agent · alto                                             25.3k/1M · 3%  5h 30%
+◉ Sonnet 5 trabajando 12s · shell · 84 tok/s                                27k/1M · 3%  5h 31%
+✓ Sonnet 5 listo en 34s
 ```
 
 Mientras la IA trabaja se tiñe con el color de la marca del modelo. Al acabar enseña unos segundos
 cuánto ha tardado. Si la ventana es estrecha se quitan trozos: primero el esfuerzo, luego el
-proveedor y luego el 5 h. Se ajusta en **HUD settings › Barra de la conversación** (de serie
+proveedor y luego el 5 h. Se ajusta en **HUD settings › Barra de conversación** (de serie
 encendida mientras se prueba):
 
 | Opción | Valores |
 | --- | --- |
-| Fondo | al trabajar · siempre de la marca · nunca |
+| Fondo | al trabajar · siempre · nunca |
 | Proveedor / Esfuerzo / Límite de 5 h | se ve · oculto |
-| Al acabar | unos segundos · no |
+| Modo | oculto · se ve (Build, Plan… delante del modelo, con el color del modo) |
+| Aviso al cambiar de modo | pestaña de color («Plan» encima, con el fondo del color del modo) · etiqueta encima («Modo Plan» encima de la barra) · barra de color (la barra entera del color del modo con «◆ Modo Plan», sin fila extra) · no |
+| Repetidos de opencode | ocultos · se ven (esconde la línea «Build · modelo» del cuadro y el consumo de abajo, que ya salen en la barra; al quitar la barra vuelven) |
+| Al acabar | solo el tiempo · con tok/s (velocidad, como el chat) · con tokens (total escrito en el turno) · no |
 
 ## Requisitos
 
@@ -181,7 +184,7 @@ src/
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
 │  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
 │  ├─ menu.ts           lo que enseña cada pantalla del menú /hud-settings
-│  ├─ topbar.ts         textos, estados y recorte de la barra de la conversación
+│  ├─ topbar.ts         textos, estados y recorte de la barra de conversación
 │  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
 ├─ data/
 │  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
@@ -192,7 +195,7 @@ src/
 └─ ui/
    ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
    ├─ menu/             menú /hud-settings y diálogo de detalle del contexto
-   ├─ Topbar.tsx        barra de la conversación (hueco "session.composer.top")
+   ├─ Topbar.tsx        barra de conversación (hueco "session.composer.top")
    ├─ parts.tsx         Title, Row, Note, Bar
    ├─ style.ts          ancho, colores y umbrales
    └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)

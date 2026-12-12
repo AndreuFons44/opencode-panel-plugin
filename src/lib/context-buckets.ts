@@ -1,7 +1,7 @@
 // Agrupa el desglose de contexto de opencode (experimental.session.contextUsage) en las categorías
 // que se enseñan, al estilo /context de Claude Code, con el detalle de cada una. Funciones puras.
 
-import { percent, segments, tokens } from "./format.ts"
+import { percent, plural, segments, tokens } from "./format.ts"
 export type UsageItem = { label: string; tokens: number }
 export type UsageBucket = { id: string; tokens: number; count: number; items: UsageItem[] }
 
@@ -66,7 +66,7 @@ function detailsOf(
     case "tools":
       out = byTokens.map((i) => {
         const defs = /^Tool definitions \((\d+)\)$/.exec(i.label)
-        return { label: defs ? `${defs[1]} definiciones` : i.label, tokens: i.tokens }
+        return { label: defs ? plural(Number(defs[1]), "definición", "definiciones") : i.label, tokens: i.tokens }
       })
       break
     case "mcp": {
@@ -87,7 +87,7 @@ function detailsOf(
         ...byTokens.filter((i) => i.label !== "skill-guidance"),
         ...byTokens
           .filter((i) => i.label === "skill-guidance")
-          .map((i) => ({ label: skillsOffered ? `lista (${skillsOffered} disponibles)` : "lista de skills", tokens: i.tokens })),
+          .map((i) => ({ label: skillsOffered ? `lista (${plural(skillsOffered, "disponible", "disponibles")})` : "lista de skills", tokens: i.tokens })),
       ]
       break
     case "memory":

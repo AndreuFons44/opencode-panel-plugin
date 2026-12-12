@@ -5,6 +5,11 @@ import {
   DONE_MS,
   fitPieces,
   leftPieces,
+  hexOfInts,
+  isOpencodeUsage,
+  modeNoticeText,
+  MODE_SETTLE_MS,
+  modeChanged,
   mixHex,
   rightPieces,
   topbarState,
@@ -22,7 +27,7 @@ const idle: TopbarInput = {
   used: 25_300,
   limit: 1_000_000,
   five: 30,
-  turn: { start: 0, end: 34_000, generated: 2100, genSecs: 25 },
+  turn: { start: 0, end: 34_000, written: 2100, generated: 1800, genSecs: 25 },
 }
 const text = (ps: readonly Piece[]) => ps.map((p) => p.text).join("")
 
@@ -42,11 +47,14 @@ describe("textos", () => {
     assert.equal(text(right), "25.3k/1M · 3%  5h 30%")
   })
   test("trabajando: tiempo, herramienta y tok/s", () => {
-    const run = { ...idle, running: true, tool: "shell", turn: { start: 10_000, generated: 840, genSecs: 10 } }
+    const run = { ...idle, running: true, tool: "shell", turn: { start: 10_000, written: 900, generated: 840, genSecs: 10 } }
     assert.equal(text(leftPieces(run, all, "running", 22_000)), "◉ Sonnet 5 trabajando 12s · shell · 84.0 tok/s")
   })
   test("al acabar: ✓ listo en y tokens", () => {
-    assert.equal(text(leftPieces(idle, all, "done", 35_000)), "✓ Sonnet 5 listo en 34s · 2.1k tokens")
+    // De serie solo el tiempo; si se elige, la velocidad como el pie del chat (1800 tokens en 25 s) o el total
+    assert.equal(text(leftPieces(idle, all, "done", 35_000)), "✓ Sonnet 5 listo en 34s")
+    assert.equal(text(leftPieces(idle, { ...all, doneShows: "speed" }, "done", 35_000)), "✓ Sonnet 5 listo en 34s · 72.0 tok/s")
+    assert.equal(text(leftPieces(idle, { ...all, doneShows: "tokens" }, "done", 35_000)), "✓ Sonnet 5 listo en 34s · 2.1k tokens")
   })
   test("las opciones quitan cada dato", () => {
     const none = { provider: false, effort: false, limit: false, done: true }
@@ -77,6 +85,40 @@ describe("recorte por ancho", () => {
   test("muy estrecho: se recorta el nombre con …", () => {
     const { left } = fitPieces(leftPieces(idle, all, "idle", 0), rightPieces(idle, all), 20)
     assert.match(text(left), /…$/)
+  })
+})
+
+test("reconoce el consumo que pinta opencode debajo del cuadro", () => {
+  assert.ok(isOpencodeUsage("26.0K (3%)"))
+  assert.ok(isOpencodeUsage("812 (0%)"))
+  assert.ok(isOpencodeUsage("1.2M (85%)"))
+  assert.ok(!isOpencodeUsage("ctrl+p commands"))
+  assert.ok(!isOpencodeUsage("compacta al llegar a 850k (85%)"))
+})
+
+describe("modo", () => {
+  test("delante del modelo, y se puede quitar", () => {
+    assert.equal(text(leftPieces({ ...idle, mode: "Plan" }, all, "idle", 0)), "● Plan · Sonnet 5 · Claude Agent · alto")
+    assert.equal(text(leftPieces({ ...idle, mode: "Plan" }, { ...all, mode: false }, "idle", 0)), "● Sonnet 5 · Claude Agent · alto")
+    assert.equal(text(leftPieces(idle, all, "idle", 0)), "● Sonnet 5 · Claude Agent · alto")
+  })
+  test("es lo último que se quita si no cabe", () => {
+    const l = leftPieces({ ...idle, mode: "Plan" }, all, "idle", 0)
+    assert.equal(text(fitPieces(l, rightPieces(idle, all), 34).left), "● Plan · Sonnet 5")
+  })
+  test("texto del aviso según el estilo", () => {
+    assert.equal(modeNoticeText("label", "Plan"), "Modo Plan")
+    assert.equal(modeNoticeText("tab", "Plan"), " Plan ")
+    assert.equal(modeNoticeText("flash", "Plan"), "◆ Modo Plan")
+    assert.equal(hexOfInts([118, 153, 254, 255]), "#7699fe")
+  })
+  test("el aviso solo sale cuando lo cambia el usuario", () => {
+    const late = MODE_SETTLE_MS + 1
+    assert.ok(modeChanged({ mode: "Build", sessionID: "a" }, { mode: "Plan", sessionID: "a" }, late))
+    assert.ok(!modeChanged(undefined, { mode: "Plan", sessionID: "a" }, late), "primera lectura")
+    assert.ok(!modeChanged({ mode: "Build", sessionID: "a" }, { mode: "Plan", sessionID: "a" }, 500), "opencode aún cargando")
+    assert.ok(!modeChanged({ mode: "Build", sessionID: "a" }, { mode: "Plan", sessionID: "b" }, late), "otra conversación")
+    assert.ok(!modeChanged({ mode: "Plan", sessionID: "a" }, { mode: "Plan", sessionID: "a" }, late), "sin cambio")
   })
 })
 

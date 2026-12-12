@@ -34,7 +34,7 @@ const plugin: Plugin.Definition = {
           {
             id: "usage-hud.settings",
             title: "HUD settings",
-            description: "Ajustes del panel usage-hud: secciones, orden y opciones",
+            description: "Ajustes de usage-hud: el panel, sus secciones y la barra de conversación",
             group: "usage-hud",
             palette: true,
             slash: { name: "hud-settings" },
@@ -52,7 +52,7 @@ const plugin: Plugin.Definition = {
         render: (input) => <Panel sessionID={input.sessionID} snapshot={snapshot} />,
       })
 
-      // Barra de la conversación, encima del cuadro de texto (se enciende y apaga en HUD settings)
+      // Barra de conversación, encima del cuadro de texto (se enciende y apaga en HUD settings)
       const disposeTopbar = ctx.ui.slot({
         prepend: "session.composer.top",
         render: (input) => (

@@ -14,7 +14,7 @@ export const Speed = (props: { s: Snapshot }) => {
     <box flexDirection="column">
       <Title label="Velocidad" />
       <Row label="Último turno" value={props.s.lastSpeed ? `${speed(props.s.lastSpeed)} tok/s` : "—"} color={accent()} />
-      <Row label="Media sesión" value={props.s.avgSpeed ? `${speed(props.s.avgSpeed)} tok/s` : "—"} />
+      <Row label="Media de la sesión" value={props.s.avgSpeed ? `${speed(props.s.avgSpeed)} tok/s` : "—"} />
       {speeds().length > 1 ? <text fg={accent()}>{sparkline(speeds())}</text> : null}
     </box>
   )

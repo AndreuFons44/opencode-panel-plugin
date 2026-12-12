@@ -6,12 +6,17 @@ import { panelIds, resolve, SECTION_DEFS } from "../src/lib/settings.ts"
 const base = resolve([])
 
 describe("HUD settings (primera pantalla)", () => {
-  test("Panel: Secciones y orden; Pantalla: la barra de la conversación; Secciones: las del panel en orden", () => {
+  test("Panel: Secciones y orden; Fuera del panel: la barra de conversación; Secciones: las del panel en orden", () => {
     const rows = rowsOf({ kind: "root" }, base, base)
     assert.equal(rows[0].id, "order")
     assert.equal(rows[0].group, "Panel")
-    assert.deepEqual(rows.filter((r) => r.group === "Pantalla").map((r) => r.id), ["topbar"])
+    assert.deepEqual(rows.filter((r) => r.group === "Fuera del panel").map((r) => r.id), ["topbar"])
     assert.deepEqual(rows.filter((r) => r.group === "Secciones").map((r) => r.id), panelIds())
+  })
+  test("debajo, cuántas opciones tiene: singular con una, plural con varias", () => {
+    const rows = rowsOf({ kind: "root" }, base, base)
+    assert.equal(rows.find((r) => r.id === "mcp")!.description, "1 opción")
+    assert.equal(rows.find((r) => r.id === "context")!.description, "5 opciones")
   })
   test("a la derecha: cambios u oculta", () => {
     const cur = resolve([{ values: { context: { bar: "thin" } }, on: { mcp: false } }])

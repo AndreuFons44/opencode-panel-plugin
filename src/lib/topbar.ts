@@ -12,6 +12,8 @@ export type TopbarState = "idle" | "running" | "done"
 /** Lo que necesita la barra (sale del snapshot del panel) */
 export type TopbarInput = {
   running: boolean
+  /** Modo de opencode (Build, Plan…), leído del cuadro de texto */
+  mode?: string
   modelName: string
   providerName: string
   effort?: string
@@ -22,15 +24,53 @@ export type TopbarInput = {
   /** Herramienta que se está ejecutando */
   tool?: string
   /** Último turno (el que está en marcha, si trabaja) */
-  turn?: { start: number; end?: number; generated: number; genSecs: number }
+  /** written: tokens de todo el turno; generated y genSecs: solo los pasos con tiempos, para los tok/s */
+  turn?: { start: number; end?: number; written: number; generated: number; genSecs: number }
 }
 
 export type TopbarOptions = {
+  /** Enseñar el modo delante del modelo (de serie sí) */
+  mode?: boolean
   provider: boolean
   effort: boolean
   limit: boolean
   /** Enseñar "✓ listo en…" unos segundos al acabar */
   done: boolean
+  /** Qué acompaña al «listo en…»: nada (de serie), la velocidad (como el pie del chat) o los tokens escritos en el turno */
+  doneShows?: "time" | "speed" | "tokens"
+}
+
+/** El consumo que opencode pinta debajo del cuadro de texto ("26.0K (3%)"), que la barra ya enseña */
+export const isOpencodeUsage = (text: string) => /^\s*[\d.,]+\s*[kKmM]?\s*\(\d+%\)\s*$/.test(text)
+
+/** Cómo se avisa del cambio de modo: etiqueta encima, pestaña de color encima o la barra entera de color */
+export type ModeNoticeStyle = "label" | "tab" | "flash"
+
+/** Texto del aviso según el estilo: la pestaña solo lleva el nombre del modo */
+export const modeNoticeText = (style: ModeNoticeStyle, mode: string) =>
+  style === "tab" ? ` ${mode} ` : style === "flash" ? `◆ Modo ${mode}` : `Modo ${mode}`
+
+/** De un color de opentui ([r, g, b, a] de 0 a 255) a "#rrggbb" */
+export const hexOfInts = ([r, g, b]: readonly number[]) =>
+  "#" + [r, g, b].map((c) => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, "0")).join("")
+
+/** Cuánto se queda el aviso de cambio de modo encima de la barra */
+export const MODE_NOTICE_MS = 2000
+/** Tras montar la barra, opencode aún está cargando y el modo cambia solo: esos cambios no avisan */
+export const MODE_SETTLE_MS = 3000
+
+/**
+ * ¿Avisar del cambio de modo? Solo si lo ha cambiado el usuario: no el primero que se lee, no mientras
+ * opencode carga, y no al pasar a otra conversación (cada una guarda su modo).
+ */
+export function modeChanged(
+  prev: { mode: string; sessionID?: string } | undefined,
+  next: { mode: string; sessionID?: string },
+  sinceMount: number,
+): boolean {
+  if (!prev || !prev.mode || !next.mode || prev.mode === next.mode) return false
+  if (sinceMount < MODE_SETTLE_MS) return false
+  return prev.sessionID === next.sessionID
 }
 
 /** Cuánto se queda el "✓ listo en…" */
@@ -44,14 +84,16 @@ export function topbarState(i: TopbarInput, now: number, opts: Pick<TopbarOption
 }
 
 /** Un trozo de texto. tone: cómo se pinta. drop: orden en que se quita si no cabe (menor = antes) */
-export type Piece = { text: string; tone: "icon" | "name" | "muted" | "accent" | "ok" | "level"; drop?: number }
+export type Piece = { text: string; tone: "icon" | "mode" | "name" | "muted" | "accent" | "ok" | "level"; drop?: number }
 
 export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarState, now: number): Piece[] {
   const icon = state === "running" ? "◉" : state === "done" ? "✓" : "●"
   const out: Piece[] = [
     { text: `${icon} `, tone: state === "done" ? "ok" : "icon" },
-    { text: i.modelName, tone: "name" },
   ]
+  // El modo, con el color de su línea; se va el último si no cabe
+  if (opts.mode !== false && i.mode) out.push({ text: i.mode, tone: "mode", drop: 6 }, { text: " · ", tone: "muted", drop: 6 })
+  out.push({ text: i.modelName, tone: "name" })
   if (state === "running") {
     const secs = i.turn ? Math.max(0, Math.round((now - i.turn.start) / 1000)) : 0
     out.push({ text: ` trabajando ${duration(secs)}`, tone: "accent" })
@@ -61,7 +103,11 @@ export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarSta
   }
   if (state === "done" && i.turn?.end) {
     out.push({ text: ` listo en ${duration(Math.max(0, Math.round((i.turn.end - i.turn.start) / 1000)))}`, tone: "ok" })
-    if (i.turn.generated) out.push({ text: ` · ${tokens(i.turn.generated)} tokens`, tone: "muted", drop: 2 })
+    if (opts.doneShows === "tokens") {
+      if (i.turn.written) out.push({ text: ` · ${tokens(i.turn.written)} ${i.turn.written === 1 ? "token" : "tokens"}`, tone: "muted", drop: 2 })
+    } else if (opts.doneShows === "speed" && i.turn.genSecs > 0) {
+      out.push({ text: ` · ${speed(i.turn.generated / i.turn.genSecs)} tok/s`, tone: "muted", drop: 2 })
+    }
     return out
   }
   if (opts.provider) out.push({ text: ` · ${i.providerName}`, tone: "muted", drop: 2 })
