@@ -95,9 +95,9 @@ En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha ma
 Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el contexto de un vistazo:
 
 ```
-● Plan · Sonnet 5 · Claude Agent · alto                                      25.3k/1M · 3%  5h 30%
-◉ Plan · Sonnet 5 trabajando 12s · shell · 84 tok/s                         27k/1M · 3%  5h 31%
-✓ Plan · Sonnet 5 listo en 34s
+● Sonnet 5 · Claude Agent · alto                                             25.3k/1M · 3%  5h 30%
+◉ Sonnet 5 trabajando 12s · shell · 84 tok/s                                27k/1M · 3%  5h 31%
+✓ Sonnet 5 listo en 34s
 ```
 
 Mientras la IA trabaja se tiñe con el color de la marca del modelo. Al acabar enseña unos segundos
@@ -109,8 +109,8 @@ encendida mientras se prueba):
 | --- | --- |
 | Fondo | al trabajar · siempre de la marca · nunca |
 | Proveedor / Esfuerzo / Límite de 5 h | se ve · oculto |
-| Modo | se ve · oculto (Build, Plan… delante del modelo, con el color del modo) |
-| Aviso al cambiar de modo | etiqueta encima («Modo Plan» encima de la barra) · pestaña de color («Plan» encima, con el fondo del color del modo) · barra de color (la barra entera del color del modo con «◆ Modo Plan», sin fila extra) · no |
+| Modo | oculto · se ve (Build, Plan… delante del modelo, con el color del modo) |
+| Aviso al cambiar de modo | pestaña de color («Plan» encima, con el fondo del color del modo) · etiqueta encima («Modo Plan» encima de la barra) · barra de color (la barra entera del color del modo con «◆ Modo Plan», sin fila extra) · no |
 | Lo que repite opencode | oculto · se ve (con la barra puesta, esconde «Build · modelo · proveedor» del cuadro y el «26K (3%)» de abajo; al quitar la barra vuelven) |
 | Al acabar | solo el tiempo · con tok/s (velocidad, como el chat) · con tokens (total escrito en el turno) · no |
 
