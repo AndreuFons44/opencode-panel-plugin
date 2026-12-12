@@ -129,9 +129,9 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "Datos",
         "modeNotice",
         "Aviso al cambiar de modo",
-        "Al cambiar de modo sale «Modo Plan» encima de la barra un par de segundos",
-        [["shown", "encima de la barra"], ["hidden", "no"]],
-        "shown",
+        "Cómo avisa un par de segundos al cambiar de modo. Etiqueta: «Modo Plan» encima de la barra. Pestaña: «Plan» encima, con el fondo del color del modo. Barra de color: la barra entera se pinta del color del modo con «◆ Modo Plan», sin fila extra",
+        [["label", "etiqueta encima"], ["tab", "pestaña de color"], ["flash", "barra de color"], ["hidden", "no"]],
+        "label",
       ),
       opt(
         "Aspecto",

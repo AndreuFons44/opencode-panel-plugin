@@ -5,7 +5,9 @@ import {
   DONE_MS,
   fitPieces,
   leftPieces,
+  hexOfInts,
   isOpencodeUsage,
+  modeNoticeText,
   MODE_SETTLE_MS,
   modeChanged,
   mixHex,
@@ -103,6 +105,12 @@ describe("modo", () => {
   test("es lo último que se quita si no cabe", () => {
     const l = leftPieces({ ...idle, mode: "Plan" }, all, "idle", 0)
     assert.equal(text(fitPieces(l, rightPieces(idle, all), 34).left), "● Plan · Sonnet 5")
+  })
+  test("texto del aviso según el estilo", () => {
+    assert.equal(modeNoticeText("label", "Plan"), "Modo Plan")
+    assert.equal(modeNoticeText("tab", "Plan"), " Plan ")
+    assert.equal(modeNoticeText("flash", "Plan"), "◆ Modo Plan")
+    assert.equal(hexOfInts([118, 153, 254, 255]), "#7699fe")
   })
   test("el aviso solo sale cuando lo cambia el usuario", () => {
     const late = MODE_SETTLE_MS + 1

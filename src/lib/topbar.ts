@@ -43,6 +43,17 @@ export type TopbarOptions = {
 /** El consumo que opencode pinta debajo del cuadro de texto ("26.0K (3%)"), que la barra ya enseña */
 export const isOpencodeUsage = (text: string) => /^\s*[\d.,]+\s*[kKmM]?\s*\(\d+%\)\s*$/.test(text)
 
+/** Cómo se avisa del cambio de modo: etiqueta encima, pestaña de color encima o la barra entera de color */
+export type ModeNoticeStyle = "label" | "tab" | "flash"
+
+/** Texto del aviso según el estilo: la pestaña solo lleva el nombre del modo */
+export const modeNoticeText = (style: ModeNoticeStyle, mode: string) =>
+  style === "tab" ? ` ${mode} ` : style === "flash" ? `◆ Modo ${mode}` : `Modo ${mode}`
+
+/** De un color de opentui ([r, g, b, a] de 0 a 255) a "#rrggbb" */
+export const hexOfInts = ([r, g, b]: readonly number[]) =>
+  "#" + [r, g, b].map((c) => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, "0")).join("")
+
 /** Cuánto se queda el aviso de cambio de modo encima de la barra */
 export const MODE_NOTICE_MS = 2000
 /** Tras montar la barra, opencode aún está cargando y el modo cambia solo: esos cambios no avisan */

@@ -11,7 +11,11 @@ import {
   barColors,
   fitPieces,
   leftPieces,
+  hexOfInts,
   isOpencodeUsage,
+  mixHex,
+  modeNoticeText,
+  type ModeNoticeStyle,
   MODE_NOTICE_MS,
   modeChanged,
   rightPieces,
@@ -126,7 +130,7 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
   const mountedAt = Date.now()
   const [mode, setMode] = createSignal("")
   let seen: { mode: string; sessionID?: string } | undefined
-  const [notice, setNotice] = createSignal<{ text: string; until: number }>()
+  const [notice, setNotice] = createSignal<{ style: ModeNoticeStyle; text: string; until: number }>()
 
   const watch = setInterval(() => {
     const box = findPrompt()
@@ -134,8 +138,11 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
     if (box) {
       const next = { mode: readMode(box), sessionID: props.sessionID }
       if (next.mode) {
-        if (v().modeNotice === "shown" && modeChanged(seen, next, Date.now() - mountedAt))
-          setNotice({ text: `Modo ${next.mode}`, until: Date.now() + MODE_NOTICE_MS })
+        const style = v().modeNotice
+        if (style !== "hidden" && modeChanged(seen, next, Date.now() - mountedAt)) {
+          const st = (["label", "tab", "flash"].includes(style) ? style : "label") as ModeNoticeStyle
+          setNotice({ style: st, text: modeNoticeText(st, next.mode), until: Date.now() + MODE_NOTICE_MS })
+        }
         seen = next
         if (next.mode !== mode()) setMode(next.mode)
       }
@@ -211,6 +218,21 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       Math.max(10, (width() || dims().width) - 2),
     )
 
+  // Color del modo (el de su línea) y un texto oscuro que se lea encima
+  const modeHex = () => {
+    const c = line()?.color
+    return c ? hexOfInts(c.toInts()) : (s().company.color ?? "#888888")
+  }
+  const onMode = () => mixHex(modeHex(), "#000000", 0.78)
+  const above = () => {
+    const n = notice()
+    return n && n.style !== "flash" ? n : undefined
+  }
+  const flash = () => {
+    const n = notice()
+    return n && n.style === "flash" ? n : undefined
+  }
+
   const color = (p: Piece) => {
     const c = colors()
     switch (p.tone) {
@@ -238,13 +260,34 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       height={1}
       flexDirection="row"
     >
-      {/* Aviso de cambio de modo: flota encima de la barra, sin mover la conversación */}
-      <Show when={notice()}>
+      {/* Aviso de cambio de modo (etiqueta o pestaña): flota encima de la barra sin mover la conversación,
+          con la línea del modo subiendo hasta él */}
+      <Show when={above()}>
         {(n) => (
-          <box position="absolute" top={-1} left={line() ? 1 : 0} height={1} zIndex={10} backgroundColor={theme().background.raised.high} paddingLeft={1} paddingRight={1}>
-            <text>
-              <span style={{ fg: line()?.color ?? theme().text.base, bold: true }}>{n().text}</span>
-            </text>
+          <box position="absolute" top={-1} left={0} height={1} zIndex={10} flexDirection="row">
+            <Show when={line()}>
+              {(l) => (
+                <box
+                  height={1}
+                  width={1}
+                  flexShrink={0}
+                  border={["left"]}
+                  borderColor={l().color}
+                  borderStyle={l().box.borderStyle}
+                  customBorderChars={l().box.customBorderChars}
+                />
+              )}
+            </Show>
+            <box
+              height={1}
+              paddingLeft={n().style === "tab" ? 0 : 1}
+              paddingRight={n().style === "tab" ? 0 : 1}
+              backgroundColor={n().style === "tab" ? modeHex() : theme().background.raised.high}
+            >
+              <text>
+                <span style={{ fg: n().style === "tab" ? onMode() : modeHex(), bold: true }}>{n().text}</span>
+              </text>
+            </box>
           </box>
         )}
       </Show>
@@ -269,10 +312,13 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       }}
       flexDirection="row"
       justifyContent="space-between"
-      backgroundColor={colors().bg ?? theme().background.raised.high}
+      backgroundColor={flash() ? modeHex() : (colors().bg ?? theme().background.raised.high)}
       paddingLeft={1}
       paddingRight={1}
     >
+      <Show
+        when={flash()}
+        fallback={
       <text>
         <For each={pieces().left}>
           {(p) =>
@@ -284,8 +330,16 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
           }
         </For>
       </text>
+        }
+      >
+        {(n) => (
+          <text>
+            <span style={{ fg: onMode(), bold: true }}>{n().text}</span>
+          </text>
+        )}
+      </Show>
       <box flexDirection="row">
-        <For each={pieces().right}>{(p) => <text fg={color(p)}>{p.text}</text>}</For>
+        <For each={pieces().right}>{(p) => <text fg={flash() ? onMode() : color(p)}>{p.text}</text>}</For>
       </box>
     </box>
     </box>
