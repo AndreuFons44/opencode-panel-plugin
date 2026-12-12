@@ -25,7 +25,9 @@ const plugin: Plugin.Definition = {
       bindContext(ctx, createSettings(ctx))
 
       // Menú de ajustes: /hud-settings o desde la paleta de comandos
+      // mode "global": sin esto opencode deja el comando solo en el modo base y en otros no sale en /
       ctx.keymap.layer(() => ({
+        mode: "global",
         commands: [
           {
             id: "usage-hud.settings",
