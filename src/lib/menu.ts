@@ -7,6 +7,7 @@
 //
 // El buscador filtra la pantalla actual; en la primera busca en todo (secciones y opciones).
 
+import { plural } from "./format.ts"
 import {
   changes,
   labelOf,
@@ -82,7 +83,7 @@ function sectionRow(id: string, cur: Resolved, base: Resolved, group: string): R
     hint: hint ? `${hint} ›` : "›",
     changed: changes(cur, base, id) > 0,
     group,
-    description: n ? `${n} opciones` : "Por ahora solo se puede ver u ocultar",
+    description: n ? plural(n, "opción", "opciones") : "Por ahora solo se puede ver u ocultar",
   }
 }
 

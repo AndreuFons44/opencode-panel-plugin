@@ -13,6 +13,11 @@ describe("HUD settings (primera pantalla)", () => {
     assert.deepEqual(rows.filter((r) => r.group === "Pantalla").map((r) => r.id), ["topbar"])
     assert.deepEqual(rows.filter((r) => r.group === "Secciones").map((r) => r.id), panelIds())
   })
+  test("debajo, cuántas opciones tiene: singular con una, plural con varias", () => {
+    const rows = rowsOf({ kind: "root" }, base, base)
+    assert.equal(rows.find((r) => r.id === "mcp")!.description, "1 opción")
+    assert.equal(rows.find((r) => r.id === "context")!.description, "5 opciones")
+  })
   test("a la derecha: cambios u oculta", () => {
     const cur = resolve([{ values: { context: { bar: "thin" } }, on: { mcp: false } }])
     const rows = rowsOf({ kind: "root" }, cur, base)

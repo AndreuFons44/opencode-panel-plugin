@@ -9,6 +9,8 @@
 //   3. lo elegido en /hud-settings (guardado con opencode; manda sobre lo demás)
 // Lo que no se reconoce (secciones, opciones o valores que ya no existen) se ignora sin romper nada.
 
+import { plural } from "./format.ts"
+
 export type OptionDef = {
   key: string
   title: string
@@ -312,7 +314,7 @@ export function changes(current: Resolved, base: Resolved, section: string): num
 export function sectionHint(current: Resolved, base: Resolved, section: string): string {
   if (!current.on[section]) return "oculta"
   const n = changes(current, base, section)
-  return n ? `${n} ${n === 1 ? "cambio" : "cambios"}` : ""
+  return n ? plural(n, "cambio", "cambios") : ""
 }
 
 /** Si el orden difiere del de partida */

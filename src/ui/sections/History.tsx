@@ -2,7 +2,7 @@
 // Historial de turnos: gráfico de tokens generados y lista de los últimos turnos.
 
 import { For } from "solid-js"
-import { ago, sparkline, tokens } from "../../lib/format"
+import { ago, plural, sparkline, tokens } from "../../lib/format"
 import { turnSpeed } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
 import { Note, Title, theme } from "../parts"
@@ -14,7 +14,7 @@ export const History = (props: { s: Snapshot }) => {
   const recent = () => turns().slice(-HISTORY_ROWS).reverse()
   return (
     <box flexDirection="column">
-      <Title label="Historial" right={`${turns().length} ${turns().length === 1 ? "turno" : "turnos"}`} />
+      <Title label="Historial" right={plural(turns().length, "turno", "turnos")} />
       {turns().length === 0 ? (
         <Note>Aún no hay turnos en esta sesión</Note>
       ) : (

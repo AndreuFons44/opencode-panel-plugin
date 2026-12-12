@@ -104,7 +104,7 @@ export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarSta
   if (state === "done" && i.turn?.end) {
     out.push({ text: ` listo en ${duration(Math.max(0, Math.round((i.turn.end - i.turn.start) / 1000)))}`, tone: "ok" })
     if (opts.doneShows === "tokens") {
-      if (i.turn.written) out.push({ text: ` · ${tokens(i.turn.written)} tokens`, tone: "muted", drop: 2 })
+      if (i.turn.written) out.push({ text: ` · ${tokens(i.turn.written)} ${i.turn.written === 1 ? "token" : "tokens"}`, tone: "muted", drop: 2 })
     } else if (opts.doneShows === "speed" && i.turn.genSecs > 0) {
       out.push({ text: ` · ${speed(i.turn.generated / i.turn.genSecs)} tok/s`, tone: "muted", drop: 2 })
     }
