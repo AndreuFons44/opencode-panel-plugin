@@ -3,8 +3,9 @@
 // Mientras la IA trabaja se tiñe con el color de la marca y dice qué hace; al acabar, "✓ listo en…".
 // Todo se ajusta en HUD settings › Barra de la conversación (lib/settings.ts); los textos, en lib/topbar.ts.
 
+import type { BoxRenderable, RGBA } from "@opentui/core"
 import { useTerminalDimensions } from "@opentui/solid"
-import { createMemo, createSignal, For, onCleanup } from "solid-js"
+import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
 import { contextBar, usedPct } from "../lib/context-buckets"
 import {
   barColors,
@@ -30,6 +31,36 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
   onCleanup(() => clearInterval(timer))
 
   const s = createMemo(() => props.snapshot(props.sessionID))
+
+  // La línea de la izquierda sigue la del cuadro de texto (su color cambia con el modo: Build, Plan…).
+  // Opencode no da a los plugins el modo elegido, así que se copia del cuadro que hay debajo.
+  let self: BoxRenderable | undefined
+  const [line, setLine] = createSignal<{ color: RGBA; box: BoxRenderable }>()
+  // El cuadro de texto: la caja visible con borde solo a la izquierda que empieza justo debajo de la barra
+  const findPrompt = (): BoxRenderable | undefined => {
+    const me: any = self
+    if (!me) return
+    let root: any = me
+    for (let up = 0; root.parent && up < 6; up++) root = root.parent
+    let best: any
+    const stack: any[] = [[root, 0]]
+    while (stack.length) {
+      const [n, depth] = stack.pop()
+      if (n === me) continue
+      const b = n.border
+      if (Array.isArray(b) && b.length === 1 && b[0] === "left" && n.borderColor && n.height > 0 && n.width > 0)
+        if (n.y > me.y && n.y - me.y <= 3 && (!best || n.y < best.y)) best = n
+      if (depth < 12) for (const c of n.getChildren?.() ?? []) stack.push([c, depth + 1])
+    }
+    return best
+  }
+  const watch = setInterval(() => {
+    const box = findPrompt()
+    const cur = line()
+    if (!box) return cur && setLine(undefined)
+    if (!cur || cur.box !== box || !cur.color.equals(box.borderColor)) setLine({ color: box.borderColor, box })
+  }, 150)
+  onCleanup(() => clearInterval(watch))
   const cfg = () => settings().current()
   const v = () => cfg().values.topbar
 
@@ -119,7 +150,26 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
 
   return (
     <box
+      ref={(r: BoxRenderable) => (self = r)}
       width="100%"
+      height={1}
+      flexDirection="row"
+    >
+      <Show when={line()}>
+        {(l) => (
+          <box
+            height={1}
+            width={1}
+            flexShrink={0}
+            border={["left"]}
+            borderColor={l().color}
+            borderStyle={l().box.borderStyle}
+            customBorderChars={l().box.customBorderChars}
+          />
+        )}
+      </Show>
+    <box
+      flexGrow={1}
       height={1}
       onSizeChange={function (this: { width: number }) {
         setWidth(this.width)
@@ -152,6 +202,7 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
           }
         </For>
       </box>
+    </box>
     </box>
   )
 }
