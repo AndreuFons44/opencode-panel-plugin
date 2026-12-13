@@ -1,0 +1,83 @@
+# Desarrollo
+
+[← Volver al README](../README.md)
+
+## Comprobar los cambios
+
+```bash
+npm install        # solo instala los tipos, para comprobar
+npm test           # tests de la lógica (src/lib)
+npm run typecheck  # comprueba los tipos del plugin y de los tests
+```
+
+Los tests están en `test/`, uno por módulo de `src/lib/`, y prueban las funciones puras (formato,
+límites, contexto, herramientas, MCP, segundo plano, tareas, ajustes, menú y barra). Usan el ejecutor
+de tests de Node, que corre TypeScript directamente: hace falta **Node 22.18 o superior** y ningún
+paquete más.
+
+Para probarlo en opencode, copia `package.json` y `src/` a `~/.config/opencode/plugins/usage-hud/`
+(ver [Instalación desde el código](instalacion.md#instalar-desde-el-código)). No copies
+`node_modules`: opencode pone su propio Solid y OpenTUI.
+
+## Estructura
+
+```
+test/                   un archivo de tests por módulo de src/lib
+src/
+├─ index.tsx            entrada: registra el panel en sidebar.content
+├─ lib/                 funciones puras, sin opencode (se pueden probar solas)
+│  ├─ format.ts         números, tiempos, barras, minigráficos y recortes (fit, clip)
+│  ├─ brands.ts         empresa y color del modelo, detección de modelos locales
+│  ├─ limits.ts         límites de Claude a partir del rate_limit_info
+│  ├─ tools.ts          herramientas usadas (MCP agrupado por servidor) y skills activadas
+│  ├─ todos.ts          lista de tareas del modelo (todowrite), recorte de listas largas
+│  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
+│  ├─ mcp.ts            estado y uso de cada servidor MCP
+│  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
+│  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
+│  ├─ menu.ts           lo que enseña cada pantalla del menú /hud-settings
+│  ├─ topbar.ts         textos, estados y recorte de la barra de conversación
+│  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
+├─ data/
+│  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
+│  ├─ context-usage.ts  pide a opencode el desglose del contexto (API experimental)
+│  ├─ jobs-store.ts     recuerda media hora las tareas terminadas (para los resúmenes)
+│  ├─ settings-store.ts guarda los ajustes con opencode (en disco, entre sesiones)
+│  └─ limits-store.ts   guarda en disco el último dato de cada ventana de límites
+└─ ui/
+   ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
+   ├─ menu/             menú /hud-settings y diálogo de detalle del contexto
+   ├─ Topbar.tsx        barra de conversación (hueco "session.composer.top")
+   ├─ parts.tsx         Title, Row, Note, Bar
+   ├─ style.ts          ancho, colores y umbrales
+   └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)
+```
+
+## Añadir un ajuste
+
+Los ajustes salen de una sola lista, `SECTION_DEFS` en `src/lib/settings.ts`: secciones, orden, si se
+ven de serie y las opciones de cada una. El menú `/hud-settings` se genera a partir de ella, así que
+para añadir una opción basta con:
+
+1. Añadirla a su sección en `SECTION_DEFS` (grupo, clave, título, ayuda, valores y valor de serie).
+2. Leerla en su sección con `settings().current().values.<sección>.<clave>`.
+3. Añadir un test en `test/settings.test.ts` si cambia cómo se resuelven los valores.
+
+## Textos que no caben
+
+El panel mide `WIDTH` columnas (34; las filas de la leyenda del contexto llegan a 35) y el menú, 54
+por fila. Para que un texto no baje de línea junto a un valor a la derecha, recórtalo con
+`fit(texto, ancho, …lo demás de la fila)`, de `src/lib/format.ts`: quita al ancho lo que ocupan los
+prefijos y el valor, deja un espacio y pone `…` si no cabe.
+
+## Publicar una versión
+
+Al subir un tag `vX.Y.Z`, el workflow `.github/workflows/release.yml` crea la versión en GitHub y le
+adjunta `usage-hud.zip`, con solo `package.json` y `src/` dentro de una carpeta `usage-hud/`.
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Antes, sube la versión en `package.json` y apunta los cambios en la descripción de la versión.

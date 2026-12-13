@@ -1,202 +1,60 @@
-# opencode-usage-plugin
+# usage-hud · panel de consumo para opencode 2
 
-Plugin para **opencode 2** (`opencode2`) que añade un panel en la barra lateral de cada sesión con
-lo que estás gastando y lo que está pasando: modelo, contexto, trabajos en segundo plano, tareas,
-herramientas, MCP, skills, límites de la suscripción de Claude, consumo y velocidad.
+Ve de un vistazo con qué modelo trabajas, cuánto contexto llevas, cuánto te queda de tu límite de
+Claude y qué está haciendo la IA ahora mismo, sin salir de [opencode](https://opencode.ai).
 
-Dentro de opencode el plugin se llama `usage-hud`.
+![opencode con el panel usage-hud a la derecha y la barra de conversación encima del cuadro de texto](docs/img/vista-general.png)
 
-```
- Claude                       Sonnet 5
-Modelo
-  Conexión                Claude Agent
-Contexto              75.3k/1M · 7.5%
-████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
-■ Prompt del sistema        8.1k  0.8%
-■ Herram. del sistema      12.4k  1.2%
-■ Mensajes                 54.8k  5.5%
-  Espacio libre             770k   77%
-  compacta al llegar a 850k (85%)
+## Qué te enseña
 
-Límites de Claude
-  Sesión (5 h)                    45%
-  Semana                          12%
-…
-En segundo plano            1 activa
-◉ General                      ↻ 32s
-  ⟳ shell · npm test        2 herram.
-  ✓ 2 comandos · ✗ 1
+- 🧠 **Modelo y contexto**: barra y desglose por categorías, al estilo de `/context` de Claude Code.
+- ⏱️ **Límites de Claude**: ventanas de 5 h y semanal, y cuándo se reinician.
+- 📊 **Consumo y velocidad**: tokens, acierto de caché, tok/s e historial de turnos.
+- 🔧 **Herramientas, MCP y skills** usados en la sesión.
+- 🔄 **En segundo plano y Tareas**: subagentes, comandos y la lista de tareas del modelo.
+- ▬ **Barra de conversación**: modelo, contexto y estado justo encima del cuadro de texto.
 
-Tareas                  2 de 5 · 40%
-✓ Leer la configuración
-✓ Revisar los textos largos del panel
-  para que no se descuadren
-▸ Probar con Sonnet
-○ Subir los cambios
-```
-
-## Secciones
-
-De arriba abajo, por grupos: con qué se trabaja (modelo y contexto), qué se ha usado en la sesión
-(herramientas, MCP, skills), cuánto se gasta (límites, consumo, velocidad, historial) y, al final, qué
-está pasando ahora (segundo plano y tareas). Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar.
-
-| Sección | Qué muestra |
+| Trabajando | Al acabar |
 | --- | --- |
-| **Cabecera y Modelo** | Empresa, modelo, proveedor y nivel de esfuerzo. |
-| **Contexto** | Barra y desglose por categorías al estilo `/context` de Claude Code (prompt del sistema, herramientas, MCP, memoria, skills, mensajes…), espacio libre, reserva y a partir de cuánto se compacta. `≈` cuando el desglose es estimado. Barra normal, fina u oculta; el detalle de cada categoría, oculto, desplegable con un clic o siempre abierto (ver **Ajustes**). |
-| **Herramientas** | Llamadas por herramienta, errores y la que se está ejecutando. |
-| **MCP** *(si hay)* | Estado de cada servidor (conectado, fallo, pide login…) y cuántas veces se ha usado cada herramienta. |
-| **Skills** | Las activadas en la sesión. |
-| **Límites de Claude** *(si aplica)* | Ventanas de 5 h y semanal de la suscripción de Claude y cuándo se reinician. |
-| **Consumo, Velocidad e Historial** | Tokens de la sesión, acierto de caché, tokens/s y los últimos turnos. |
-| **En segundo plano** *(si hay)* | Subagentes y comandos lanzados en segundo plano. Cada subagente muestra en qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea. |
-| **Tareas** *(si hay)* | La lista que se hace el modelo con `todowrite`: progreso, tarea en curso resaltada, hechas y canceladas tachadas; el texto largo baja de línea. Las listas largas se recortan sin perder la tarea en curso. |
-
-## Ajustes (HUD settings)
-
-Escribe `/hud-settings` en opencode, o busca «HUD settings» en la paleta de comandos.
-
-```
-HUD settings                  → Panel: Secciones y orden · Secciones: una entrada por sección
-HUD settings › Contexto       → Sección · Barra y desglose · Extras
-Contexto › Barra              → normal · fina · sin barra
-```
-
-- **Arriba:** el título con `esc` a la derecha (clic para cerrar) y un **buscador**. En la primera
-  pantalla busca en todo: «barra» lleva a Contexto › Barra. Sin acentos y por palabras.
-- Las filas van bajo su cabecera de grupo y la frase de ayuda sale bajo la fila elegida.
-- **Teclas:** ↑↓ moverse, Enter entrar o elegir, Esc volver (o vaciar el buscador; en la primera
-  pantalla, cerrar), ←/→ cambiar el valor de una opción sin entrar, ctrl+r restablecer (todo, la
-  disposición o la sección, según la pantalla). Con el ratón, clic en una fila; clic fuera cierra.
-- **Secciones y orden:** todas las secciones salen, también las apagadas (`[✓]` se ve, `[ ]` no).
-  Espacio para ver u ocultar, shift+↑↓ para moverla.
-- Lo cambiado respecto a lo de serie se marca con ●. Los cambios se ven al momento.
-- **Se guarda solo** con el almacenamiento de plugins de opencode: sigue igual al cerrar y volver a
-  abrir opencode, y se sincroniza entre ventanas abiertas.
-
-Opciones de cada sección (de serie, el primer valor):
-
-| Sección | Opción | Valores |
-| --- | --- | --- |
-| Contexto | Barra | normal ███ · mediana ▀▀▀ · fina ━━━ · sin barra |
-| Contexto | Desglose | se ve · oculto |
-| Contexto | Detalle | oculto · desplegable (clic en la categoría ▸/▾) · siempre abierto |
-| Contexto | Libre y reserva | se ven · ocultas |
-| Contexto | Nota de compactación | se ve · oculta |
-| MCP | Uso en la sesión | veces y funciones · solo veces · oculto (solo el estado) |
-| Límites de Claude | Barra | normal · mediana · fina · sin barra |
-| Tareas | Barra | normal · mediana · fina · sin barra |
-
-En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha mandado opencode.
-
-## Barra de conversación
-
-Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el contexto de un vistazo:
-
-```
-● Sonnet 5 · Claude Agent · alto                                             25.3k/1M · 3%  5h 30%
-◉ Sonnet 5 trabajando 12s · shell · 84 tok/s                                27k/1M · 3%  5h 31%
-✓ Sonnet 5 listo en 34s
-```
-
-Mientras la IA trabaja se tiñe con el color de la marca del modelo. Al acabar enseña unos segundos
-cuánto ha tardado. Si la ventana es estrecha se quitan trozos: primero el esfuerzo, luego el
-proveedor y luego el 5 h. Se ajusta en **HUD settings › Barra de conversación** (de serie
-encendida mientras se prueba):
-
-| Opción | Valores |
-| --- | --- |
-| Fondo | al trabajar · siempre · nunca |
-| Proveedor / Esfuerzo / Límite de 5 h | se ve · oculto |
-| Modo | oculto · se ve (Build, Plan… delante del modelo, con el color del modo) |
-| Aviso al cambiar de modo | pestaña de color («Plan» encima, con el fondo del color del modo) · etiqueta encima («Modo Plan» encima de la barra) · barra de color (la barra entera del color del modo con «◆ Modo Plan», sin fila extra) · no |
-| Repetidos de opencode | ocultos · se ven (esconde la línea «Build · modelo» del cuadro y el consumo de abajo, que ya salen en la barra; al quitar la barra vuelven) |
-| Al acabar | solo el tiempo · con tok/s (velocidad, como el chat) · con tokens (total escrito en el turno) · no |
-
-## Requisitos
-
-- opencode **2.x** (probado con 2.5.1). No funciona con opencode 1.x: la API de plugins es otra.
+| ![la barra se tiñe con el color del modelo mientras trabaja](docs/img/vista-trabajando.png) | ![al acabar, la barra dice cuánto ha tardado y el panel resume el subagente y las tareas](docs/img/vista-listo.png) |
 
 ## Instalar
 
-Copia `package.json` y la carpeta `src/` (sin `node_modules`) a la carpeta de plugins de opencode.
+Necesitas **opencode 2.x** (no funciona con opencode 1.x).
 
-Windows (PowerShell):
+1. Descarga **`usage-hud.zip`** de la [última versión](https://github.com/AndreuFons44/opencode-usage-plugin/releases/latest).
+   Solo lleva lo que necesita el plugin: no hace falta bajarse el repositorio.
+2. Descomprímelo dentro de la carpeta de plugins de opencode, para que quede así:
+   ```
+   ~/.config/opencode/plugins/usage-hud/package.json
+   ~/.config/opencode/plugins/usage-hud/src/…
+   ```
+   En Windows, `~` es tu carpeta de usuario (`C:\Users\<tú>`).
+3. Abre `opencode2` y comprueba que sale con `opencode2 plugin list`.
 
-```powershell
-git clone https://github.com/AndreuFons44/opencode-usage-plugin.git
-New-Item -ItemType Directory -Force "$HOME\.config\opencode\plugins\usage-hud"
-Copy-Item -Recurse -Force opencode-usage-plugin\package.json, opencode-usage-plugin\src "$HOME\.config\opencode\plugins\usage-hud\"
-```
+Para actualizar, repite los pasos con el zip nuevo. Tus ajustes se conservan.
+Más detalles, comandos para copiar y pegar, y problemas típicos: [docs/instalacion.md](docs/instalacion.md).
 
-macOS / Linux:
+## Ajustarlo
 
-```bash
-git clone https://github.com/AndreuFons44/opencode-usage-plugin.git
-mkdir -p ~/.config/opencode/plugins/usage-hud
-cp -r opencode-usage-plugin/package.json opencode-usage-plugin/src ~/.config/opencode/plugins/usage-hud/
-```
+Escribe **`/hud-settings`** en opencode. Los cambios se ven al momento y se guardan solos.
 
-Abre `opencode2`: `opencode2 plugin list` debe mostrar `usage-hud`. Si opencode ya está abierto,
-recarga el plugin solo al cambiar los archivos.
+<img src="docs/img/ajustes-menu.png" alt="menú /hud-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="480">
 
-### Activar la lista de tareas (opcional)
+| Quiero… | Dónde |
+| --- | --- |
+| una barra de contexto más fina | Contexto › Barra › fina |
+| ver qué hay dentro de cada categoría del contexto | Contexto › Detalle › desplegable |
+| ocultar o reordenar secciones | Secciones y orden (espacio para ocultar, shift+↑↓ para mover) |
+| quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar |
+| ver el modo (Build, Plan…) en la barra | Barra de conversación › Modo › se ve |
 
-La herramienta `todowrite` es experimental en opencode 2 y viene apagada. Para que el modelo pueda
-hacerse una lista y salga la sección **Tareas**, añade a `~/.config/opencode/opencode.jsonc`:
+Todas las opciones, con capturas de cómo queda cada una: [docs/ajustes.md](docs/ajustes.md).
 
-```jsonc
-"experimental": { "todo": true }
-```
+## Documentación
 
-## Desarrollo
-
-```bash
-npm install        # solo instala los tipos, para comprobar
-npm test           # tests de la lógica (src/lib)
-npm run typecheck  # comprueba los tipos del plugin y de los tests
-```
-
-Los tests están en `test/` y prueban las funciones puras de `src/lib/` (formato, límites, contexto,
-herramientas, MCP, segundo plano, tareas, ajustes y menú…). Usan el ejecutor de tests de Node, que corre TypeScript
-directamente: hace falta **Node 22.18 o superior** y ningún paquete más.
-
-No copies `node_modules` a la carpeta de plugins: opencode pone su propio Solid y OpenTUI.
-Los ajustes salen de una sola lista, `SECTION_DEFS` en `src/lib/settings.ts` (secciones, orden y si
-se ven de serie, y las opciones de cada una). El menú `/hud-settings` se genera a partir de ella: para añadir
-una opción basta con añadirla ahí y leerla en su sección.
-
-### Estructura
-
-```
-test/                   un archivo de tests por módulo de src/lib
-src/
-├─ index.tsx            entrada: registra el panel en sidebar.content
-├─ lib/                 funciones puras, sin opencode (se pueden probar solas)
-│  ├─ format.ts         números, tiempos, barras y minigráficos
-│  ├─ brands.ts         empresa y color del modelo, detección de modelos locales
-│  ├─ limits.ts         límites de Claude a partir del rate_limit_info
-│  ├─ tools.ts          herramientas usadas (MCP agrupado por servidor) y skills activadas
-│  ├─ todos.ts          lista de tareas del modelo (todowrite), recorte de listas largas
-│  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
-│  ├─ mcp.ts            estado y uso de cada servidor MCP
-│  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
-│  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
-│  ├─ menu.ts           lo que enseña cada pantalla del menú /hud-settings
-│  ├─ topbar.ts         textos, estados y recorte de la barra de conversación
-│  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
-├─ data/
-│  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
-│  ├─ context-usage.ts  pide a opencode el desglose del contexto (API experimental)
-│  ├─ jobs-store.ts     recuerda media hora las tareas terminadas (para los resúmenes)
-│  ├─ settings-store.ts guarda los ajustes con opencode (en disco, entre sesiones)
-│  └─ limits-store.ts   guarda en disco el último dato de cada ventana de límites
-└─ ui/
-   ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
-   ├─ menu/             menú /hud-settings y diálogo de detalle del contexto
-   ├─ Topbar.tsx        barra de conversación (hueco "session.composer.top")
-   ├─ parts.tsx         Title, Row, Note, Bar
-   ├─ style.ts          ancho, colores y umbrales
-   └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)
-```
+- [Instalación](docs/instalacion.md): descargar, actualizar, instalar desde el código y problemas típicos.
+- [Secciones del panel](docs/secciones.md): qué significa cada fila.
+- [Ajustes](docs/ajustes.md): el menú `/hud-settings` y todas sus opciones.
+- [Barra de conversación](docs/barra-conversacion.md): estados, avisos de cambio de modo y opciones.
+- [Desarrollo](docs/desarrollo.md): tests, estructura del código y cómo añadir un ajuste.
