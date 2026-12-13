@@ -1,7 +1,7 @@
 /** @jsxImportSource @opentui/solid */
 // Barra de la conversación: una línea encima del cuadro de texto con el modelo, el proveedor y el contexto.
 // Mientras la IA trabaja se tiñe con el color de la marca y dice qué hace; al acabar, "✓ listo en…".
-// Todo se ajusta en HUD settings › Barra de la conversación (lib/settings.ts); los textos, en lib/topbar.ts.
+// Todo se ajusta en Panel settings › Barra de la conversación (lib/settings.ts); los textos, en lib/topbar.ts.
 
 import type { BoxRenderable, RGBA } from "@opentui/core"
 import { useTerminalDimensions } from "@opentui/solid"

@@ -76,7 +76,7 @@ export const Bar = (props: { pct: number; color: Color; width?: number; style?: 
   )
 }
 
-/** Grosor de barra (menú HUD settings): normal ███, mediana ▀▀▀, fina ━━━ */
+/** Grosor de barra (menú Panel settings): normal ███, mediana ▀▀▀, fina ━━━ */
 export type BarStyle = "normal" | "medium" | "thin"
 
 const BAR_CHAR: Record<BarStyle, string> = { normal: "█", medium: "▀", thin: "━" }

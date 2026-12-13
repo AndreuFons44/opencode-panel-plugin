@@ -5,7 +5,7 @@ import { panelIds, resolve, SECTION_DEFS } from "../src/lib/settings.ts"
 
 const base = resolve([])
 
-describe("HUD settings (primera pantalla)", () => {
+describe("Panel settings (primera pantalla)", () => {
   test("Panel: Secciones y orden; Fuera del panel: la barra de conversación; Secciones: las del panel en orden", () => {
     const rows = rowsOf({ kind: "root" }, base, base)
     assert.equal(rows[0].id, "order")
@@ -69,8 +69,8 @@ describe("Opciones de una sección y sus valores", () => {
 })
 
 test("títulos y pies de cada pantalla", () => {
-  assert.equal(titleOf({ kind: "root" }), "HUD settings")
-  assert.equal(titleOf({ kind: "section", section: "context" }), "HUD settings › Contexto")
+  assert.equal(titleOf({ kind: "root" }), "Panel settings")
+  assert.equal(titleOf({ kind: "section", section: "context" }), "Panel settings › Contexto")
   assert.equal(titleOf({ kind: "value", section: "context", key: "bar" }), "Contexto › Barra")
   assert.equal(titleOf({ kind: "value", section: "context", key: SHOW }), "Contexto › Mostrar sección")
   assert.match(footerOf({ kind: "order" }), /shift\+↑↓ mover/)

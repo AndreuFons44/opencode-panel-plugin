@@ -3,7 +3,7 @@
 [← Volver al README](../README.md)
 
 Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el contexto de un
-vistazo. Está encendida de serie y se apaga en `/hud-settings` › Barra de conversación › Mostrar.
+vistazo. Está encendida de serie y se apaga en `/panel-settings` › Barra de conversación › Mostrar.
 
 ## Estados
 
@@ -35,7 +35,7 @@ no cambia y el siguiente ya sale con el estilo nuevo.
 
 ## Opciones
 
-En `/hud-settings` › Barra de conversación. De serie, el primer valor.
+En `/panel-settings` › Barra de conversación. De serie, el primer valor.
 
 | Opción | Valores |
 | --- | --- |

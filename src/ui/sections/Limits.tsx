@@ -8,7 +8,7 @@ import type { Snapshot } from "../../data/snapshot"
 import { Bar, Note, Row, Title, now, settings, theme, type BarStyle } from "../parts"
 import { levelColor } from "../style"
 
-/** Grosor de la barra (menú HUD settings → Límites de uso) */
+/** Grosor de la barra (menú Panel settings → Límites de uso) */
 const barStyle = () => settings().current().values.limits.bar
 
 const WindowView = (props: { label: string; w?: Window }) => {

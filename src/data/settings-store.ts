@@ -32,7 +32,7 @@ export function createSettings(ctx: Plugin.Context): Settings {
   const saved = () => clean(store.saved)
 
   const fail = (err: unknown) =>
-    ctx.ui.toast.show({ title: "usage-hud", message: `No se han podido guardar los ajustes: ${String((err as Error)?.message ?? err)}`, variant: "error" })
+    ctx.ui.toast.show({ title: "opencode-panel", message: `No se han podido guardar los ajustes: ${String((err as Error)?.message ?? err)}`, variant: "error" })
 
   return {
     current: () => resolve([file, saved()]),

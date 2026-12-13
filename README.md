@@ -1,9 +1,9 @@
-# usage-hud · panel de consumo para opencode 2
+# opencode-panel · panel lateral para opencode 2
 
 Ve de un vistazo con qué modelo trabajas, cuánto contexto llevas, cuánto te queda de tu límite de
 Claude y qué está haciendo la IA ahora mismo, sin salir de [opencode](https://opencode.ai).
 
-![opencode con el panel usage-hud a la derecha y la barra de conversación encima del cuadro de texto](docs/img/vista-general.png)
+![opencode con el panel a la derecha y la barra de conversación encima del cuadro de texto](docs/img/vista-general.png)
 
 ## Qué te enseña
 
@@ -22,12 +22,12 @@ Claude y qué está haciendo la IA ahora mismo, sin salir de [opencode](https://
 
 Necesitas **opencode 2.x** (no funciona con opencode 1.x).
 
-1. Descarga **`usage-hud.zip`** de la [última versión](https://github.com/AndreuFons44/opencode-usage-plugin/releases/latest).
+1. Descarga **`opencode-panel.zip`** de la [última versión](https://github.com/AndreuFons44/opencode-panel-plugin/releases/latest).
    Solo lleva lo que necesita el plugin: no hace falta bajarse el repositorio.
 2. Descomprímelo dentro de la carpeta de plugins de opencode, para que quede así:
    ```
-   ~/.config/opencode/plugins/usage-hud/package.json
-   ~/.config/opencode/plugins/usage-hud/src/…
+   ~/.config/opencode/plugins/opencode-panel/package.json
+   ~/.config/opencode/plugins/opencode-panel/src/…
    ```
    En Windows, `~` es tu carpeta de usuario (`C:\Users\<tú>`).
 3. Abre `opencode2` y comprueba que sale con `opencode2 plugin list`.
@@ -37,9 +37,9 @@ Más detalles, comandos para copiar y pegar, y problemas típicos: [docs/instala
 
 ## Ajustarlo
 
-Escribe **`/hud-settings`** en opencode. Los cambios se ven al momento y se guardan solos.
+Escribe **`/panel-settings`** en opencode. Los cambios se ven al momento y se guardan solos.
 
-<img src="docs/img/ajustes-menu.png" alt="menú /hud-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="480">
+<img src="docs/img/ajustes-menu.png" alt="menú /panel-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="480">
 
 | Quiero… | Dónde |
 | --- | --- |
@@ -55,6 +55,6 @@ Todas las opciones, con capturas de cómo queda cada una: [docs/ajustes.md](docs
 
 - [Instalación](docs/instalacion.md): descargar, actualizar, instalar desde el código y problemas típicos.
 - [Secciones del panel](docs/secciones.md): qué significa cada fila.
-- [Ajustes](docs/ajustes.md): el menú `/hud-settings` y todas sus opciones.
+- [Ajustes](docs/ajustes.md): el menú `/panel-settings` y todas sus opciones.
 - [Barra de conversación](docs/barra-conversacion.md): estados, avisos de cambio de modo y opciones.
 - [Desarrollo](docs/desarrollo.md): tests, estructura del código y cómo añadir un ajuste.
