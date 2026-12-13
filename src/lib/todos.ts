@@ -79,8 +79,10 @@ export type TodoView = { hiddenDone: number; shown: Todo[]; hiddenPending: numbe
 /**
  * Recorta una lista larga: quita las hechas más antiguas y las últimas pendientes,
  * dejando siempre a la vista la tarea en curso.
+ * keepDone: las de antes de la tarea en curso no se quitan (solo se recortan las del final); entonces
+ * la lista puede pasar de `max` filas, pero enseña siempre la tarea en curso y dos más tras ella.
  */
-export function visibleTodos(todos: readonly Todo[], max = MAX_TODOS): TodoView {
+export function visibleTodos(todos: readonly Todo[], max = MAX_TODOS, keepDone = false): TodoView {
   if (todos.length <= max) return { hiddenDone: 0, shown: [...todos], hiddenPending: 0 }
   const focus = Math.max(
     0,
@@ -88,6 +90,13 @@ export function visibleTodos(todos: readonly Todo[], max = MAX_TODOS): TodoView 
       ? todos.findIndex((t) => t.status === "in_progress")
       : todos.findIndex((t) => t.status === "pending"),
   )
+  if (keepDone) {
+    // Todo hasta la tarea en curso, y lo que quepa detrás (al menos dos); una fila va al resumen
+    let end = Math.max(max - 1, focus + 3)
+    // Si solo quedaría una, se enseña en vez de su resumen
+    if (end >= todos.length - 1) end = todos.length
+    return { hiddenDone: 0, shown: todos.slice(0, end), hiddenPending: todos.length - end }
+  }
   // Una fila se gasta en cada resumen; se reparte con una hecha antes del foco si la hay
   let start = Math.max(0, focus - 1)
   let end = start + max

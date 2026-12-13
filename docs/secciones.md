@@ -88,5 +88,7 @@ fallos) durante media hora.
 
 **Tareas**: la lista que se hace el modelo con `todowrite`. Progreso arriba («2 de 5 · 40%»), la
 tarea en curso resaltada con ▸, las hechas con ✓ y las canceladas tachadas. El texto largo baja de
-línea y las listas largas se recortan sin perder la tarea en curso. Necesita activar `todowrite`: ver
+línea. Con más de 6 tareas la lista se recorta sin perder la tarea en curso; de serie las hechas
+siguen a la vista y un clic en «▸ … más» la despliega entera (se cambia en
+[Ajustes › Tareas](ajustes.md#tareas)). Necesita activar `todowrite`: ver
 [Instalación](instalacion.md#activar-la-lista-de-tareas-opcional).

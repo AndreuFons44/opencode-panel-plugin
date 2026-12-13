@@ -79,6 +79,10 @@ En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha ma
 | Opción | Valores |
 | --- | --- |
 | Barra | normal · mediana · fina · sin barra |
+| Lista larga | recortada · **desplegable** (clic en «▸ … más» para verla entera y en «▾ menos» para cerrarla) · entera |
+| Tareas hechas | **visibles** (al recortar solo se resumen las pendientes del final) · se resumen («✓ N hechas más») |
+
+Una lista es larga cuando pasa de 6 tareas.
 
 ### Barra de conversación
 
