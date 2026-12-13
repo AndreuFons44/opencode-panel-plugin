@@ -44,3 +44,11 @@ test("isClaudeSubscription", () => {
   assert.equal(isClaudeSubscription("anthropic"), false)
   assert.equal(isClaudeSubscription(undefined), false)
 })
+
+test("companyOf: el paquete openai-compatible no hace que todo sea OpenAI", () => {
+  const pkg = "@ai-sdk/openai-compatible"
+  assert.equal(companyOf({ providerID: "opencode", providerName: "OpenCode", providerPackage: pkg, modelID: "big-pickle", modelName: "Big Pickle" }).name, "OpenCode")
+  assert.equal(companyOf({ providerID: "miproxy", providerName: "Mi proxy", providerPackage: pkg, modelID: "qwen3-coder", baseURL: "https://api.ejemplo.com/v1" }).name, "Qwen")
+  assert.equal(companyOf({ providerID: "miproxy", providerName: "Mi proxy", providerPackage: pkg, modelID: "gpt-5" }).name, "OpenAI")
+  assert.equal(companyOf({ providerID: "lmstudio", providerPackage: pkg, modelID: "qwen/qwen3-14b" }).name, "LM Studio")
+})

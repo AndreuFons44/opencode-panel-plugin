@@ -166,13 +166,17 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       list as unknown as ToolMsg[],
       mcpServers.map((s) => s.name),
     )
-    const usage = sessionID ? contextUsage.get(sessionID, ref ? `${ref.providerID}/${ref.modelID}` : undefined) : undefined
+    const usage = sessionID ? contextUsage.get(sessionID) : undefined
+    // opencode mide el desglose con el modelo de la última respuesta. Si se ha elegido otro y aún no ha
+    // respondido, el límite es el del elegido; su punto de compactación no se sabe hasta que responda.
+    const other = !!selected && !!lastModel && (selected.providerID !== lastModel.providerID || selected.modelID !== lastModel.id)
+    const otherLimit = other && model?.limit.context ? model.limit.context : undefined
     const breakdown = usage
       ? {
           used: usage.measured,
-          limit: usage.limit,
-          reserve: reserveOf(usage),
-          trigger: usage.compactionTrigger,
+          limit: otherLimit ?? usage.limit,
+          reserve: otherLimit ? 0 : reserveOf(usage),
+          trigger: otherLimit ? undefined : usage.compactionTrigger,
           estimated: usage.estimated,
           categories: categoriesOf(
             usage,

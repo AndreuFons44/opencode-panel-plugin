@@ -14,8 +14,6 @@ export function createContextUsage(ctx: Ctx) {
   const [state, setState] = ctx.storage.memory<State>("context-usage", { initial: {} })
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   const requested = new Set<string>()
-  // Modelo con el que se pidió el desglose de cada sesión: al cambiarlo, el límite es otro
-  const models = new Map<string, string>()
 
   const fetchNow = async (sessionID: string) => {
     try {
@@ -67,14 +65,9 @@ export function createContextUsage(ctx: Ctx) {
   ]
 
   return {
-    /**
-     * Desglose de la sesión; la primera vez lanza la petición y devuelve undefined hasta que llega.
-     * model: el modelo elegido ahora; si cambia, se vuelve a pedir (el límite de contexto es otro).
-     */
-    get(sessionID: string, model?: string): ContextUsage | null | undefined {
-      const modelChanged = model !== undefined && models.has(sessionID) && models.get(sessionID) !== model
-      if (model !== undefined) models.set(sessionID, model)
-      if (!requested.has(sessionID) || modelChanged) {
+    /** Desglose de la sesión; la primera vez lanza la petición y devuelve undefined hasta que llega */
+    get(sessionID: string): ContextUsage | null | undefined {
+      if (!requested.has(sessionID)) {
         requested.add(sessionID)
         refresh(sessionID)
       }
