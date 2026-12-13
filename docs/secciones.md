@@ -1,0 +1,92 @@
+# Secciones del panel
+
+[← Volver al README](../README.md)
+
+El panel va en la barra lateral derecha de cada sesión. De arriba abajo, por grupos:
+
+1. **Con qué se trabaja**: cabecera, modelo y contexto.
+2. **Qué se ha usado en la sesión**: herramientas, MCP y skills.
+3. **Cuánto se gasta**: límites de Claude, consumo, velocidad e historial.
+4. **Qué está pasando ahora**: en segundo plano y tareas.
+
+Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar. El orden y cuáles se ven se
+cambian en [`/hud-settings`](ajustes.md).
+
+<img src="img/panel-completo.png" alt="el panel completo con todas sus secciones" width="342">
+
+## Cabecera y Modelo
+
+La franja de arriba lleva el **color de la empresa** del modelo (Claude naranja, OpenAI verde,
+Google azul…); los modelos locales van en gris. Mientras la IA trabaja, a la derecha pone
+«trabajando…».
+
+| Fila | Qué es |
+| --- | --- |
+| Nombre | El modelo activo. |
+| Conexión | Con qué se conecta (Claude Agent, Ollama…). |
+| Esfuerzo | El nivel de razonamiento elegido (bajo, medio, alto… o «por defecto»). |
+
+## Contexto
+
+Cuánto de la ventana de contexto está ocupado y con qué, al estilo de `/context` de Claude Code.
+
+<img src="img/contexto-detalle-abierto.png" alt="desglose del contexto con el detalle de cada categoría abierto" width="306">
+
+- **Título**: tokens usados / límite y el %. Va en verde, en amarillo desde el 60% y en rojo desde el 85%.
+  Con `≈` delante, opencode solo ha podido estimar el desglose.
+- **Barra**: un tramo de color por categoría; a la derecha, en gris, la reserva de autocompactación.
+- **Categorías**: prompt del sistema, herramientas del sistema, herramientas MCP, subagentes,
+  archivos de memoria (`AGENTS.md`…), skills, archivos, shell, mensajes y resumen compactado. Solo
+  salen las que ocupan algo.
+- **Espacio libre** y **Reserva compactación**: lo que queda y lo que opencode guarda para compactar.
+- **«compacta al llegar a…»**: a partir de cuántos tokens opencode resumirá la conversación.
+
+El detalle de cada categoría (qué archivos, qué herramientas…) puede ir oculto, desplegable con un
+clic o siempre abierto: ver [Ajustes › Contexto](ajustes.md#contexto).
+
+## Herramientas
+
+Cuántas veces se ha llamado a cada herramienta en la sesión, cuáles han fallado y cuál se está
+ejecutando ahora. Las de un mismo servidor MCP van agrupadas.
+
+## MCP *(si hay)*
+
+Estado de cada servidor MCP (conectado, fallo, pide login…) y cuántas veces se ha usado cada uno y
+qué funciones.
+
+## Skills
+
+Las skills que se han activado en la sesión.
+
+## Límites de Claude *(si aplica)*
+
+Solo con modelos de la suscripción de Claude. Las ventanas de **5 h** y **semanal**: el % usado,
+una barra y cuándo se reinician. «hace 5s» arriba a la derecha dice lo reciente que es el dato: se
+actualiza con cada respuesta de Claude, sin llamadas ni credenciales extra.
+
+## Consumo de la sesión
+
+Tokens de entrada, salida, razonamiento, caché leída y escrita, y el **acierto de caché** (qué parte
+de la entrada salió de la caché). No hay costes en dinero.
+
+## Velocidad
+
+Tokens por segundo del último turno y la media de la sesión.
+
+## Historial
+
+Un minigráfico con lo que ha escrito cada turno y, debajo, los últimos turnos: entrada, salida,
+velocidad y hace cuánto.
+
+## En segundo plano y Tareas *(si hay)*
+
+<img src="img/segundo-plano-tareas.png" alt="un subagente terminado y la lista de tareas completada" width="306">
+
+**En segundo plano**: los subagentes y comandos lanzados en segundo plano. Cada subagente enseña en
+qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea (✓ hecho, ✗ con
+fallos) durante media hora.
+
+**Tareas**: la lista que se hace el modelo con `todowrite`. Progreso arriba («2 de 5 · 40%»), la
+tarea en curso resaltada con ▸, las hechas con ✓ y las canceladas tachadas. El texto largo baja de
+línea y las listas largas se recortan sin perder la tarea en curso. Necesita activar `todowrite`: ver
+[Instalación](instalacion.md#activar-la-lista-de-tareas-opcional).

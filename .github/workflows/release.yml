@@ -1,0 +1,41 @@
+# Al subir un tag vX.Y.Z: crea la versión en GitHub y le adjunta usage-hud.zip,
+# con solo lo que necesita el plugin (package.json y src/) dentro de una carpeta usage-hud/.
+# Así se instala descomprimiéndolo en ~/.config/opencode/plugins/ sin bajarse el repositorio.
+name: Versión
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Comprobar antes de publicar
+        run: |
+          npm ci
+          npm test
+          npm run typecheck
+
+      - name: Hacer el zip
+        run: |
+          mkdir -p dist/usage-hud
+          cp -r package.json src dist/usage-hud/
+          cd dist && zip -r usage-hud.zip usage-hud
+
+      - name: Publicar la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/usage-hud.zip \
+            --title "usage-hud $GITHUB_REF_NAME" \
+            --generate-notes

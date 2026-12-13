@@ -1,0 +1,91 @@
+# Ajustes (`/hud-settings`)
+
+[← Volver al README](../README.md)
+
+Escribe **`/hud-settings`** en opencode, o busca «HUD settings» en la paleta de comandos (`ctrl+p`).
+
+<img src="img/ajustes-menu.png" alt="primera pantalla del menú: buscador, Panel, Fuera del panel y Secciones" width="480">
+
+- Los cambios **se ven al momento** y **se guardan solos** con el almacenamiento de plugins de
+  opencode: siguen igual al cerrar y volver a abrir, y se sincronizan entre ventanas.
+- Lo que has cambiado respecto a lo de serie se marca con **●**.
+
+## Moverse por el menú
+
+| Tecla | Qué hace |
+| --- | --- |
+| ↑ ↓ | Moverse |
+| Enter | Entrar o elegir |
+| ← → | Cambiar el valor de una opción sin entrar |
+| Esc | Volver (o vaciar el buscador; en la primera pantalla, cerrar) |
+| ctrl+r | Restablecer: todo, la disposición o la sección, según la pantalla |
+| Espacio | En *Secciones y orden*: ver u ocultar la sección |
+| shift+↑ ↓ | En *Secciones y orden*: mover la sección |
+
+Con el ratón: clic en una fila para entrar o elegir; clic fuera o en `esc` para cerrar.
+
+## Buscador
+
+Arriba hay un buscador. En la primera pantalla busca en todo: secciones y cada opción, que llevan
+directas a su pantalla. No distingue acentos y busca por palabras.
+
+<img src="img/ajustes-buscador.png" alt="resultados de buscar «barra»" width="480">
+
+## Secciones y orden
+
+Todas las secciones salen, también las apagadas: `[✓]` se ve, `[ ]` no. Espacio para encender o
+apagar, shift+↑↓ para cambiar el orden. Ver [qué enseña cada sección](secciones.md).
+
+## Opciones de cada sección
+
+De serie, el primer valor de cada lista.
+
+### Contexto
+
+| Opción | Valores |
+| --- | --- |
+| Barra | normal · mediana · fina · sin barra |
+| Desglose | se ve · oculto |
+| Detalle | oculto · desplegable · siempre abierto |
+| Libre y reserva | se ven · ocultas |
+| Nota de compactación | se ve · oculta |
+
+**Barra**
+
+<img src="img/contexto-barras.png" alt="las cuatro barras: normal, mediana, fina y sin barra" width="438">
+
+**Detalle**: lo que hay dentro de cada categoría (archivos, herramientas…).
+
+| Desplegable (clic en ▸ / ▾) | Siempre abierto |
+| --- | --- |
+| <img src="img/contexto-desplegable.png" alt="detalle desplegable con Archivos abierto" width="306"> | <img src="img/contexto-detalle-abierto.png" alt="detalle siempre abierto" width="306"> |
+
+En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha mandado opencode.
+
+### MCP
+
+| Opción | Valores |
+| --- | --- |
+| Uso en la sesión | veces y funciones · solo veces · oculto (solo el estado) |
+
+### Límites de Claude
+
+| Opción | Valores |
+| --- | --- |
+| Barra | normal · mediana · fina · sin barra |
+
+### Tareas
+
+| Opción | Valores |
+| --- | --- |
+| Barra | normal · mediana · fina · sin barra |
+
+### Barra de conversación
+
+Tiene su propia página: [Barra de conversación](barra-conversacion.md).
+
+## Ajustes desde el archivo de configuración
+
+Además del menú, el plugin lee opciones del archivo de configuración de opencode (lo que mande
+opencode en las opciones del plugin, bajo `settings` o directamente). Van por debajo de lo que
+cambies en el menú: el orden es **de serie < archivo < menú**, y «restablecer» vuelve a lo del archivo.
