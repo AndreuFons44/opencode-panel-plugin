@@ -12,10 +12,10 @@ No hace falta Node ni instalar nada más: opencode trae lo que el plugin necesit
 ## Instalar desde el zip (recomendado)
 
 Cada versión publica **`opencode-panel.zip`** en la página de
-[versiones](https://github.com/AndreuFons44/opencode-panel/releases). Solo lleva lo que usa el
+[versiones](https://github.com/AndreuFons44/opencode-panel-plugin/releases). Solo lleva lo que usa el
 plugin (`package.json` y `src/`), sin tests, documentación ni nada más del repositorio.
 
-1. Descarga `opencode-panel.zip` de la [última versión](https://github.com/AndreuFons44/opencode-panel/releases/latest).
+1. Descarga `opencode-panel.zip` de la [última versión](https://github.com/AndreuFons44/opencode-panel-plugin/releases/latest).
 2. Descomprímelo en la carpeta de plugins de opencode. El zip ya trae la carpeta `opencode-panel`, así que
    debe quedar así:
    ```
@@ -32,7 +32,7 @@ plugin (`package.json` y `src/`), sin tests, documentación ni nada más del rep
 
 ```powershell
 $zip = "$env:TEMP\opencode-panel.zip"
-Invoke-WebRequest https://github.com/AndreuFons44/opencode-panel/releases/latest/download/opencode-panel.zip -OutFile $zip
+Invoke-WebRequest https://github.com/AndreuFons44/opencode-panel-plugin/releases/latest/download/opencode-panel.zip -OutFile $zip
 New-Item -ItemType Directory -Force "$HOME\.config\opencode\plugins" | Out-Null
 Expand-Archive $zip "$HOME\.config\opencode\plugins" -Force
 ```
@@ -40,7 +40,7 @@ Expand-Archive $zip "$HOME\.config\opencode\plugins" -Force
 **macOS / Linux**
 
 ```bash
-curl -fsSL -o /tmp/opencode-panel.zip https://github.com/AndreuFons44/opencode-panel/releases/latest/download/opencode-panel.zip
+curl -fsSL -o /tmp/opencode-panel.zip https://github.com/AndreuFons44/opencode-panel-plugin/releases/latest/download/opencode-panel.zip
 mkdir -p ~/.config/opencode/plugins
 unzip -o /tmp/opencode-panel.zip -d ~/.config/opencode/plugins
 ```
@@ -86,15 +86,15 @@ Borra la carpeta `~/.config/opencode/plugins/opencode-panel` y reinicia opencode
 Si quieres la última versión sin publicar o vas a tocar el código:
 
 ```powershell
-git clone https://github.com/AndreuFons44/opencode-panel.git
+git clone https://github.com/AndreuFons44/opencode-panel-plugin.git
 New-Item -ItemType Directory -Force "$HOME\.config\opencode\plugins\opencode-panel"
-Copy-Item -Recurse -Force opencode-panel\package.json, opencode-panel\src "$HOME\.config\opencode\plugins\opencode-panel\"
+Copy-Item -Recurse -Force opencode-panel-plugin\package.json, opencode-panel-plugin\src "$HOME\.config\opencode\plugins\opencode-panel\"
 ```
 
 ```bash
-git clone https://github.com/AndreuFons44/opencode-panel.git
+git clone https://github.com/AndreuFons44/opencode-panel-plugin.git
 mkdir -p ~/.config/opencode/plugins/opencode-panel
-cp -r opencode-panel/package.json opencode-panel/src ~/.config/opencode/plugins/opencode-panel/
+cp -r opencode-panel-plugin/package.json opencode-panel-plugin/src ~/.config/opencode/plugins/opencode-panel/
 ```
 
 No copies `node_modules`: opencode pone su propio Solid y OpenTUI.

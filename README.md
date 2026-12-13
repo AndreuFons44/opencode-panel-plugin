@@ -22,7 +22,7 @@ Claude y qué está haciendo la IA ahora mismo, sin salir de [opencode](https://
 
 Necesitas **opencode 2.x** (no funciona con opencode 1.x).
 
-1. Descarga **`opencode-panel.zip`** de la [última versión](https://github.com/AndreuFons44/opencode-panel/releases/latest).
+1. Descarga **`opencode-panel.zip`** de la [última versión](https://github.com/AndreuFons44/opencode-panel-plugin/releases/latest).
    Solo lleva lo que necesita el plugin: no hace falta bajarse el repositorio.
 2. Descomprímelo dentro de la carpeta de plugins de opencode, para que quede así:
    ```
