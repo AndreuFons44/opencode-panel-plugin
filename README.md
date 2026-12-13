@@ -8,7 +8,7 @@ Claude y qué está haciendo la IA ahora mismo, sin salir de [opencode](https://
 ## Qué te enseña
 
 - 🧠 **Modelo y contexto**: barra y desglose por categorías, al estilo de `/context` de Claude Code.
-- ⏱️ **Límites de Claude**: ventanas de 5 h y semanal, y cuándo se reinician.
+- ⏱️ **Límites de uso**: ventanas de 5 h y semanal, y cuándo se reinician (por ahora, de la suscripción de Claude).
 - 📊 **Consumo y velocidad**: tokens, acierto de caché, tok/s e historial de turnos.
 - 🔧 **Herramientas, MCP y skills** usados en la sesión.
 - 🔄 **En segundo plano y Tareas**: subagentes, comandos y la lista de tareas del modelo.

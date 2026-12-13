@@ -96,6 +96,6 @@ hacerse una lista y salga la sección **Tareas**, añade a `~/.config/opencode/o
 | --- | --- |
 | `opencode2 plugin list` no enseña `usage-hud` | Que la ruta sea `plugins/usage-hud/package.json` y no `plugins/usage-hud/usage-hud/package.json` (pasa si descomprimes dentro de una carpeta que ya se llama así). |
 | No sale el panel | Que uses `opencode2` (2.x) y no `opencode` 1.x. |
-| No sale **Límites de Claude** | Solo aparece con modelos de la suscripción de Claude (Claude Agent). Con otros proveedores o modelos locales se oculta sola. |
+| No sale **Límites de uso** | Por ahora solo aparece con modelos de la suscripción de Claude (Claude Agent). Con otros proveedores o modelos locales se oculta sola. |
 | No sale **Tareas** | Activa `todowrite` (ver arriba) y pide al modelo que se haga una lista. |
 | Una sección ha desaparecido | Puede estar apagada: `/hud-settings` › Secciones y orden. `ctrl+r` en la primera pantalla lo restablece todo. |

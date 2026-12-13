@@ -6,7 +6,7 @@ El panel va en la barra lateral derecha de cada sesión. De arriba abajo, por gr
 
 1. **Con qué se trabaja**: cabecera, modelo y contexto.
 2. **Qué se ha usado en la sesión**: herramientas, MCP y skills.
-3. **Cuánto se gasta**: límites de Claude, consumo, velocidad e historial.
+3. **Cuánto se gasta**: límites de uso, consumo, velocidad e historial.
 4. **Qué está pasando ahora**: en segundo plano y tareas.
 
 Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar. El orden y cuáles se ven se
@@ -58,9 +58,10 @@ qué funciones.
 
 Las skills que se han activado en la sesión.
 
-## Límites de Claude *(si aplica)*
+## Límites de uso *(si aplica)*
 
-Solo con modelos de la suscripción de Claude. Las ventanas de **5 h** y **semanal**: el % usado,
+Los límites de uso del proveedor. Por ahora solo los da la suscripción de Claude (Claude Agent), así
+que la sección solo sale con esos modelos. Las ventanas de **5 h** y **semanal**: el % usado,
 una barra y cuándo se reinician. «hace 5s» arriba a la derecha dice lo reciente que es el dato: se
 actualiza con cada respuesta de Claude, sin llamadas ni credenciales extra.
 

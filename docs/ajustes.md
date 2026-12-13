@@ -68,7 +68,7 @@ En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha ma
 | --- | --- |
 | Uso en la sesión | veces y funciones · solo veces · oculto (solo el estado) |
 
-### Límites de Claude
+### Límites de uso
 
 | Opción | Valores |
 | --- | --- |
