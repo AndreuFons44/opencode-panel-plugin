@@ -152,7 +152,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
     // Límites: lo guardado en disco + lo que traigan los mensajes de esta sesión y sus subagentes
     const samples: LimitSample[] = Object.values(limitsStore.stored()).filter((s): s is LimitSample => !!s)
     if (sessionID)
-      for (const id of new Set([sessionID, ...ctx.data.session.family(sessionID)]))
+      for (const id of new Set([sessionID, ...safe(() => ctx.data.session.family(sessionID), [] as string[])]))
         for (const m of id === sessionID ? list : messages(id)) {
           const info = m.type === "assistant" ? rateLimitIn(m.native) : undefined
           if (info) samples.push({ at: m.time.completed ?? m.time.created, info, providerID: m.model?.providerID })
@@ -167,12 +167,16 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       mcpServers.map((s) => s.name),
     )
     const usage = sessionID ? contextUsage.get(sessionID) : undefined
+    // opencode mide el desglose con el modelo de la última respuesta. Si se ha elegido otro y aún no ha
+    // respondido, el límite es el del elegido; su punto de compactación no se sabe hasta que responda.
+    const other = !!selected && !!lastModel && (selected.providerID !== lastModel.providerID || selected.modelID !== lastModel.id)
+    const otherLimit = other && model?.limit.context ? model.limit.context : undefined
     const breakdown = usage
       ? {
           used: usage.measured,
-          limit: usage.limit,
-          reserve: reserveOf(usage),
-          trigger: usage.compactionTrigger,
+          limit: otherLimit ?? usage.limit,
+          reserve: otherLimit ? 0 : reserveOf(usage),
+          trigger: otherLimit ? undefined : usage.compactionTrigger,
           estimated: usage.estimated,
           categories: categoriesOf(
             usage,
@@ -200,7 +204,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
             )
           : [],
         finished: sessionID
-          ? jobsStore.finished(new Set([sessionID, ...ctx.data.session.family(sessionID)])).map((f) =>
+          ? jobsStore.finished(new Set([sessionID, ...safe(() => ctx.data.session.family(sessionID), [] as string[])])).map((f) =>
               f.job.kind === "shell" && failed.has(f.job.id)
                 ? { ...f, job: { ...f.job, status: "error" } }
                 : f.job.kind === "subagent" && f.job.childSessionID

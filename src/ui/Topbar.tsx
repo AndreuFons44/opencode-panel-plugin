@@ -7,6 +7,7 @@ import type { BoxRenderable, RGBA } from "@opentui/core"
 import { useTerminalDimensions } from "@opentui/solid"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
 import { usedPct } from "../lib/context-buckets"
+import { fresh } from "../lib/limits"
 import {
   barColors,
   fitPieces,
@@ -201,7 +202,7 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       effort: s().effort,
       used: used(),
       limit: limit(),
-      five: s().limits.applies ? s().limits.five?.pct : undefined,
+      five: s().limits.applies ? fresh(s().limits.five, now())?.pct : undefined,
       tool: s().tools.running?.name,
       turn,
     }

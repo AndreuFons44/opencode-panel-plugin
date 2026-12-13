@@ -74,3 +74,9 @@ describe("skillsUsed", () => {
     assert.deepEqual(skillsUsed([assistant(part("skill", "error", { id: "x" }))]), [])
   })
 })
+
+test("mcpToolOf: herramientas propias y servidores de nombre parecido", () => {
+  assert.equal(mcpToolOf("web_fetch", ["web"]), undefined)
+  assert.deepEqual(mcpToolOf("mem_store_search", ["mem", "mem_store"]), ["mem_store", "search"])
+  assert.deepEqual(mcpToolOf("mem_search", ["mem", "mem_store"]), ["mem", "search"])
+})

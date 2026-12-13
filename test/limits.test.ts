@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { latestByWindow, rateLimitIn, splitWindows, toWindow, windowBarPct, windowKeyOf, windowText } from "../src/lib/limits.ts"
+import { fresh, latestByWindow, rateLimitIn, splitWindows, toWindow, windowBarPct, windowKeyOf, windowText } from "../src/lib/limits.ts"
 
 describe("rateLimitIn", () => {
   test("encuentra el límite en cualquiera de los sitios donde lo guarda el proveedor", () => {
@@ -95,4 +95,15 @@ test("texto y barra de cada ventana", () => {
   assert.equal(windowBarPct({ ...base, pct: 98, rejected: true }), 100)
   assert.equal(windowBarPct({ ...base, pct: 45 }), 45)
   assert.equal(windowBarPct({ ...base }), 0)
+})
+
+describe("fresh: la ventana vista ahora", () => {
+  const w = { pct: 24, resetsAt: 2_000, rejected: false, warning: true, overage: false }
+  test("antes del reinicio, igual", () => assert.deepEqual(fresh(w, 1_999), w))
+  test("pasado el reinicio sin datos nuevos, a cero y sin hora", () =>
+    assert.deepEqual(fresh(w, 2_000), { pct: 0, resetsAt: undefined, rejected: false, warning: false, overage: false }))
+  test("sin ventana o sin hora de reinicio, igual", () => {
+    assert.equal(fresh(undefined, 5), undefined)
+    assert.deepEqual(fresh({ ...w, resetsAt: undefined }, 9_999), { ...w, resetsAt: undefined })
+  })
 })

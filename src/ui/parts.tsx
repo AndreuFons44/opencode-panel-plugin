@@ -2,7 +2,7 @@
 // Piezas comunes del panel: título de sección, fila etiqueta/valor y barra de progreso.
 
 import type { Plugin } from "@opencode/plugin/tui"
-import { For, Show } from "solid-js"
+import { createSignal, For, Show } from "solid-js"
 import { fit, progress } from "../lib/format"
 import type { Piece } from "../lib/jobs"
 import type { Settings } from "../data/settings-store"
@@ -22,6 +22,16 @@ export const theme = (): Theme => current!.theme
 export const pluginContext = (): Plugin.Context => current!
 /** Los ajustes del panel */
 export const settings = (): Settings => currentSettings!
+
+// Reloj común del panel (1 s): lo que enseña tiempo ("hace 3m", "se reinicia en…") lo lee para
+// no quedarse parado cuando opencode no cambia nada (en reposo el panel no se vuelve a pintar solo)
+const [clock, setClock] = createSignal(Date.now())
+export const now = clock
+/** Pone en marcha el reloj; devuelve cómo pararlo */
+export const startClock = () => {
+  const timer = setInterval(() => setClock(Date.now()), 1000)
+  return () => clearInterval(timer)
+}
 
 /** Título de sección con un dato opcional a la derecha */
 export const Title = (props: { label: string; right?: string; rightColor?: Color }) => (

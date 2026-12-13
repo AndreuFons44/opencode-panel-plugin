@@ -4,6 +4,7 @@ import {
   finishedText,
   hiddenDoneText,
   hiddenPendingText,
+  hiddenText,
   todoBar,
   todoList,
   todosTitle,
@@ -151,5 +152,19 @@ describe("lo que pinta la sección Tareas", () => {
     assert.equal(hiddenDoneText(1), "✓ 1 hecha más")
     assert.equal(hiddenDoneText(6), "✓ 6 hechas más")
     assert.equal(hiddenPendingText(2), "○ 2 pendientes más")
+  })
+})
+
+describe("hiddenText: lo oculto se nombra por lo que es", () => {
+  const t = (status: Todo["status"]) => ({ content: status, status })
+  test("todas hechas, todas pendientes o mezcladas", () => {
+    assert.equal(hiddenText([t("completed"), t("completed")]), "✓ 2 hechas más")
+    assert.equal(hiddenText([t("pending")]), "○ 1 pendiente más")
+    assert.equal(hiddenText([t("pending"), t("completed"), t("cancelled")]), "… 3 más")
+  })
+  test("el modelo marca las del final antes que las del medio: no salen como pendientes", () => {
+    const list = (["completed", "in_progress", "pending", "pending", "pending", "completed", "completed", "completed"] as const).map(t)
+    const v = visibleTodos(list)
+    assert.equal(hiddenText(list.slice(list.length - v.hiddenPending)), "✓ 3 hechas más")
   })
 })

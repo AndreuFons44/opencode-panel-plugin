@@ -7,8 +7,7 @@
 import { createSignal, For, onCleanup } from "solid-js"
 import {
   finishedText,
-  hiddenDoneText,
-  hiddenPendingText,
+  hiddenText,
   todoBar,
   todosTitle,
   todosVisible,
@@ -106,12 +105,12 @@ export const Todos = (props: { s: Snapshot }) => {
           ) : (
             <box flexDirection="column">
               {view().hiddenDone ? (
-                <text fg={theme().text.faint}>{`  ${hiddenDoneText(view().hiddenDone)}`}</text>
+                <text fg={theme().text.faint}>{`  ${hiddenText(l()!.todos.slice(0, view().hiddenDone))}`}</text>
               ) : null}
               <For each={view().shown}>{(todo) => <TodoLine todo={todo} />}</For>
               {view().hiddenPending ? (
                 <text fg={theme().text.faint}>
-                  {`  ${hiddenPendingText(view().hiddenPending)}`}
+                  {`  ${hiddenText(l()!.todos.slice(l()!.todos.length - view().hiddenPending))}`}
                 </text>
               ) : null}
             </box>

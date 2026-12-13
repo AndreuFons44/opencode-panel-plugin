@@ -64,7 +64,9 @@ const hostOf = (url?: string) => {
 export function companyOf(h: CompanyHints): Company {
   // Local: el proveedor es un motor local conocido, o su URL apunta a esta máquina
   // y el proveedor no es de una marca conocida (un proxy local que sirve Claude sigue siendo Claude).
-  const providerText = [h.providerID, h.providerName, h.providerPackage].filter(Boolean).join(" ")
+  // "@ai-sdk/openai-compatible" es solo el formato de la API, no la marca: lo usan OpenCode, proxies y motores locales
+  const pkg = h.providerPackage?.replace(/openai-compatible/i, "")
+  const providerText = [h.providerID, h.providerName, pkg].filter(Boolean).join(" ")
   const runtime = LOCAL_RUNTIMES.find(([re]) => re.test(providerText))?.[1]
   const host = hostOf(h.baseURL)
   const providerBrand = BRANDS.find((b) => b.match.test(providerText))
