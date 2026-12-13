@@ -33,7 +33,7 @@ directas a su pantalla. No distingue acentos y busca por palabras.
 
 ## Secciones y orden
 
-Todas las secciones salen, también las apagadas: `[✓]` se ve, `[ ]` no. Espacio para encender o
+Todas las secciones salen, también las apagadas: `[✓]` visible, `[ ]` oculta. Espacio para encender o
 apagar, shift+↑↓ para cambiar el orden. Ver [qué enseña cada sección](secciones.md).
 
 ## Opciones de cada sección
@@ -45,10 +45,10 @@ De serie, el primer valor de cada lista.
 | Opción | Valores |
 | --- | --- |
 | Barra | normal · mediana · fina · sin barra |
-| Desglose | se ve · oculto |
+| Desglose | visible · oculto |
 | Detalle | oculto · desplegable · siempre abierto |
-| Libre y reserva | se ven · ocultas |
-| Nota de compactación | se ve · oculta |
+| Libre y reserva | visibles · ocultas |
+| Nota de compactación | visible · oculta |
 
 **Barra**
 

@@ -47,7 +47,7 @@ Escribe **`/hud-settings`** en opencode. Los cambios se ven al momento y se guar
 | ver qué hay dentro de cada categoría del contexto | Contexto › Detalle › desplegable |
 | ocultar o reordenar secciones | Secciones y orden (espacio para ocultar, shift+↑↓ para mover) |
 | quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar |
-| ver el modo (Build, Plan…) en la barra | Barra de conversación › Modo › se ve |
+| ver el modo (Build, Plan…) en la barra | Barra de conversación › Modo › visible |
 
 Todas las opciones, con capturas de cómo queda cada una: [docs/ajustes.md](docs/ajustes.md).
 

@@ -41,11 +41,11 @@ En `/hud-settings` › Barra de conversación. De serie, el primer valor.
 | --- | --- |
 | Mostrar | sí · no |
 | Fondo | al trabajar · siempre · nunca |
-| Repetidos de opencode | ocultos · se ven |
-| Modo | oculto · se ve (Build, Plan… delante del modelo, con el color del modo) |
-| Proveedor | se ve · oculto |
-| Esfuerzo | se ve · oculto |
-| Límite de 5 h | se ve · oculto (solo con la suscripción de Claude) |
+| Repetidos de opencode | ocultos · visibles |
+| Modo | oculto · visible (Build, Plan… delante del modelo, con el color del modo) |
+| Proveedor | visible · oculto |
+| Esfuerzo | visible · oculto |
+| Límite de 5 h | visible · oculto (solo con la suscripción de Claude) |
 | Aviso al cambiar de modo | pestaña de color · etiqueta encima · barra de color · no |
 | Al acabar | solo el tiempo · con tok/s · con tokens (total escrito en el turno) · no |
 
