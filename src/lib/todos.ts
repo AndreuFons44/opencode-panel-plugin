@@ -143,3 +143,13 @@ export const finishedText = (l: TodoList, now: number) =>
 /** "✓ 6 hechas más" / "○ 2 pendientes más" */
 export const hiddenDoneText = (n: number) => `✓ ${plural(n, "hecha", "hechas")} más`
 export const hiddenPendingText = (n: number) => `○ ${plural(n, "pendiente", "pendientes")} más`
+
+/**
+ * Resumen de unas tareas ocultas según lo que son: "✓ N hechas más" si todas están hechas,
+ * "○ N pendientes más" si todas pendientes, y "N más" si se mezclan (el modelo no siempre va en orden).
+ */
+export function hiddenText(todos: readonly Todo[]): string {
+  if (todos.every((t) => t.status === "completed")) return hiddenDoneText(todos.length)
+  if (todos.every((t) => t.status === "pending")) return hiddenPendingText(todos.length)
+  return `… ${todos.length} más`
+}

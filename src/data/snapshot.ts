@@ -152,7 +152,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
     // Límites: lo guardado en disco + lo que traigan los mensajes de esta sesión y sus subagentes
     const samples: LimitSample[] = Object.values(limitsStore.stored()).filter((s): s is LimitSample => !!s)
     if (sessionID)
-      for (const id of new Set([sessionID, ...ctx.data.session.family(sessionID)]))
+      for (const id of new Set([sessionID, ...safe(() => ctx.data.session.family(sessionID), [] as string[])]))
         for (const m of id === sessionID ? list : messages(id)) {
           const info = m.type === "assistant" ? rateLimitIn(m.native) : undefined
           if (info) samples.push({ at: m.time.completed ?? m.time.created, info, providerID: m.model?.providerID })
@@ -166,7 +166,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       list as unknown as ToolMsg[],
       mcpServers.map((s) => s.name),
     )
-    const usage = sessionID ? contextUsage.get(sessionID) : undefined
+    const usage = sessionID ? contextUsage.get(sessionID, ref ? `${ref.providerID}/${ref.modelID}` : undefined) : undefined
     const breakdown = usage
       ? {
           used: usage.measured,
@@ -200,7 +200,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
             )
           : [],
         finished: sessionID
-          ? jobsStore.finished(new Set([sessionID, ...ctx.data.session.family(sessionID)])).map((f) =>
+          ? jobsStore.finished(new Set([sessionID, ...safe(() => ctx.data.session.family(sessionID), [] as string[])])).map((f) =>
               f.job.kind === "shell" && failed.has(f.job.id)
                 ? { ...f, job: { ...f.job, status: "error" } }
                 : f.job.kind === "subagent" && f.job.childSessionID

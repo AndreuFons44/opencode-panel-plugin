@@ -66,6 +66,13 @@ export function toWindow(info: RawLimit | undefined, now = Date.now()): Window |
 }
 
 /**
+ * La misma ventana vista ahora: si su reinicio ya pasó, empieza de cero. El dato se calcula cuando
+ * opencode cambia algo; en reposo puede pasar la hora de reinicio sin que llegue nada nuevo.
+ */
+export const fresh = (w: Window | undefined, now = Date.now()): Window | undefined =>
+  w?.resetsAt !== undefined && w.resetsAt <= now ? { pct: 0, resetsAt: undefined, rejected: false, warning: false, overage: false } : w
+
+/**
  * Las versiones nuevas del SDK mandan todas las ventanas juntas en `unifiedWindows`
  * ({ five_hour: {utilization, resetsAt, status}, seven_day: {…} }): se separan en una muestra por ventana.
  */

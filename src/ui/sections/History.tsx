@@ -5,7 +5,7 @@ import { For } from "solid-js"
 import { ago, plural, sparkline, tokens } from "../../lib/format"
 import { turnSpeed, type Turn } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
-import { Note, Title, theme } from "../parts"
+import { Note, Title, now, theme } from "../parts"
 import { HISTORY_ROWS, WIDTH } from "../style"
 
 export const History = (props: { s: Snapshot }) => {
@@ -15,7 +15,7 @@ export const History = (props: { s: Snapshot }) => {
   // "84 tok/s" como en el resto del panel; si la fila no cabe en el ancho, "84t/s"
   const rowLeft = (t: Turn) => `${`#${t.index}`.padEnd(4)} ↑${tokens(t.input).padEnd(5)} ↓${tokens(t.output)}`
   const rowRight = (t: Turn) => {
-    const when = ago(t.end ?? t.start)
+    const when = ago(t.end ?? t.start, now())
     const v = turnSpeed(t)
     if (!v) return when
     const long = `${v.toFixed(0)} tok/s ${when}`

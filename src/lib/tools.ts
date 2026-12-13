@@ -30,11 +30,21 @@ export type ToolUsage = {
   running?: { name: string; since: number }
 }
 
+/** Herramientas propias de opencode (no se cuentan como MCP aunque su nombre lo parezca) */
+const BUILTIN = new Set([
+  "bash", "read", "write", "edit", "multiedit", "patch", "apply_patch", "glob", "grep", "list", "ls",
+  "webfetch", "web_fetch", "websearch", "web_search", "codesearch", "todowrite", "todoread", "task",
+  "skill", "execute", "lsp", "invalid", "batch", "question",
+])
+
 const isTool = (p: { type: string }): p is ToolPart => p.type === "tool"
 
 /** Si el nombre es de una herramienta de MCP, devuelve [servidor, herramienta] */
 export function mcpToolOf(name: string, servers: readonly string[]): [string, string] | undefined {
-  for (const server of servers) {
+  // Una herramienta propia de opencode nunca es de MCP, aunque empiece como un servidor (web_fetch y "web")
+  if (BUILTIN.has(name)) return undefined
+  // El nombre más largo primero: con "mem" y "mem_store", mem_store_search es de mem_store
+  for (const server of [...servers].sort((a, b) => b.length - a.length)) {
     for (const prefix of [`mcp__${server}__`, `${server}__`, `${server}_`]) {
       if (name.startsWith(prefix) && name.length > prefix.length) return [server, name.slice(prefix.length)]
     }

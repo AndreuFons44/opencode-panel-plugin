@@ -170,3 +170,18 @@ describe("fit: que todo quepa en una fila", () => {
     assert.equal(fit("General", 10, "x".repeat(20)), "G…")
   })
 })
+
+describe("cambios de unidad sin «1000k» ni «60m»", () => {
+  test("tokens: justo antes del millón ya es 1M", () => {
+    assert.equal(tokens(999_499), "999k")
+    assert.equal(tokens(999_500), "1M")
+    assert.equal(tokens(999_999), "1M")
+  })
+  test("ago: la unidad se elige con el valor redondeado", () => {
+    const now = 1_000_000_000
+    assert.equal(ago(now - 59 * 60_000 - 40_000, now), "1h")
+    assert.equal(ago(now - (23 * 60 + 50) * 60_000, now), "1d")
+    assert.equal(ago(now - 59_600, now), "1m")
+    assert.equal(ago(now - 29 * 60_000, now), "29m")
+  })
+})

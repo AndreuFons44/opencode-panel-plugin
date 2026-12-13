@@ -3,7 +3,8 @@
 /** 1234 → "1.2k", 2_000_000 → "2M" */
 export const tokens = (value?: number): string => {
   const v = value ?? 0
-  if (v >= 1_000_000) return `${trim(v / 1_000_000)}M`
+  // Desde 999 500 los miles redondearían a "1000k": ya es "1M"
+  if (v >= 999_500) return `${trim(v / 1_000_000)}M`
   if (v >= 1_000) return `${trim(v / 1_000)}k`
   return String(Math.round(v))
 }
@@ -15,10 +16,13 @@ export const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.m
 
 /** Tiempo transcurrido: "12s", "5m", "3h", "2d" */
 export const ago = (ms: number, now = Date.now()): string => {
+  // Cada unidad se decide con el valor ya redondeado: 59m 40s es "1h", no "60m"
   const s = Math.max(0, Math.round((now - ms) / 1000))
   if (s < 60) return `${s}s`
-  if (s < 3600) return `${Math.round(s / 60)}m`
-  if (s < 86400) return `${Math.round(s / 3600)}h`
+  const m = Math.round(s / 60)
+  if (m < 60) return `${m}m`
+  const h = Math.round(s / 3600)
+  if (h < 24) return `${h}h`
   return `${Math.round(s / 86400)}d`
 }
 

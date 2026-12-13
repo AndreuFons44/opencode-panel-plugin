@@ -15,9 +15,12 @@ export function createLimitsStore(ctx: Ctx) {
     const next = latestByWindow([...Object.values(stored).filter((s): s is LimitSample => !!s), sample])
     const changed = (Object.keys(next) as WindowKey[]).filter((k) => next[k] !== stored[k])
     if (!changed.length) return
-    void setStored((draft) => {
-      for (const k of changed) draft[k] = JSON.parse(JSON.stringify(next[k]))
-    })
+    // Si no se puede guardar en disco, el dato sigue en memoria: no hace falta avisar
+    Promise.resolve(
+      setStored((draft) => {
+        for (const k of changed) draft[k] = JSON.parse(JSON.stringify(next[k]))
+      }),
+    ).catch(() => {})
   }
 
   // Cada paso del asistente (también los que fallan por llegar al tope) trae el rate limit en `native`

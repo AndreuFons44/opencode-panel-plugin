@@ -16,7 +16,7 @@ import { createSettings } from "./data/settings-store"
 import { createSnapshot } from "./data/snapshot"
 import { Panel } from "./ui/Panel"
 import { openMenu } from "./ui/menu/Menu"
-import { bindContext, settings } from "./ui/parts"
+import { bindContext, settings, startClock } from "./ui/parts"
 import { Topbar } from "./ui/Topbar"
 import { Show } from "solid-js"
 
@@ -25,6 +25,7 @@ const plugin: Plugin.Definition = {
   setup(ctx) {
     try {
       bindContext(ctx, createSettings(ctx))
+      const stopClock = startClock()
 
       // Menú de ajustes: /hud-settings o desde la paleta de comandos
       // mode "global": sin esto opencode deja el comando solo en el modo base y en otros no sale en /
@@ -63,6 +64,7 @@ const plugin: Plugin.Definition = {
       })
 
       return () => {
+        stopClock()
         disposeSlot()
         disposeTopbar()
         limits.dispose()

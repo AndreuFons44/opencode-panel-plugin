@@ -2,9 +2,9 @@
 // Límites de la suscripción de Claude, como /usage de Claude Code: % usado, barra y hora de reinicio.
 
 import { ago, until } from "../../lib/format"
-import { windowBarPct, windowText, type Window } from "../../lib/limits"
+import { fresh, windowBarPct, windowText, type Window } from "../../lib/limits"
 import type { Snapshot } from "../../data/snapshot"
-import { Bar, Note, Row, Title, settings, theme, type BarStyle } from "../parts"
+import { Bar, Note, Row, Title, now, settings, theme, type BarStyle } from "../parts"
 import { levelColor } from "../style"
 
 /** Grosor de la barra (menú HUD settings → Límites de Claude) */
@@ -19,17 +19,18 @@ const WindowView = (props: { label: string; w?: Window }) => {
       {props.w?.pct !== undefined && barStyle() !== "hidden" ? (
         <Bar pct={windowBarPct(props.w)} color={color()} style={barStyle() as BarStyle} />
       ) : null}
-      {props.w?.resetsAt ? <Note>{`se reinicia ${until(props.w.resetsAt)}`}</Note> : null}
+      {props.w?.resetsAt ? <Note>{`se reinicia ${until(props.w.resetsAt, now())}`}</Note> : null}
     </box>
   )
 }
 
 export const Limits = (props: { s: Snapshot }) => {
-  const l = () => props.s.limits
+  // Con el reloj: si la ventana se reinicia en reposo, vuelve a 0 sin esperar a otra respuesta
+  const l = () => ({ ...props.s.limits, five: fresh(props.s.limits.five, now()), week: fresh(props.s.limits.week, now()) })
   const overage = () => l().five?.overage || l().week?.overage
   return (
     <box flexDirection="column">
-      <Title label="Límites de Claude" right={l().at ? `hace ${ago(l().at!)}` : undefined} />
+      <Title label="Límites de Claude" right={l().at ? `hace ${ago(l().at!, now())}` : undefined} />
       {!l().five && !l().week ? (
         <Note>Sin datos todavía: llegan con cada respuesta de Claude</Note>
       ) : (
