@@ -10,6 +10,9 @@ npm test           # tests de la lógica (src/lib)
 npm run typecheck  # comprueba los tipos del plugin y de los tests
 ```
 
+En cada PR y en cada push a `main`, el workflow `.github/workflows/comprobar.yml` pasa los tests y el
+typecheck en GitHub: la PR sale en verde o en rojo. Solo se fusiona en verde.
+
 Los tests están en `test/`, uno por módulo de `src/lib/`, y prueban las funciones puras (formato,
 límites, contexto, herramientas, MCP, segundo plano, tareas, ajustes, menú y barra). Usan el ejecutor
 de tests de Node, que corre TypeScript directamente: hace falta **Node 22.18 o superior** y ningún
@@ -75,9 +78,12 @@ prefijos y el valor, deja un espacio y pone `…` si no cabe.
 Al subir un tag `vX.Y.Z`, el workflow `.github/workflows/release.yml` crea la versión en GitHub y le
 adjunta `opencode-panel.zip`, con solo `package.json` y `src/` dentro de una carpeta `opencode-panel/`.
 
+Antes, sube el número en `package.json` (y `package-lock.json`) con `npm version X.Y.Z
+--no-git-tag-version` y fusiónalo. El workflow vuelve a pasar los tests y, si fallan, no publica nada;
+las notas de la versión salen solas de las PR fusionadas.
+
 ```bash
 git tag v0.2.0
 git push origin v0.2.0
 ```
 
-Antes, sube la versión en `package.json` y apunta los cambios en la descripción de la versión.
