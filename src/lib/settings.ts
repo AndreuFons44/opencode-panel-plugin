@@ -97,7 +97,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
   { id: "skills", title: "Skills", on: true, options: [] },
   {
     id: "limits",
-    title: "Límites de Claude",
+    title: "Límites de uso",
     on: true,
     options: [opt("Barra", "bar", "Barra", "Grosor de la barra de cada límite", BAR_VALUES, "normal")],
   },

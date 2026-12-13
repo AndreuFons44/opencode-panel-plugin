@@ -1,5 +1,6 @@
 /** @jsxImportSource @opentui/solid */
-// Límites de la suscripción de Claude, como /usage de Claude Code: % usado, barra y hora de reinicio.
+// Límites de uso del proveedor, como /usage de Claude Code: % usado, barra y hora de reinicio.
+// Por ahora solo los da la suscripción de Claude (Claude Agent); el nombre es general para cuando haya más.
 
 import { ago, until } from "../../lib/format"
 import { fresh, windowBarPct, windowText, type Window } from "../../lib/limits"
@@ -7,7 +8,7 @@ import type { Snapshot } from "../../data/snapshot"
 import { Bar, Note, Row, Title, now, settings, theme, type BarStyle } from "../parts"
 import { levelColor } from "../style"
 
-/** Grosor de la barra (menú HUD settings → Límites de Claude) */
+/** Grosor de la barra (menú HUD settings → Límites de uso) */
 const barStyle = () => settings().current().values.limits.bar
 
 const WindowView = (props: { label: string; w?: Window }) => {
@@ -30,7 +31,7 @@ export const Limits = (props: { s: Snapshot }) => {
   const overage = () => l().five?.overage || l().week?.overage
   return (
     <box flexDirection="column">
-      <Title label="Límites de Claude" right={l().at ? `hace ${ago(l().at!, now())}` : undefined} />
+      <Title label="Límites de uso" right={l().at ? `hace ${ago(l().at!, now())}` : undefined} />
       {!l().five && !l().week ? (
         <Note>Sin datos todavía: llegan con cada respuesta de Claude</Note>
       ) : (
