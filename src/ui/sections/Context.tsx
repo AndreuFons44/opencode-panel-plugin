@@ -32,7 +32,9 @@ const Legend = (props: {
   arrow?: string
   onToggle?: () => void
   onMore?: () => void
-}) => (
+}) => {
+  const right = () => `${tokens(props.value).padStart(5)} ${share(props.value, props.limit).padStart(5)}`
+  return (
   <box flexDirection="column">
     <box flexDirection="row" justifyContent="space-between" onMouseUp={() => props.onToggle?.()}>
       <text>
@@ -40,11 +42,11 @@ const Legend = (props: {
         {props.arrow ? (
           <span style={{ fg: props.arrow === "▾" ? theme().text.feedback.info.base : theme().text.faint }}>{`${props.arrow} `}</span>
         ) : null}
-        <span style={{ fg: theme().text.muted }}>{props.label}</span>
+        {/* Recortada para que nunca baje de línea junto a los tokens y el %. Las filas llegan una
+            columna más allá que la barra (WIDTH), así que «▸ Archivos de memoria» aún cabe entera */}
+        <span style={{ fg: theme().text.muted }}>{fit(props.label, WIDTH + 1, "■ ", props.arrow ? "▸ " : "", right())}</span>
       </text>
-      <text fg={theme().text.muted}>
-        {tokens(props.value).padStart(5)} {share(props.value, props.limit).padStart(5)}
-      </text>
+      <text fg={theme().text.muted}>{right()}</text>
     </box>
     <For each={props.details ?? []}>
       {(d) => (
@@ -57,7 +59,8 @@ const Legend = (props: {
       )}
     </For>
   </box>
-)
+  )
+}
 
 export const Context = (props: { s: Snapshot }) => {
   const b = () => props.s.breakdown
@@ -122,7 +125,7 @@ export const Context = (props: { s: Snapshot }) => {
           {limit() && opts().free === "shown" ? (
             <box flexDirection="column">
               <Legend color={theme().background.raised.high} label="Espacio libre" value={bar().freeTokens} limit={limit()} />
-              {reserve() ? <Legend color={theme().text.faint} label="Reserva para autocompactar" value={reserve()} limit={limit()} /> : null}
+              {reserve() ? <Legend color={theme().text.faint} label="Reserva compactación" value={reserve()} limit={limit()} /> : null}
             </box>
           ) : null}
         </box>
