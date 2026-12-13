@@ -1,9 +1,9 @@
-// Lo que enseña cada pantalla del menú /hud-settings, a partir de los ajustes. Sin opencode: se puede probar.
+// Lo que enseña cada pantalla del menú /panel-settings, a partir de los ajustes. Sin opencode: se puede probar.
 //
-//   HUD settings                     → Panel: Secciones y orden · Secciones: una entrada por sección
-//   HUD settings › Contexto          → Sección: Mostrar sección · y cada opción, bajo su cabecera
+//   Panel settings                     → Panel: Secciones y orden · Secciones: una entrada por sección
+//   Panel settings › Contexto          → Sección: Mostrar sección · y cada opción, bajo su cabecera
 //   Contexto › Barra                 → los valores posibles
-//   HUD settings › Secciones y orden → [✓]/[ ] cada sección, para encender, apagar y mover
+//   Panel settings › Secciones y orden → [✓]/[ ] cada sección, para encender, apagar y mover
 //
 // El buscador filtra la pantalla actual; en la primera busca en todo (secciones y opciones).
 
@@ -21,8 +21,8 @@ import {
 /** Clave de la pseudo-opción "Mostrar sección" (se guarda como encendido/apagado, no como valor) */
 export const SHOW = "__show"
 
-/** Nombre del menú (y del comando /hud-settings) */
-export const MENU_TITLE = "HUD settings"
+/** Nombre del menú (y del comando /panel-settings) */
+export const MENU_TITLE = "Panel settings"
 
 export type Screen =
   | { kind: "root" }

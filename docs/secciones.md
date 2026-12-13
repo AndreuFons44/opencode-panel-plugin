@@ -10,7 +10,7 @@ El panel va en la barra lateral derecha de cada sesión. De arriba abajo, por gr
 4. **Qué está pasando ahora**: en segundo plano y tareas.
 
 Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar. El orden y cuáles se ven se
-cambian en [`/hud-settings`](ajustes.md).
+cambian en [`/panel-settings`](ajustes.md).
 
 <img src="img/panel-completo.png" alt="el panel completo con todas sus secciones" width="342">
 

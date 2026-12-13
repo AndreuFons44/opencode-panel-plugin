@@ -1,7 +1,7 @@
 /** @jsxImportSource @opentui/solid */
 // Servidores MCP: estado de cada uno (● conectado, ✗ falló, ⚿ pide login, ○ desactivado, ◌ conectando),
 // cuántas veces se ha usado en la sesión y, debajo, las funciones usadas o el error.
-// El uso se puede quitar en el menú HUD settings (MCP → Uso en la sesión).
+// El uso se puede quitar en el menú Panel settings (MCP → Uso en la sesión).
 
 import { For } from "solid-js"
 import { clip, fit } from "../../lib/format"
@@ -18,7 +18,7 @@ const LOOK: Record<McpState, { icon: string; label: string; color: (t: Theme) =>
   pending: { icon: "◌", label: "conectando…", color: (t) => t.text.muted },
 }
 
-/** Uso en la sesión (menú HUD settings → MCP): veces y funciones, solo veces u oculto (solo el estado) */
+/** Uso en la sesión (menú Panel settings → MCP): veces y funciones, solo veces u oculto (solo el estado) */
 const usage = () => settings().current().values.mcp.usage
 
 const Server = (props: { row: McpRow }) => {

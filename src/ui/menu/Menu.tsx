@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
-// Menú HUD settings (/hud-settings): un diálogo de opencode con pantallas que se apilan.
-//   HUD settings → (Secciones y orden | una sección) → (una opción) → elegir valor
+// Menú Panel settings (/panel-settings): un diálogo de opencode con pantallas que se apilan.
+//   Panel settings → (Secciones y orden | una sección) → (una opción) → elegir valor
 // Arriba el título con "esc" a la derecha y un buscador; las filas van bajo su cabecera de grupo
 // y la frase de ayuda sale bajo la fila elegida. Los cambios se ven en el panel al momento y se guardan solos.
 
@@ -107,16 +107,16 @@ const Menu = () => {
     mode: "modal",
     priority: 100,
     commands: [
-      { bind: "up", title: "Arriba", group: "HUD settings", run: () => setSel(sel() - 1) },
-      { bind: "down", title: "Abajo", group: "HUD settings", run: () => setSel(sel() + 1) },
-      { bind: "return", title: "Abrir / elegir", group: "HUD settings", run: () => enter() },
-      { bind: "escape", title: "Volver", group: "HUD settings", run: back },
-      { bind: "right", title: "Siguiente valor", group: "HUD settings", enabled: noQuery, run: () => change(1) },
-      { bind: "left", title: "Valor anterior", group: "HUD settings", enabled: noQuery, run: () => change(-1) },
-      { bind: "space", title: "Ver u ocultar", group: "HUD settings", enabled: onOrder, run: toggle },
-      { bind: "shift+up", title: "Subir", group: "HUD settings", enabled: onOrder, run: () => shift(-1) },
-      { bind: "shift+down", title: "Bajar", group: "HUD settings", enabled: onOrder, run: () => shift(1) },
-      { bind: "ctrl+r", title: "Restablecer", group: "HUD settings", run: reset },
+      { bind: "up", title: "Arriba", group: "Panel settings", run: () => setSel(sel() - 1) },
+      { bind: "down", title: "Abajo", group: "Panel settings", run: () => setSel(sel() + 1) },
+      { bind: "return", title: "Abrir / elegir", group: "Panel settings", run: () => enter() },
+      { bind: "escape", title: "Volver", group: "Panel settings", run: back },
+      { bind: "right", title: "Siguiente valor", group: "Panel settings", enabled: noQuery, run: () => change(1) },
+      { bind: "left", title: "Valor anterior", group: "Panel settings", enabled: noQuery, run: () => change(-1) },
+      { bind: "space", title: "Ver u ocultar", group: "Panel settings", enabled: onOrder, run: toggle },
+      { bind: "shift+up", title: "Subir", group: "Panel settings", enabled: onOrder, run: () => shift(-1) },
+      { bind: "shift+down", title: "Bajar", group: "Panel settings", enabled: onOrder, run: () => shift(1) },
+      { bind: "ctrl+r", title: "Restablecer", group: "Panel settings", run: reset },
     ],
   }))
 

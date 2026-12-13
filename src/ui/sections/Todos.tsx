@@ -2,7 +2,7 @@
 // Tareas: la lista que se hace el modelo con todowrite. Barra de progreso (hechas, en curso,
 // canceladas, pendientes), la tarea en curso resaltada, las hechas y canceladas tachadas.
 // Las listas largas se recortan sin perder de vista la que está en curso (o se despliegan, o van
-// enteras: HUD settings › Tareas › Lista larga); las hechas siguen a la vista de serie. Al terminar todas
+// enteras: Panel settings › Tareas › Lista larga); las hechas siguen a la vista de serie. Al terminar todas
 // queda una línea de resumen durante unos minutos y luego la sección se quita.
 
 import { createSignal, For, onCleanup } from "solid-js"
@@ -39,7 +39,7 @@ const TodoBar = (props: { todos: readonly Todo[]; style: BarStyle }) => {
   )
 }
 
-/** Opciones de la sección (menú HUD settings → Tareas) */
+/** Opciones de la sección (menú Panel settings → Tareas) */
 const opts = () => settings().current().values.todos
 const barStyle = () => opts().bar
 

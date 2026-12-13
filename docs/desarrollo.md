@@ -15,7 +15,7 @@ límites, contexto, herramientas, MCP, segundo plano, tareas, ajustes, menú y b
 de tests de Node, que corre TypeScript directamente: hace falta **Node 22.18 o superior** y ningún
 paquete más.
 
-Para probarlo en opencode, copia `package.json` y `src/` a `~/.config/opencode/plugins/usage-hud/`
+Para probarlo en opencode, copia `package.json` y `src/` a `~/.config/opencode/plugins/opencode-panel/`
 (ver [Instalación desde el código](instalacion.md#instalar-desde-el-código)). No copies
 `node_modules`: opencode pone su propio Solid y OpenTUI.
 
@@ -35,7 +35,7 @@ src/
 │  ├─ mcp.ts            estado y uso de cada servidor MCP
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
 │  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
-│  ├─ menu.ts           lo que enseña cada pantalla del menú /hud-settings
+│  ├─ menu.ts           lo que enseña cada pantalla del menú /panel-settings
 │  ├─ topbar.ts         textos, estados y recorte de la barra de conversación
 │  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
 ├─ data/
@@ -46,7 +46,7 @@ src/
 │  └─ limits-store.ts   guarda en disco el último dato de cada ventana de límites
 └─ ui/
    ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
-   ├─ menu/             menú /hud-settings y diálogo de detalle del contexto
+   ├─ menu/             menú /panel-settings y diálogo de detalle del contexto
    ├─ Topbar.tsx        barra de conversación (hueco "session.composer.top")
    ├─ parts.tsx         Title, Row, Note, Bar
    ├─ style.ts          ancho, colores y umbrales
@@ -56,7 +56,7 @@ src/
 ## Añadir un ajuste
 
 Los ajustes salen de una sola lista, `SECTION_DEFS` en `src/lib/settings.ts`: secciones, orden, si se
-ven de serie y las opciones de cada una. El menú `/hud-settings` se genera a partir de ella, así que
+ven de serie y las opciones de cada una. El menú `/panel-settings` se genera a partir de ella, así que
 para añadir una opción basta con:
 
 1. Añadirla a su sección en `SECTION_DEFS` (grupo, clave, título, ayuda, valores y valor de serie).
@@ -73,7 +73,7 @@ prefijos y el valor, deja un espacio y pone `…` si no cabe.
 ## Publicar una versión
 
 Al subir un tag `vX.Y.Z`, el workflow `.github/workflows/release.yml` crea la versión en GitHub y le
-adjunta `usage-hud.zip`, con solo `package.json` y `src/` dentro de una carpeta `usage-hud/`.
+adjunta `opencode-panel.zip`, con solo `package.json` y `src/` dentro de una carpeta `opencode-panel/`.
 
 ```bash
 git tag v0.2.0

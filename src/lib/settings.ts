@@ -1,12 +1,12 @@
 // Ajustes del panel: qué secciones se ven, en qué orden y las opciones de cada una.
 //
-// Todo sale de una sola lista (SECTION_DEFS). El menú /hud-settings se genera a partir de ella y cada
+// Todo sale de una sola lista (SECTION_DEFS). El menú /panel-settings se genera a partir de ella y cada
 // sección solo lee su valor. Para añadir una opción basta con añadirla aquí.
 //
 // Los valores se buscan por capas, de abajo arriba:
 //   1. los de serie (esta lista)
 //   2. el archivo de configuración (opcional, escrito a mano)
-//   3. lo elegido en /hud-settings (guardado con opencode; manda sobre lo demás)
+//   3. lo elegido en /panel-settings (guardado con opencode; manda sobre lo demás)
 // Lo que no se reconoce (secciones, opciones o valores que ya no existen) se ignora sin romper nada.
 
 import { plural } from "./format.ts"

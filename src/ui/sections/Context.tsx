@@ -2,7 +2,7 @@
 // Contexto al estilo /context de Claude Code: barra █████ con un tramo por categoría
 // (prompt del sistema, herramientas, MCP, memoria, skills, mensajes…), espacio libre y reserva
 // de autocompactación ░, y la leyenda debajo con sus tokens. El detalle └ de cada categoría,
-// la barra y lo demás se ajustan en el menú /hud-settings (lib/settings.ts).
+// la barra y lo demás se ajustan en el menú /panel-settings (lib/settings.ts).
 // "≈" delante del total cuando opencode solo estima el desglose.
 // Si opencode no da el desglose (API experimental), se usa el reparto por tipo de token.
 
@@ -16,7 +16,7 @@ import { CATEGORY_COLORS, CONTEXT_COLORS, WIDTH, levelColor } from "../style"
 
 type Item = { key: string; label: string; value: number; color: string; details?: Detail[]; all?: Detail[]; count?: number }
 
-/** Opciones de la sección (menú /hud-settings → Contexto) */
+/** Opciones de la sección (menú /panel-settings → Contexto) */
 const opts = () => settings().current().values.context
 
 /**

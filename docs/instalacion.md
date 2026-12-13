@@ -11,28 +11,28 @@ No hace falta Node ni instalar nada más: opencode trae lo que el plugin necesit
 
 ## Instalar desde el zip (recomendado)
 
-Cada versión publica **`usage-hud.zip`** en la página de
-[versiones](https://github.com/AndreuFons44/opencode-usage-plugin/releases). Solo lleva lo que usa el
+Cada versión publica **`opencode-panel.zip`** en la página de
+[versiones](https://github.com/AndreuFons44/opencode-panel/releases). Solo lleva lo que usa el
 plugin (`package.json` y `src/`), sin tests, documentación ni nada más del repositorio.
 
-1. Descarga `usage-hud.zip` de la [última versión](https://github.com/AndreuFons44/opencode-usage-plugin/releases/latest).
-2. Descomprímelo en la carpeta de plugins de opencode. El zip ya trae la carpeta `usage-hud`, así que
+1. Descarga `opencode-panel.zip` de la [última versión](https://github.com/AndreuFons44/opencode-panel/releases/latest).
+2. Descomprímelo en la carpeta de plugins de opencode. El zip ya trae la carpeta `opencode-panel`, así que
    debe quedar así:
    ```
    ~/.config/opencode/plugins/
-   └─ usage-hud/
+   └─ opencode-panel/
       ├─ package.json
       └─ src/
    ```
-3. Abre `opencode2`. Con `opencode2 plugin list` debe salir `usage-hud`.
+3. Abre `opencode2`. Con `opencode2 plugin list` debe salir `opencode-panel`.
 
 ### Lo mismo con comandos
 
 **Windows (PowerShell)**
 
 ```powershell
-$zip = "$env:TEMP\usage-hud.zip"
-Invoke-WebRequest https://github.com/AndreuFons44/opencode-usage-plugin/releases/latest/download/usage-hud.zip -OutFile $zip
+$zip = "$env:TEMP\opencode-panel.zip"
+Invoke-WebRequest https://github.com/AndreuFons44/opencode-panel/releases/latest/download/opencode-panel.zip -OutFile $zip
 New-Item -ItemType Directory -Force "$HOME\.config\opencode\plugins" | Out-Null
 Expand-Archive $zip "$HOME\.config\opencode\plugins" -Force
 ```
@@ -40,14 +40,14 @@ Expand-Archive $zip "$HOME\.config\opencode\plugins" -Force
 **macOS / Linux**
 
 ```bash
-curl -fsSL -o /tmp/usage-hud.zip https://github.com/AndreuFons44/opencode-usage-plugin/releases/latest/download/usage-hud.zip
+curl -fsSL -o /tmp/opencode-panel.zip https://github.com/AndreuFons44/opencode-panel/releases/latest/download/opencode-panel.zip
 mkdir -p ~/.config/opencode/plugins
-unzip -o /tmp/usage-hud.zip -d ~/.config/opencode/plugins
+unzip -o /tmp/opencode-panel.zip -d ~/.config/opencode/plugins
 ```
 
 ## Actualizar
 
-Repite la instalación con el zip nuevo: sustituye la carpeta `usage-hud`. Si opencode está abierto,
+Repite la instalación con el zip nuevo: sustituye la carpeta `opencode-panel`. Si opencode está abierto,
 recarga el plugin solo al cambiar los archivos.
 
 Tus ajustes **no** están en esa carpeta: los guarda opencode en su propio almacenamiento, así que se
@@ -56,27 +56,45 @@ conservan al actualizar.
 Para empezar limpio (por si quedaron archivos de una versión anterior), borra antes la carpeta `src`:
 
 ```powershell
-Remove-Item -Recurse -Force "$HOME\.config\opencode\plugins\usage-hud\src"
+Remove-Item -Recurse -Force "$HOME\.config\opencode\plugins\opencode-panel\src"
 ```
+
+## Si venías de usage-hud
+
+El plugin antes se llamaba **usage-hud** (menú «HUD settings», comando `/hud-settings`). Para pasar al
+nombre nuevo sin perder los ajustes:
+
+1. Borra la carpeta `~/.config/opencode/plugins/usage-hud` e instala `opencode-panel` como arriba.
+2. Copia tus ajustes al nombre nuevo. opencode los guarda por el id del plugin, en
+   `~/.local/state/opencode/latest/tui/`:
+
+   ```bash
+   cd ~/.local/state/opencode/latest/tui
+   cp plugin.usage-hud.settings.json plugin.opencode-panel.settings.json
+   cp plugin.usage-hud.claude-limits.json plugin.opencode-panel.claude-limits.json
+   ```
+
+   Si no los copias, el panel arranca con los ajustes de serie y los límites aparecen con la
+   siguiente respuesta de Claude.
 
 ## Desinstalar
 
-Borra la carpeta `~/.config/opencode/plugins/usage-hud` y reinicia opencode.
+Borra la carpeta `~/.config/opencode/plugins/opencode-panel` y reinicia opencode.
 
 ## Instalar desde el código
 
 Si quieres la última versión sin publicar o vas a tocar el código:
 
 ```powershell
-git clone https://github.com/AndreuFons44/opencode-usage-plugin.git
-New-Item -ItemType Directory -Force "$HOME\.config\opencode\plugins\usage-hud"
-Copy-Item -Recurse -Force opencode-usage-plugin\package.json, opencode-usage-plugin\src "$HOME\.config\opencode\plugins\usage-hud\"
+git clone https://github.com/AndreuFons44/opencode-panel.git
+New-Item -ItemType Directory -Force "$HOME\.config\opencode\plugins\opencode-panel"
+Copy-Item -Recurse -Force opencode-panel\package.json, opencode-panel\src "$HOME\.config\opencode\plugins\opencode-panel\"
 ```
 
 ```bash
-git clone https://github.com/AndreuFons44/opencode-usage-plugin.git
-mkdir -p ~/.config/opencode/plugins/usage-hud
-cp -r opencode-usage-plugin/package.json opencode-usage-plugin/src ~/.config/opencode/plugins/usage-hud/
+git clone https://github.com/AndreuFons44/opencode-panel.git
+mkdir -p ~/.config/opencode/plugins/opencode-panel
+cp -r opencode-panel/package.json opencode-panel/src ~/.config/opencode/plugins/opencode-panel/
 ```
 
 No copies `node_modules`: opencode pone su propio Solid y OpenTUI.
@@ -94,8 +112,8 @@ hacerse una lista y salga la sección **Tareas**, añade a `~/.config/opencode/o
 
 | Lo que pasa | Qué mirar |
 | --- | --- |
-| `opencode2 plugin list` no enseña `usage-hud` | Que la ruta sea `plugins/usage-hud/package.json` y no `plugins/usage-hud/usage-hud/package.json` (pasa si descomprimes dentro de una carpeta que ya se llama así). |
+| `opencode2 plugin list` no enseña `opencode-panel` | Que la ruta sea `plugins/opencode-panel/package.json` y no `plugins/opencode-panel/opencode-panel/package.json` (pasa si descomprimes dentro de una carpeta que ya se llama así). |
 | No sale el panel | Que uses `opencode2` (2.x) y no `opencode` 1.x. |
 | No sale **Límites de uso** | Por ahora solo aparece con modelos de la suscripción de Claude (Claude Agent). Con otros proveedores o modelos locales se oculta sola. |
 | No sale **Tareas** | Activa `todowrite` (ver arriba) y pide al modelo que se haga una lista. |
-| Una sección ha desaparecido | Puede estar apagada: `/hud-settings` › Secciones y orden. `ctrl+r` en la primera pantalla lo restablece todo. |
+| Una sección ha desaparecido | Puede estar apagada: `/panel-settings` › Secciones y orden. `ctrl+r` en la primera pantalla lo restablece todo. |

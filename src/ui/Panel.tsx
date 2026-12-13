@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 // El panel completo. Calcula el snapshot una sola vez por cambio y se lo pasa a cada sección.
-// El orden y qué secciones se ven salen de los ajustes (menú /hud-settings).
+// El orden y qué secciones se ven salen de los ajustes (menú /panel-settings).
 
 import { createMemo, For } from "solid-js"
 import type { JSX } from "@opentui/solid"
@@ -27,7 +27,7 @@ type Section = {
 }
 
 // Las secciones por id. El orden y si se ven salen de los ajustes (lib/settings.ts: SECTION_DEFS
-// tiene el orden de serie; el menú /hud-settings deja cambiarlo). `when` decide además si hay algo que enseñar.
+// tiene el orden de serie; el menú /panel-settings deja cambiarlo). `when` decide además si hay algo que enseñar.
 const SECTIONS: Record<string, Section> = {
   model: { id: "model", view: Model },
   context: { id: "context", view: Context },

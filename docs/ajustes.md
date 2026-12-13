@@ -1,8 +1,8 @@
-# Ajustes (`/hud-settings`)
+# Ajustes (`/panel-settings`)
 
 [← Volver al README](../README.md)
 
-Escribe **`/hud-settings`** en opencode, o busca «HUD settings» en la paleta de comandos (`ctrl+p`).
+Escribe **`/panel-settings`** en opencode, o busca «Panel settings» en la paleta de comandos (`ctrl+p`).
 
 <img src="img/ajustes-menu.png" alt="primera pantalla del menú: buscador, Panel, Fuera del panel y Secciones" width="480">
 

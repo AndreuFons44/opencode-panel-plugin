@@ -1,5 +1,5 @@
-# Al subir un tag vX.Y.Z: crea la versión en GitHub y le adjunta usage-hud.zip,
-# con solo lo que necesita el plugin (package.json y src/) dentro de una carpeta usage-hud/.
+# Al subir un tag vX.Y.Z: crea la versión en GitHub y le adjunta opencode-panel.zip,
+# con solo lo que necesita el plugin (package.json y src/) dentro de una carpeta opencode-panel/.
 # Así se instala descomprimiéndolo en ~/.config/opencode/plugins/ sin bajarse el repositorio.
 name: Versión
 
@@ -28,14 +28,14 @@ jobs:
 
       - name: Hacer el zip
         run: |
-          mkdir -p dist/usage-hud
-          cp -r package.json src dist/usage-hud/
-          cd dist && zip -r usage-hud.zip usage-hud
+          mkdir -p dist/opencode-panel
+          cp -r package.json src dist/opencode-panel/
+          cd dist && zip -r opencode-panel.zip opencode-panel
 
       - name: Publicar la versión
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/usage-hud.zip \
-            --title "usage-hud $GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" dist/opencode-panel.zip \
+            --title "opencode-panel $GITHUB_REF_NAME" \
             --generate-notes
