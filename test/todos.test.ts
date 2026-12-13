@@ -168,3 +168,32 @@ describe("hiddenText: lo oculto se nombra por lo que es", () => {
     assert.equal(hiddenText(list.slice(list.length - v.hiddenPending)), "✓ 3 hechas más")
   })
 })
+
+describe("visibleTodos con las hechas a la vista (keepDone)", () => {
+  test("una lista corta, igual", () => {
+    assert.deepEqual(visibleTodos(list(5, 2), 6, true), { hiddenDone: 0, shown: list(5, 2), hiddenPending: 0 })
+  })
+  test("no oculta ninguna hecha y siempre se ve la tarea en curso", () => {
+    for (const [n, current] of [[12, 0], [12, 7], [12, 11], [20, 10], [7, 6]]) {
+      const v = visibleTodos(list(n, current), 6, true)
+      assert.equal(v.hiddenDone, 0)
+      assert.ok(v.shown.some((t) => t.status === "in_progress"), `${n}/${current}`)
+      assert.equal(v.shown.length + v.hiddenPending, n)
+    }
+  })
+  test("al principio de la lista: cabe en 6 filas", () => {
+    const v = visibleTodos(list(12, 0), 6, true)
+    assert.equal(v.shown.length, 5)
+    assert.equal(v.hiddenPending, 7)
+  })
+  test("12 tareas con la 8ª en curso: las 7 hechas, la 8ª y dos más", () => {
+    const v = visibleTodos(list(12, 7), 6, true)
+    assert.deepEqual(v.shown.map((t) => t.content), ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"])
+    assert.equal(v.hiddenPending, 2)
+  })
+  test("si solo quedaría una oculta, se enseña", () => {
+    const v = visibleTodos(list(12, 8), 6, true)
+    assert.equal(v.hiddenPending, 0)
+    assert.equal(v.shown.length, 12)
+  })
+})

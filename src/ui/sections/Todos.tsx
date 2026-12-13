@@ -1,7 +1,8 @@
 /** @jsxImportSource @opentui/solid */
 // Tareas: la lista que se hace el modelo con todowrite. Barra de progreso (hechas, en curso,
 // canceladas, pendientes), la tarea en curso resaltada, las hechas y canceladas tachadas.
-// Las listas largas se recortan sin perder de vista la que está en curso. Al terminar todas
+// Las listas largas se recortan sin perder de vista la que está en curso (o se despliegan, o van
+// enteras: HUD settings › Tareas › Lista larga); las hechas siguen a la vista de serie. Al terminar todas
 // queda una línea de resumen durante unos minutos y luego la sección se quita.
 
 import { createSignal, For, onCleanup } from "solid-js"
@@ -12,6 +13,7 @@ import {
   todosTitle,
   todosVisible,
   visibleTodos,
+  MAX_TODOS,
   type Todo,
 } from "../../lib/todos"
 import type { Snapshot } from "../../data/snapshot"
@@ -37,8 +39,12 @@ const TodoBar = (props: { todos: readonly Todo[]; style: BarStyle }) => {
   )
 }
 
-/** Grosor de la barra (menú HUD settings → Tareas) */
-const barStyle = () => settings().current().values.todos.bar
+/** Opciones de la sección (menú HUD settings → Tareas) */
+const opts = () => settings().current().values.todos
+const barStyle = () => opts().bar
+
+/** Clave con la que se recuerda si la lista desplegable está abierta */
+const OPEN_KEY = "todos.list"
 
 const ICON: Record<Todo["status"], string> = { in_progress: "▸", completed: "✓", cancelled: "■", pending: "○" }
 
@@ -84,7 +90,19 @@ export const Todos = (props: { s: Snapshot }) => {
 
   const l = () => props.s.todos
   const visible = () => todosVisible(l(), now())
-  const view = () => visibleTodos(l()?.todos ?? [])
+  const all = () => l()?.todos ?? []
+  // Desplegable: se abre con un clic en «más» y se cierra con «▾ menos»
+  const toggle = () => opts().long === "toggle"
+  const open = () => opts().long === "full" || (toggle() && settings().isOpen(OPEN_KEY))
+  const view = () =>
+    open() ? { hiddenDone: 0, shown: all(), hiddenPending: 0 } : visibleTodos(all(), MAX_TODOS, opts().done !== "hidden")
+  const flip = () => settings().toggleOpen(OPEN_KEY)
+  /** Fila de resumen: en desplegable lleva ▸ y se puede pulsar */
+  const Hidden = (props: { todos: readonly Todo[] }) => (
+    <text fg={toggle() ? theme().text.feedback.info.base : theme().text.faint} onMouseUp={() => toggle() && flip()}>
+      {`${toggle() ? "▸ " : "  "}${hiddenText(props.todos)}`}
+    </text>
+  )
   const title = () => todosTitle(l()!)
 
   // La condición va dentro del JSX para que se reevalúe con cada tic del reloj
@@ -104,13 +122,12 @@ export const Todos = (props: { s: Snapshot }) => {
             </text>
           ) : (
             <box flexDirection="column">
-              {view().hiddenDone ? (
-                <text fg={theme().text.faint}>{`  ${hiddenText(l()!.todos.slice(0, view().hiddenDone))}`}</text>
-              ) : null}
+              {view().hiddenDone ? <Hidden todos={all().slice(0, view().hiddenDone)} /> : null}
               <For each={view().shown}>{(todo) => <TodoLine todo={todo} />}</For>
-              {view().hiddenPending ? (
-                <text fg={theme().text.faint}>
-                  {`  ${hiddenText(l()!.todos.slice(l()!.todos.length - view().hiddenPending))}`}
+              {view().hiddenPending ? <Hidden todos={all().slice(all().length - view().hiddenPending)} /> : null}
+              {toggle() && open() && all().length > MAX_TODOS ? (
+                <text fg={theme().text.feedback.info.base} onMouseUp={flip}>
+                  ▾ menos
                 </text>
               ) : null}
             </box>

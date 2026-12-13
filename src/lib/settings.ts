@@ -109,7 +109,25 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     id: "todos",
     title: "Tareas",
     on: true,
-    options: [opt("Barra", "bar", "Barra", "Grosor de la barra de progreso de las tareas", BAR_VALUES, "normal")],
+    options: [
+      opt("Barra", "bar", "Barra", "Grosor de la barra de progreso de las tareas", BAR_VALUES, "normal"),
+      opt(
+        "Lista",
+        "long",
+        "Lista larga",
+        "Con más de 6 tareas: recortada, desplegable (clic en «más» para verla entera) o entera siempre",
+        [["cut", "recortada"], ["toggle", "desplegable"], ["full", "entera"]],
+        "toggle",
+      ),
+      opt(
+        "Lista",
+        "done",
+        "Tareas hechas",
+        "Al recortar la lista: si las hechas siguen a la vista o se resumen en «✓ N hechas más»",
+        [["shown", "visibles"], ["hidden", "se resumen"]],
+        "shown",
+      ),
+    ],
   },
   {
     id: "topbar",
