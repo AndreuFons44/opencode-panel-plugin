@@ -10,8 +10,8 @@ npm test           # tests de la lógica (src/lib)
 npm run typecheck  # comprueba los tipos del plugin y de los tests
 ```
 
-En cada PR y en cada push a `main`, el workflow `.github/workflows/comprobar.yml` pasa los tests y el
-typecheck en GitHub: la PR sale en verde o en rojo. Solo se fusiona en verde.
+En cada PR y en cada push a `main` o `devel`, el workflow `.github/workflows/comprobar.yml` pasa los
+tests y el typecheck en GitHub: la PR sale en verde o en rojo. Solo se fusiona en verde.
 
 Los tests están en `test/`, uno por módulo de `src/lib/`, y prueban las funciones puras (formato,
 límites, contexto, herramientas, MCP, segundo plano, tareas, ajustes, menú y barra). Usan el ejecutor
@@ -73,17 +73,33 @@ por fila. Para que un texto no baje de línea junto a un valor a la derecha, rec
 `fit(texto, ancho, …lo demás de la fila)`, de `src/lib/format.ts`: quita al ancho lo que ocupan los
 prefijos y el valor, deja un espacio y pone `…` si no cabe.
 
+## Ramas
+
+| Rama | Para qué |
+| --- | --- |
+| `devel` | Donde se junta el trabajo. Cada cambio tiene su issue y su rama, y su PR va a `devel`. |
+| `main` | Solo versiones. Recibe una PR de `devel` cuando toca sacar versión, y la fusiona el dueño del repo. |
+
+- Una PR a `main` que no venga de `devel` sale en rojo (paso *rama* de Comprobar).
+- El workflow de Versión solo publica si el tag está en `main`.
+- La protección de ramas de GitHub (que nadie más pueda fusionar a `main`) no está disponible en un
+  repo privado con el plan gratuito. Al hacerlo público, en **Settings → Rules → New branch ruleset**:
+  para `main`, *Require a pull request* y *Require status checks* (`tests` y `rama`), con el dueño en
+  la lista de *Bypass*; para `devel`, *Require status checks* (`tests`).
+
 ## Publicar una versión
 
 Al subir un tag `vX.Y.Z`, el workflow `.github/workflows/release.yml` crea la versión en GitHub y le
 adjunta `opencode-panel.zip`, con solo `package.json` y `src/` dentro de una carpeta `opencode-panel/`.
 
 Antes, sube el número en `package.json` (y `package-lock.json`) con `npm version X.Y.Z
---no-git-tag-version` y fusiónalo. El workflow vuelve a pasar los tests y, si fallan, no publica nada;
+--no-git-tag-version` en una PR a `devel`. Luego abre la PR de `devel` a `main`, fusiónala y pon el
+tag en `main`. El workflow vuelve a pasar los tests y, si fallan, no publica nada;
 las notas de la versión salen solas de las PR fusionadas.
 
 ```bash
-git tag v0.2.0
-git push origin v0.2.0
+git checkout main && git pull
+git tag v0.2.1
+git push origin v0.2.1
 ```
 
