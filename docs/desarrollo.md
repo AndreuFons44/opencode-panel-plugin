@@ -81,7 +81,7 @@ prefijos y el valor, deja un espacio y pone `…` si no cabe.
 | `main` | Solo versiones. Recibe una PR de `devel` cuando toca sacar versión, y la fusiona el dueño del repo. |
 
 - Una PR a `main` que no venga de `devel` sale en rojo (paso *rama* de Comprobar).
-- El workflow de Versión solo publica si el tag está en `main`.
+- La versión solo se publica desde `main`, al fusionar en él.
 - La protección de ramas de GitHub (que nadie más pueda fusionar a `main`) no está disponible en un
   repo privado con el plan gratuito. Al hacerlo público, en **Settings → Rules → New branch ruleset**:
   para `main`, *Require a pull request* y *Require status checks* (`tests` y `rama`), con el dueño en
@@ -89,17 +89,20 @@ prefijos y el valor, deja un espacio y pone `…` si no cabe.
 
 ## Publicar una versión
 
-Al subir un tag `vX.Y.Z`, el workflow `.github/workflows/release.yml` crea la versión en GitHub y le
-adjunta `opencode-panel.zip`, con solo `package.json` y `src/` dentro de una carpeta `opencode-panel/`.
+La versión se publica sola al fusionar en `main`. El workflow `.github/workflows/release.yml` lee el
+número de `package.json` y, si aún no hay una versión con ese número:
 
-Antes, sube el número en `package.json` (y `package-lock.json`) con `npm version X.Y.Z
---no-git-tag-version` en una PR a `devel`. Luego abre la PR de `devel` a `main`, fusiónala y pon el
-tag en `main`. El workflow vuelve a pasar los tests y, si fallan, no publica nada;
-las notas de la versión salen solas de las PR fusionadas.
+1. pasa los tests y el typecheck (si fallan, no publica nada),
+2. crea la etiqueta `vX.Y.Z` y la versión en GitHub, con las notas sacadas de las PR fusionadas,
+3. le adjunta `opencode-panel.zip`, con solo `package.json` y `src/` dentro de una carpeta `opencode-panel/`.
 
-```bash
-git checkout main && git pull
-git tag v0.2.1
-git push origin v0.2.1
-```
+Si el número no ha cambiado, no hace nada: fusionar en `main` sin subirlo no saca versión.
 
+Para sacar una:
+
+1. Sube el número en una PR a `devel`: `npm version X.Y.Z --no-git-tag-version` (cambia
+   `package.json` y `package-lock.json`).
+2. Abre la PR de `devel` a `main` y fusiónala.
+
+La última versión siempre se baja de
+`https://github.com/AndreuFons44/opencode-panel-plugin/releases/latest/download/opencode-panel.zip`.
