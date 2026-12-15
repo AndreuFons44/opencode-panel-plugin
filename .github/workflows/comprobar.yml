@@ -1,11 +1,12 @@
-# En cada PR y en cada push a main: pasa los tests y el typecheck.
+# En cada PR y en cada push a main o devel: pasa los tests y el typecheck.
 # En la PR sale en verde o en rojo; solo se fusiona en verde.
+# Las ramas: el trabajo va a devel y main solo recibe devel al sacar versión (docs/desarrollo.md).
 name: Comprobar
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, devel]
 
 permissions:
   contents: read
@@ -23,3 +24,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run typecheck
+
+  # A main solo se llega desde devel: una PR de otra rama a main sale en rojo
+  rama:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: La PR a main viene de devel
+        env:
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD" != "devel" ]; then
+            echo "::error::A main solo se fusiona devel. Abre la PR contra devel (esta viene de $HEAD)."
+            exit 1
+          fi

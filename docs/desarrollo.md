@@ -10,8 +10,8 @@ npm test           # tests de la lógica (src/lib)
 npm run typecheck  # comprueba los tipos del plugin y de los tests
 ```
 
-En cada PR y en cada push a `main`, el workflow `.github/workflows/comprobar.yml` pasa los tests y el
-typecheck en GitHub: la PR sale en verde o en rojo. Solo se fusiona en verde.
+En cada PR y en cada push a `main` o `devel`, el workflow `.github/workflows/comprobar.yml` pasa los
+tests y el typecheck en GitHub: la PR sale en verde o en rojo. Solo se fusiona en verde.
 
 Los tests están en `test/`, uno por módulo de `src/lib/`, y prueban las funciones puras (formato,
 límites, contexto, herramientas, MCP, segundo plano, tareas, ajustes, menú y barra). Usan el ejecutor
@@ -73,17 +73,36 @@ por fila. Para que un texto no baje de línea junto a un valor a la derecha, rec
 `fit(texto, ancho, …lo demás de la fila)`, de `src/lib/format.ts`: quita al ancho lo que ocupan los
 prefijos y el valor, deja un espacio y pone `…` si no cabe.
 
+## Ramas
+
+| Rama | Para qué |
+| --- | --- |
+| `devel` | Donde se junta el trabajo. Cada cambio tiene su issue y su rama, y su PR va a `devel`. |
+| `main` | Solo versiones. Recibe una PR de `devel` cuando toca sacar versión, y la fusiona el dueño del repo. |
+
+- Una PR a `main` que no venga de `devel` sale en rojo (paso *rama* de Comprobar).
+- La versión solo se publica desde `main`, al fusionar en él.
+- La protección de ramas de GitHub (que nadie más pueda fusionar a `main`) no está disponible en un
+  repo privado con el plan gratuito. Al hacerlo público, en **Settings → Rules → New branch ruleset**:
+  para `main`, *Require a pull request* y *Require status checks* (`tests` y `rama`), con el dueño en
+  la lista de *Bypass*; para `devel`, *Require status checks* (`tests`).
+
 ## Publicar una versión
 
-Al subir un tag `vX.Y.Z`, el workflow `.github/workflows/release.yml` crea la versión en GitHub y le
-adjunta `opencode-panel.zip`, con solo `package.json` y `src/` dentro de una carpeta `opencode-panel/`.
+La versión se publica sola al fusionar en `main`. El workflow `.github/workflows/release.yml` lee el
+número de `package.json` y, si aún no hay una versión con ese número:
 
-Antes, sube el número en `package.json` (y `package-lock.json`) con `npm version X.Y.Z
---no-git-tag-version` y fusiónalo. El workflow vuelve a pasar los tests y, si fallan, no publica nada;
-las notas de la versión salen solas de las PR fusionadas.
+1. pasa los tests y el typecheck (si fallan, no publica nada),
+2. crea la etiqueta `vX.Y.Z` y la versión en GitHub, con las notas sacadas de las PR fusionadas,
+3. le adjunta `opencode-panel.zip`, con solo `package.json` y `src/` dentro de una carpeta `opencode-panel/`.
 
-```bash
-git tag v0.2.0
-git push origin v0.2.0
-```
+Si el número no ha cambiado, no hace nada: fusionar en `main` sin subirlo no saca versión.
 
+Para sacar una:
+
+1. Sube el número en una PR a `devel`: `npm version X.Y.Z --no-git-tag-version` (cambia
+   `package.json` y `package-lock.json`).
+2. Abre la PR de `devel` a `main` y fusiónala.
+
+La última versión siempre se baja de
+`https://github.com/AndreuFons44/opencode-panel-plugin/releases/latest/download/opencode-panel.zip`.
