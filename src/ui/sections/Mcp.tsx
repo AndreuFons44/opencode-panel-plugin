@@ -4,7 +4,7 @@
 // El uso se puede quitar en el menú Panel settings (MCP → Uso en la sesión).
 
 import { For } from "solid-js"
-import { clip, fit } from "../../lib/format"
+import { fit, wrapLines } from "../../lib/format"
 import { connectedText, toolsLine, toolsLineCut, usageText, type McpRow, type McpState } from "../../lib/mcp"
 import type { Snapshot } from "../../data/snapshot"
 import { Fold, Title, settings, theme } from "../parts"
@@ -20,6 +20,9 @@ const LOOK: Record<McpState, { icon: string; label: string; color: (t: Theme) =>
 
 /** Uso en la sesión (menú Panel settings → MCP): veces y funciones, solo veces u oculto (solo el estado) */
 const usage = () => settings().current().values.mcp.usage
+
+/** Errores enteros (menú → MCP → Errores); de serie, en una línea */
+const errorsFull = () => settings().current().values.mcp.errors === "full"
 
 const Server = (props: { row: McpRow }) => {
   const look = () => LOOK[props.row.state]
@@ -74,7 +77,12 @@ const Server = (props: { row: McpRow }) => {
           <text fg={theme().text.faint}>{`  └ ${toolsLine(props.row, WIDTH - 4)}`}</text>
         )
       ) : null}
-      {!on() && props.row.error ? <text fg={theme().text.faint}>{`  └ ${clip(props.row.error, WIDTH - 4)}`}</text> : null}
+      {/* Por qué no conecta: una línea o, con Errores › enteros, las que hagan falta */}
+      {!on() && props.row.error ? (
+        <For each={wrapLines(props.row.error, WIDTH - 4, WIDTH - 4, errorsFull() ? Infinity : 1)}>
+          {(l, i) => <text fg={theme().text.faint}>{`${i() === 0 ? "  └ " : "    "}${l}`}</text>}
+        </For>
+      ) : null}
     </box>
   )
 }

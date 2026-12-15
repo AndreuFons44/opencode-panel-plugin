@@ -110,6 +110,46 @@ export const sparkline = (values: readonly number[]) => {
 // ---------- textos ----------
 
 /** Corta un texto largo con "…" para que quepa en `max` columnas */
+/** Dónde se puede partir un texto sin espacios (un patrón de grep, una ruta…): justo después de estos */
+const BREAK_AFTER = /[|/,;&]/
+
+/**
+ * Parte un texto en líneas: la primera de `first` columnas y las demás de `rest`, como mucho `max`
+ * (la última se recorta con «…»). Parte por espacios o, si queda más a la derecha, tras | / , ; &,
+ * y solo a media palabra si no hay otra.
+ */
+export function wrapLines(text: string, first: number, rest = first, max = Infinity): string[] {
+  const out: string[] = []
+  let s = text.replace(/\s+/g, " ").trim()
+  while (s.length) {
+    const w = Math.max(1, out.length ? rest : first)
+    if (s.length <= w) {
+      out.push(s)
+      break
+    }
+    if (out.length >= max - 1) {
+      out.push(clip(s, w))
+      break
+    }
+    const space = s.lastIndexOf(" ", w)
+    let mark = -1
+    for (let i = w - 1; i > 0; i--)
+      if (BREAK_AFTER.test(s[i]!)) {
+        mark = i
+        break
+      }
+    const cut = Math.max(space, mark + 1)
+    if (cut <= 0) {
+      out.push(s.slice(0, w))
+      s = s.slice(w)
+    } else {
+      out.push(s.slice(0, cut).trimEnd())
+      s = s.slice(cut).trimStart()
+    }
+  }
+  return out
+}
+
 export const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, Math.max(1, max - 1))}…` : s)
 
 /** "1 activa", "3 activas" */

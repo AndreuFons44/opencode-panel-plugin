@@ -73,6 +73,7 @@ En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha ma
 | Opción | Valores |
 | --- | --- |
 | Uso en la sesión | veces y funciones · solo veces · oculto (solo el estado) |
+| Errores | una línea (recortado) · enteros (en las líneas que hagan falta) |
 
 ### Límites de uso
 
@@ -98,6 +99,7 @@ En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha ma
 | Opción | Valores |
 | --- | --- |
 | Terminadas | 1 minuto · 5 minutos · no se quedan |
+| Textos largos | recortados (una línea) · enteros: el nombre y el encargo siguen abajo, y lo que está haciendo usa hasta 2 líneas |
 
 ### Tareas
 

@@ -14,7 +14,7 @@ describe("Panel settings (primera pantalla)", () => {
   })
   test("debajo, cuántas opciones tiene: singular con una, plural con varias", () => {
     const rows = rowsOf({ kind: "root" }, base, base)
-    assert.equal(rows.find((r) => r.id === "mcp")!.description, "1 opción")
+    assert.equal(rows.find((r) => r.id === "history")!.description, "1 opción")
     assert.equal(rows.find((r) => r.id === "context")!.description, "5 opciones")
   })
   test("a la derecha: cambios u oculta", () => {

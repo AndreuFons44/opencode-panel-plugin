@@ -87,7 +87,9 @@ velocidad y hace cuánto. 6 turnos de serie; también 3 o 10.
 <img src="img/segundo-plano-tareas.png" alt="un subagente terminado y la lista de tareas completada" width="306">
 
 **En segundo plano**: los subagentes y comandos lanzados en segundo plano. Cada subagente enseña en
-qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea (✓ hecho, ✗ con
+qué anda y, junto al tiempo, cuántas herramientas lleva hechas («3 herram. · ↻ 34s»); dentro, lo que
+ha lanzado él. Los textos largos van recortados a una línea; con *Textos largos › enteros* siguen en
+las de abajo; lo terminado se resume en una línea (✓ hecho, ✗ con
 fallos) durante media hora. Con un clic en ese resumen («▸ 2 comandos · 7s») se ve cada cosa que
 lanzó, y otro clic lo cierra. Arriba, las terminadas se quedan 1 minuto de serie (5 minutos o nada,
 en [Ajustes › En segundo plano](ajustes.md#en-segundo-plano)).
