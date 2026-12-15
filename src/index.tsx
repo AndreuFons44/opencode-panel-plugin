@@ -17,7 +17,7 @@ import { createSnapshot } from "./data/snapshot"
 import { Panel } from "./ui/Panel"
 import { openMenu } from "./ui/menu/Menu"
 import { bindContext, settings, startClock } from "./ui/parts"
-import { Topbar } from "./ui/Topbar"
+import { HomeTopbar, Topbar } from "./ui/Topbar"
 import { Show } from "solid-js"
 
 const plugin: Plugin.Definition = {
@@ -63,10 +63,21 @@ const plugin: Plugin.Definition = {
         ),
       })
 
+      // La misma barra en la pantalla de inicio (opción «En la pantalla de inicio»)
+      const disposeHomeTopbar = ctx.ui.slot({
+        append: "home.footer",
+        render: () => (
+          <Show when={settings().current().on.topbar && settings().current().values.topbar.home !== "hidden"}>
+            <HomeTopbar snapshot={snapshot} />
+          </Show>
+        ),
+      })
+
       return () => {
         stopClock()
         disposeSlot()
         disposeTopbar()
+        disposeHomeTopbar()
         limits.dispose()
         contextUsage.dispose()
         jobs.dispose()

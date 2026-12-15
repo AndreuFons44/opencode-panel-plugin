@@ -6,11 +6,10 @@ import { panelIds, resolve, SECTION_DEFS } from "../src/lib/settings.ts"
 const base = resolve([])
 
 describe("Panel settings (primera pantalla)", () => {
-  test("Panel: Secciones y orden; Fuera del panel: la barra de conversación; Secciones: las del panel en orden", () => {
+  test("Panel: Secciones y orden y la barra de conversación; Secciones: las del panel en orden", () => {
     const rows = rowsOf({ kind: "root" }, base, base)
-    assert.equal(rows[0].id, "order")
-    assert.equal(rows[0].group, "Panel")
-    assert.deepEqual(rows.filter((r) => r.group === "Fuera del panel").map((r) => r.id), ["topbar"])
+    assert.deepEqual(rows.filter((r) => r.group === "Panel").map((r) => r.id), ["order", "topbar"])
+    assert.deepEqual(rows.slice(0, 2).map((r) => r.id), ["order", "topbar"])
     assert.deepEqual(rows.filter((r) => r.group === "Secciones").map((r) => r.id), panelIds())
   })
   test("debajo, cuántas opciones tiene: singular con una, plural con varias", () => {

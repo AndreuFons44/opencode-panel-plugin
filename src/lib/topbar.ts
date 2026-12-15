@@ -4,6 +4,7 @@
 //   al acabar:  ✓ Sonnet 5 listo en 34s · 2.1k tokens          (unos segundos, luego reposo)
 // Sin opencode: se puede probar. Si no cabe, se quitan trozos por orden (primero el esfuerzo…).
 
+import { textOn } from "./brands.ts"
 import { contextTitle } from "./context-buckets.ts"
 import { duration, speed, tokens } from "./format.ts"
 
@@ -175,18 +176,23 @@ export function mixHex(a: string, b: string, t: number): string {
 
 /**
  * Colores de la barra según el fondo elegido y el estado. undefined en bg = el fondo neutro del tema.
- * Sobre fondo de marca el texto va claro, con tonos sacados del propio color.
+ * Trabajando: el color exacto del proveedor, el mismo que la cabecera del panel, con el texto en negro
+ * o blanco según se lea mejor. En reposo (fondo «siempre»): un tono suave del mismo color.
+ * `solid`: el fondo es el color de marca tal cual (el nivel del contexto va en el color del texto).
  */
 export function barColors(
   brand: string | undefined,
   background: "working" | "always" | "never",
   state: TopbarState,
-): { bg?: string; name?: string; muted?: string; accent?: string } {
+): { bg?: string; name?: string; muted?: string; accent?: string; solid?: boolean } {
   const tinted = !!brand && (background === "always" || (background === "working" && state === "running"))
   if (!brand) return {}
   if (!tinted) return { accent: brand }
-  // Trabajando: más intenso; en reposo (siempre de la marca): un tono suave
-  const bg = mixHex(brand, "#000000", state === "running" ? 0.62 : 0.8)
+  if (state === "running") {
+    const fg = textOn(brand)
+    return { bg: brand, name: fg, muted: mixHex(fg, brand, 0.3), accent: fg, solid: true }
+  }
+  const bg = mixHex(brand, "#000000", 0.8)
   return {
     bg,
     name: "#FFFFFF",

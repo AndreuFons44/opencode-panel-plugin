@@ -16,7 +16,7 @@ Claude y qué está haciendo la IA ahora mismo, sin salir de [opencode](https://
 
 | Trabajando | Al acabar |
 | --- | --- |
-| ![la barra se tiñe con el color del modelo mientras trabaja](docs/img/vista-trabajando.png) | ![al acabar, la barra dice cuánto ha tardado y el panel resume el subagente y las tareas](docs/img/vista-listo.png) |
+| ![la barra se pinta con el color del proveedor mientras trabaja](docs/img/vista-trabajando.png) | ![al acabar, la barra dice cuánto ha tardado y el panel resume el subagente y las tareas](docs/img/vista-listo.png) |
 
 ## Instalar
 

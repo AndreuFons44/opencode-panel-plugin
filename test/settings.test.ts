@@ -131,7 +131,7 @@ describe("textos del menú", () => {
   })
 })
 
-describe("lo que va fuera del panel (barra de conversación)", () => {
+describe("la barra de conversación (no es una sección del panel)", () => {
   test("no entra en el orden aunque venga en lo guardado, pero se puede encender y apagar", () => {
     const r = resolve([{ order: ["topbar", "todos", "model"], on: { topbar: false } }])
     assert.ok(!r.order.includes("topbar"))
@@ -144,7 +144,7 @@ describe("lo que va fuera del panel (barra de conversación)", () => {
   test("de serie encendida, fondo al trabajar y todo a la vista", () => {
     const r = resolve([])
     assert.equal(r.on.topbar, true)
-    assert.deepEqual(r.values.topbar, { background: "working", mode: "hidden", modeNotice: "tab", repeated: "hidden", provider: "shown", effort: "shown", limit: "shown", done: "time" })
+    assert.deepEqual(r.values.topbar, { home: "shown", background: "working", mode: "hidden", modeNotice: "tab", repeated: "hidden", provider: "shown", effort: "shown", limit: "shown", done: "time" })
     // Un valor de una versión anterior que ya no existe vuelve al de serie
     assert.equal(resolve([{ values: { topbar: { done: "shown" } } }]).values.topbar.done, "time")
   })
