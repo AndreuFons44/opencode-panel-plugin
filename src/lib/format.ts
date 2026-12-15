@@ -39,7 +39,10 @@ export const until = (ms: number | undefined, now = Date.now()): string => {
   return `${DAYS[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-/** Hora a la que llega ms: "a las 18:05" hoy, "mañana a las 09:00", si no "el mar a las 09:00" */
+/**
+ * Hora a la que llega ms: "a las 18:05" hoy, "mañana a las 09:00", "el jue a las 09:00" esta semana y,
+ * a 7 días o más (el mismo día de la semana que hoy), con el número: "el mar 22 a las 09:00"
+ */
 export const atTime = (ms: number | undefined, now = Date.now()): string => {
   if (!ms) return ""
   const d = new Date(ms)
@@ -48,7 +51,8 @@ export const atTime = (ms: number | undefined, now = Date.now()): string => {
   const days = Math.round((day(d) - day(new Date(now))) / 86_400_000)
   if (days <= 0) return `a las ${hhmm}`
   if (days === 1) return `mañana a las ${hhmm}`
-  return `el ${DAYS[d.getDay()]} a las ${hhmm}`
+  if (days < 7) return `el ${DAYS[d.getDay()]} a las ${hhmm}`
+  return `el ${DAYS[d.getDay()]} ${d.getDate()} a las ${hhmm}`
 }
 
 /** Dólares: "$0.42", "$12.30", "$123"; por debajo de un céntimo, "<$0.01" */

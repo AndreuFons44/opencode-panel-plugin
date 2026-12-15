@@ -194,6 +194,8 @@ describe("atTime (reinicio a la hora)", () => {
     assert.equal(atTime(new Date(2026, 11, 15, 18, 5).getTime(), now), "a las 18:05")
     assert.equal(atTime(new Date(2026, 11, 16, 9, 0).getTime(), now), "mañana a las 09:00")
     assert.match(atTime(new Date(2026, 11, 18, 9, 0).getTime(), now), /^el \S+ a las 09:00$/)
+    // A una semana (el mismo día que hoy), con el número para que no parezca hoy
+    assert.match(atTime(new Date(2026, 11, 22, 9, 0).getTime(), now), /^el \S+ 22 a las 09:00$/)
     assert.equal(atTime(undefined, now), "")
   })
 })
