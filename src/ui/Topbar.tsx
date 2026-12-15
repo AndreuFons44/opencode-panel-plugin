@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 // Barra de la conversación: una línea encima del cuadro de texto con el modelo, el proveedor y el contexto.
-// Mientras la IA trabaja se tiñe con el color de la marca y dice qué hace; al acabar, "✓ listo en…".
+// Mientras la IA trabaja se tiñe con el color del proveedor (el de la cabecera del panel) y dice qué hace; al acabar, "✓ listo en…".
 // Todo se ajusta en Panel settings › Barra de la conversación (lib/settings.ts); los textos, en lib/topbar.ts.
 
 import type { BoxRenderable, RGBA } from "@opentui/core"
@@ -28,7 +28,12 @@ import type { Snapshot } from "../data/snapshot"
 import { pluginContext, settings, theme } from "./parts"
 import { levelColor } from "./style"
 
-export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string | undefined) => Snapshot }) => {
+export const Topbar = (props: {
+  sessionID: string | undefined
+  snapshot: (sessionID: string | undefined) => Snapshot
+  /** En la pantalla de inicio la barra no está pegada al cuadro de texto: quien la coloca dice cuál es */
+  prompt?: () => BoxRenderable | undefined
+}) => {
   const ctx = pluginContext()
   const dims = useTerminalDimensions()
 
@@ -134,7 +139,7 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
   const [notice, setNotice] = createSignal<{ style: ModeNoticeStyle; text: string; until: number }>()
 
   const watch = setInterval(() => {
-    const box = findPrompt()
+    const box = props.prompt ? props.prompt() : findPrompt()
     const cur = line()
     if (box) {
       const next = { mode: readMode(box), sessionID: props.sessionID }
@@ -248,7 +253,8 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
       case "ok":
         return theme().text.feedback.success.base
       case "level":
-        return levelColor(theme(), usedPct(used(), limit()))
+        // Sobre el color de marca, el verde/ámbar/rojo del nivel no se lee: va en el color del texto
+        return c.solid ? (c.name ?? theme().text.base) : levelColor(theme(), usedPct(used(), limit()))
       default:
         return c.muted ?? theme().text.muted
     }
@@ -343,6 +349,61 @@ export const Topbar = (props: { sessionID: string; snapshot: (sessionID: string 
         <For each={pieces().right}>{(p) => <text fg={flash() ? onMode() : color(p)}>{p.text}</text>}</For>
       </box>
     </box>
+    </box>
+  )
+}
+
+
+/** ¿Tiene dentro el área de texto? */
+const hasTextarea = (n: any, depth = 0): boolean =>
+  String(n.id).startsWith("textarea") || (depth < 8 && (n.getChildren?.() ?? []).some((c: any) => hasTextarea(c, depth + 1)))
+
+/**
+ * El cuadro de texto de la pantalla de inicio: la caja con borde solo a la izquierda que tiene dentro el
+ * área de texto (debajo hay otra con el mismo borde, solo de adorno)
+ */
+const findHomePrompt = (from: any): BoxRenderable | undefined => {
+  let root: any = from
+  while (root?.parent) root = root.parent
+  const stack: any[] = [[root, 0]]
+  while (stack.length) {
+    const [n, depth] = stack.pop()
+    if (n === from) continue
+    const b = n.border
+    if (Array.isArray(b) && b.length === 1 && b[0] === "left" && n.borderColor && n.height > 0 && n.width > 0 && n.visible !== false && hasTextarea(n))
+      return n
+    if (depth < 20) for (const c of n.getChildren?.() ?? []) stack.push([c, depth + 1])
+  }
+}
+
+/**
+ * La barra en la pantalla de inicio, antes de empezar la conversación. Opencode no tiene un hueco
+ * encima del cuadro de texto ahí (solo el pie de la pantalla), así que se pone en el pie y flota
+ * justo encima del cuadro, siguiéndolo si se mueve o cambia de ancho.
+ */
+export const HomeTopbar = (props: { snapshot: (sessionID: string | undefined) => Snapshot }) => {
+  let anchor: BoxRenderable | undefined
+  const [box, setBox] = createSignal<BoxRenderable>()
+  const [pos, setPos] = createSignal<{ top: number; left: number; width: number }>()
+  const place = setInterval(() => {
+    const a: any = anchor
+    const p: any = a && findHomePrompt(a)
+    if (p !== box()) setBox(p)
+    if (!a || !p) return pos() && setPos(undefined)
+    const next = { top: p.y - 1 - a.y, left: p.x - a.x, width: p.width }
+    const cur = pos()
+    if (!cur || cur.top !== next.top || cur.left !== next.left || cur.width !== next.width) setPos(next)
+  }, 150)
+  onCleanup(() => clearInterval(place))
+  return (
+    <box ref={(r: BoxRenderable) => (anchor = r)} height={0} width="100%">
+      <Show when={pos()}>
+        {(p) => (
+          <box position="absolute" top={p().top} left={p().left} width={p().width} height={1} zIndex={10}>
+            <Topbar sessionID={undefined} snapshot={props.snapshot} prompt={box} />
+          </box>
+        )}
+      </Show>
     </box>
   )
 }

@@ -1,6 +1,6 @@
 // Lo que enseña cada pantalla del menú /panel-settings, a partir de los ajustes. Sin opencode: se puede probar.
 //
-//   Panel settings                     → Panel: Secciones y orden · Secciones: una entrada por sección
+//   Panel settings                     → Panel: Secciones y orden y la barra · Secciones: una por sección
 //   Panel settings › Contexto          → Sección: Mostrar sección · y cada opción, bajo su cabecera
 //   Contexto › Barra                 → los valores posibles
 //   Panel settings › Secciones y orden → [✓]/[ ] cada sección, para encender, apagar y mover
@@ -73,7 +73,7 @@ export function footerOf(s: Screen): string {
 const layoutChanged = (cur: Resolved, base: Resolved) =>
   orderChanged(cur, base) || SECTION_DEFS.some((d) => !d.extra && cur.on[d.id] !== base.on[d.id])
 
-/** Lo que va fuera del panel (barra de conversación…): sale en su propio grupo */
+/** Lo que no es una sección del panel (barra de conversación…): va en el grupo Panel, tras Secciones y orden */
 const extraIds = () => SECTION_DEFS.filter((d) => d.extra).map((d) => d.id)
 
 function sectionRow(id: string, cur: Resolved, base: Resolved, group: string): Row {
@@ -120,7 +120,7 @@ export function rowsOf(s: Screen, cur: Resolved, base: Resolved): Row[] {
         description: "Qué secciones se ven en el panel y en qué orden",
         group: "Panel",
       },
-      ...extraIds().map((id) => sectionRow(id, cur, base, "Fuera del panel")),
+      ...extraIds().map((id) => sectionRow(id, cur, base, "Panel")),
       ...cur.order.map((id) => sectionRow(id, cur, base, "Secciones")),
     ]
 

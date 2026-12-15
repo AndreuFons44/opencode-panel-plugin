@@ -135,4 +135,11 @@ describe("colores", () => {
     assert.equal(barColors("#D97757", "never", "running").bg, undefined)
     assert.equal(barColors(undefined, "always", "running").bg, undefined)
   })
+  test("trabajando: el color exacto del proveedor (el de la cabecera) y texto que se lea encima", () => {
+    const claude = barColors("#D97757", "working", "running")
+    assert.equal(claude.bg, "#D97757")
+    assert.equal(claude.solid, true)
+    assert.equal(barColors("#F2F2F2", "working", "running").name, "#141414")
+    assert.equal(barColors("#1A1A6E", "working", "running").name, "#FFFFFF")
+  })
 })

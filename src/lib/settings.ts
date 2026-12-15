@@ -29,7 +29,7 @@ export type SectionDef = {
   title: string
   /** Si se ve de serie (las apagadas siguen saliendo en el menú) */
   on: boolean
-  /** Fuera del panel (p. ej. la barra de conversación): no entra en el orden de secciones */
+  /** No es una sección del panel (p. ej. la barra de conversación): no entra en el orden de secciones */
   extra?: true
   /** Descripción de la fila «Mostrar», si no es la de una sección del panel */
   showDescription?: string
@@ -137,6 +137,14 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     extra: true,
     showDescription: "Si la barra sale encima del cuadro de texto",
     options: [
+      opt(
+        "General",
+        "home",
+        "En la pantalla de inicio",
+        "También encima del cuadro de texto al empezar, antes de la primera pregunta",
+        [["shown", "visible"], ["hidden", "oculta"]],
+        "shown",
+      ),
       opt(
         "Aspecto",
         "background",

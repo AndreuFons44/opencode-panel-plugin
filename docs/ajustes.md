@@ -4,7 +4,7 @@
 
 Escribe **`/panel-settings`** en opencode, o busca «Panel settings» en la paleta de comandos (`ctrl+p`).
 
-<img src="img/ajustes-menu.png" alt="primera pantalla del menú: buscador, Panel, Fuera del panel y Secciones" width="480">
+<img src="img/ajustes-menu.png" alt="primera pantalla del menú: buscador, Panel (Secciones y orden y la barra de conversación) y Secciones" width="480">
 
 - Los cambios **se ven al momento** y **se guardan solos** con el almacenamiento de plugins de
   opencode: siguen igual al cerrar y volver a abrir, y se sincronizan entre ventanas.

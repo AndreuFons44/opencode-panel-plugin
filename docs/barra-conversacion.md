@@ -5,6 +5,9 @@
 Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el contexto de un
 vistazo. Está encendida de serie y se apaga en `/panel-settings` › Barra de conversación › Mostrar.
 
+También sale en la **pantalla de inicio**, encima del cuadro de texto, antes de empezar la
+conversación (opción *En la pantalla de inicio*).
+
 ## Estados
 
 <img src="img/barra-estados.png" alt="la barra en reposo, trabajando y al acabar" width="1228">
@@ -12,7 +15,7 @@ vistazo. Está encendida de serie y se apaga en `/panel-settings` › Barra de c
 | Estado | Qué enseña |
 | --- | --- |
 | En reposo | ● modelo · proveedor · esfuerzo, y a la derecha el contexto y el % de la ventana de 5 h de Claude. |
-| Trabajando | Se tiñe con el color de la marca del modelo: cuánto lleva, la herramienta en marcha y los tok/s. |
+| Trabajando | Se pinta con el color del proveedor, el mismo de la cabecera del panel, con el texto en negro o blanco según se lea: cuánto lleva, la herramienta en marcha y los tok/s. |
 | Al acabar | ✓ listo en N s, durante unos segundos. |
 
 Si la ventana es estrecha se quitan trozos: primero el esfuerzo, luego el proveedor y luego el 5 h.
@@ -40,7 +43,8 @@ En `/panel-settings` › Barra de conversación. De serie, el primer valor.
 | Opción | Valores |
 | --- | --- |
 | Mostrar | sí · no |
-| Fondo | al trabajar · siempre · nunca |
+| En la pantalla de inicio | visible · oculta |
+| Fondo | al trabajar · siempre (en reposo, un tono suave del mismo color) · nunca |
 | Repetidos de opencode | ocultos · visibles |
 | Modo | oculto · visible (Build, Plan… delante del modelo, con el color del modo) |
 | Proveedor | visible · oculto |
