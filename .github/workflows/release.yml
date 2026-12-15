@@ -1,11 +1,13 @@
-# Al subir un tag vX.Y.Z: crea la versión en GitHub y le adjunta opencode-panel.zip,
-# con solo lo que necesita el plugin (package.json y src/) dentro de una carpeta opencode-panel/.
+# Al fusionar en main: si el número de package.json aún no tiene versión, la publica sola.
+# Crea la etiqueta vX.Y.Z y la versión en GitHub, y le adjunta opencode-panel.zip, con solo lo que
+# necesita el plugin (package.json y src/) dentro de una carpeta opencode-panel/.
 # Así se instala descomprimiéndolo en ~/.config/opencode/plugins/ sin bajarse el repositorio.
+# Si el número no ha cambiado (ya hay una versión con él), no hace nada.
 name: Versión
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: write
@@ -15,38 +17,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
 
-      # Solo se publican versiones de main (lo que ya ha pasado por devel y se ha fusionado a mano)
-      - name: El tag está en main
+      - name: Número de la versión
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch -q origin main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::El tag $GITHUB_REF_NAME no está en main. Fusiona devel en main y pon el tag allí."
-            exit 1
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::notice::Ya hay una versión $tag: no se publica nada (sube el número en package.json para sacar otra)."
+            echo "nueva=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "nueva=si" >> "$GITHUB_OUTPUT"
           fi
 
       - uses: actions/setup-node@v5
+        if: steps.version.outputs.nueva == 'si'
         with:
           node-version: 22
 
       - name: Comprobar antes de publicar
+        if: steps.version.outputs.nueva == 'si'
         run: |
           npm ci
           npm test
           npm run typecheck
 
       - name: Hacer el zip
+        if: steps.version.outputs.nueva == 'si'
         run: |
           mkdir -p dist/opencode-panel
           cp -r package.json src dist/opencode-panel/
           cd dist && zip -r opencode-panel.zip opencode-panel
 
       - name: Publicar la versión
+        if: steps.version.outputs.nueva == 'si'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/opencode-panel.zip \
-            --title "$GITHUB_REF_NAME" \
+          gh release create "$TAG" dist/opencode-panel.zip \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
             --generate-notes
