@@ -66,7 +66,7 @@ En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha ma
 
 | Opción | Valores |
 | --- | --- |
-| Cuántas | todas · las 5 más usadas (el resto en «… N más») |
+| Cuántas | todas · las 5 más usadas (el resto en «▸ N más»: clic para verlas todas y «▾ menos» para volver) |
 
 ### MCP
 

@@ -47,7 +47,13 @@ export function mcpRows(servers: readonly McpServerLike[], usage: readonly McpGr
 export const usageText = (row: McpRow) => (row.count ? `×${plural(row.count, "uso", "usos")}` : "sin usar")
 
 /** "memory_search ×2, save ×1" cortado al ancho */
-export const toolsLine = (row: McpRow, max: number) => clip(row.tools.map((t) => `${t.name} ×${t.count}`).join(", "), max)
+export const toolsLine = (row: McpRow, max: number) => clip(toolsText(row), max)
+
+/** Todas las funciones usadas en una línea, sin recortar */
+const toolsText = (row: McpRow) => row.tools.map((t) => `${t.name} ×${t.count}`).join(", ")
+
+/** Si la línea de funciones no cabe en `max` columnas (entonces se puede desplegar, una por línea) */
+export const toolsLineCut = (row: McpRow, max: number) => toolsText(row).length > max
 
 /** "1 de 2 conectados" */
 export const connectedText = (rows: readonly McpRow[]) =>

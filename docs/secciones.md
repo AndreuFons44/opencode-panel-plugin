@@ -48,12 +48,12 @@ clic o siempre abierto: ver [Ajustes › Contexto](ajustes.md#contexto).
 
 Cuántas veces se ha llamado a cada herramienta en la sesión, cuáles han fallado y cuál se está
 ejecutando ahora. Las de un mismo servidor MCP van agrupadas. Se puede dejar en las 5 más usadas
-([Ajustes › Herramientas](ajustes.md#herramientas)).
+([Ajustes › Herramientas](ajustes.md#herramientas)), con «▸ N más» para desplegar el resto.
 
 ## MCP *(si hay)*
 
 Estado de cada servidor MCP (conectado, fallo, pide login…) y cuántas veces se ha usado cada uno y
-qué funciones.
+qué funciones. Si las funciones no caben en una línea, «▸» las despliega una por línea.
 
 ## Skills
 
@@ -88,7 +88,8 @@ velocidad y hace cuánto. 6 turnos de serie; también 3 o 10.
 
 **En segundo plano**: los subagentes y comandos lanzados en segundo plano. Cada subagente enseña en
 qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea (✓ hecho, ✗ con
-fallos) durante media hora. Arriba, las terminadas se quedan 1 minuto de serie (5 minutos o nada,
+fallos) durante media hora. Con un clic en ese resumen («▸ 2 comandos · 7s») se ve cada cosa que
+lanzó, y otro clic lo cierra. Arriba, las terminadas se quedan 1 minuto de serie (5 minutos o nada,
 en [Ajustes › En segundo plano](ajustes.md#en-segundo-plano)).
 
 **Tareas**: la lista que se hace el modelo con `todowrite`. Progreso arriba («2 de 5 · 40%»), la

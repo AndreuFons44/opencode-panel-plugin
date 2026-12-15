@@ -5,9 +5,9 @@
 
 import { For } from "solid-js"
 import { clip, fit } from "../../lib/format"
-import { connectedText, toolsLine, usageText, type McpRow, type McpState } from "../../lib/mcp"
+import { connectedText, toolsLine, toolsLineCut, usageText, type McpRow, type McpState } from "../../lib/mcp"
 import type { Snapshot } from "../../data/snapshot"
-import { Title, settings, theme } from "../parts"
+import { Fold, Title, settings, theme } from "../parts"
 import { WIDTH, type Theme } from "../style"
 
 const LOOK: Record<McpState, { icon: string; label: string; color: (t: Theme) => any }> = {
@@ -23,6 +23,9 @@ const usage = () => settings().current().values.mcp.usage
 
 const Server = (props: { row: McpRow }) => {
   const look = () => LOOK[props.row.state]
+  // Funciones desplegadas (se recuerda al reiniciar, por servidor)
+  const open = () => settings().isOpen(`mcp.${props.row.name}`)
+  const flip = () => settings().toggleOpen(`mcp.${props.row.name}`)
   const on = () => props.row.state === "connected"
   const showUsage = () => on() && usage() !== "hidden"
   // Lo que va a la derecha (usos y errores, o el estado): el nombre se recorta a lo que quede
@@ -47,7 +50,29 @@ const Server = (props: { row: McpRow }) => {
         )}
       </box>
       {on() && usage() === "detail" && props.row.tools.length ? (
-        <text fg={theme().text.faint}>{`  └ ${toolsLine(props.row, WIDTH - 4)}`}</text>
+        // Si no cabe en una línea: «▸» para verlas todas, una por línea, y «▾ menos» para volver
+        toolsLineCut(props.row, WIDTH - 4) ? (
+          open() ? (
+            <box flexDirection="column">
+              <For each={props.row.tools}>
+                {(t, i) => (
+                  <box flexDirection="row" justifyContent="space-between">
+                    <text fg={theme().text.faint}>{`  ${i() === 0 ? "└" : " "} ${fit(t.name, WIDTH, "  └ ", `×${t.count}`)}`}</text>
+                    <text fg={theme().text.faint}>{`×${t.count}`}</text>
+                  </box>
+                )}
+              </For>
+              <Fold lead="  " open={true} text="" onToggle={flip} />
+            </box>
+          ) : (
+            <text onMouseUp={flip}>
+              <span style={{ fg: theme().text.feedback.info.base }}>{"  ▸ "}</span>
+              <span style={{ fg: theme().text.faint }}>{toolsLine(props.row, WIDTH - 4)}</span>
+            </text>
+          )
+        ) : (
+          <text fg={theme().text.faint}>{`  └ ${toolsLine(props.row, WIDTH - 4)}`}</text>
+        )
       ) : null}
       {!on() && props.row.error ? <text fg={theme().text.faint}>{`  └ ${clip(props.row.error, WIDTH - 4)}`}</text> : null}
     </box>

@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { connectedText, mcpRows, toolsLine, usageText, type McpRow } from "../src/lib/mcp.ts"
+import { connectedText, mcpRows, toolsLine, toolsLineCut, usageText, type McpRow } from "../src/lib/mcp.ts"
 
 test("mcpRows: conectados primero, luego por usos; estado y error de cada servidor", () => {
   const rows = mcpRows(
@@ -41,6 +41,9 @@ test("textos de la sección MCP", () => {
   assert.equal(usageText(row(2)), "×2 usos")
   assert.equal(toolsLine(row(3, [["memory_search", 2], ["save", 1]]), 40), "memory_search ×2, save ×1")
   assert.equal(toolsLine(row(3, [["memory_search", 2], ["save", 1]]), 12).length, 12)
+  // Solo se puede desplegar si la línea no cabe
+  assert.equal(toolsLineCut(row(3, [["memory_search", 2], ["save", 1]]), 40), false)
+  assert.equal(toolsLineCut(row(3, [["memory_search", 2], ["save", 1]]), 12), true)
   assert.equal(connectedText([row(0), { ...row(0), state: "failed" }]), "1 de 2 conectados")
   assert.equal(connectedText([row(0)]), "1 de 1 conectado")
 })

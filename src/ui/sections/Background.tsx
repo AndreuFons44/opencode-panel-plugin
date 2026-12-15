@@ -44,6 +44,19 @@ export const hasJobs = (s: Snapshot) => hasJobRows(s.jobs.running, s.jobs.finish
 /** Cuánto se quedan las terminadas (menú Panel settings → En segundo plano → Terminadas) */
 const keepMs = () => keepMsOf(settings().current().values.background.keep)
 
+/**
+ * Resúmenes desplegados («▸ 2 comandos · 7s» → cada cosa que lanzó), por id de tarea. Solo mientras
+ * opencode está abierto: las tareas terminadas desaparecen solas y sus ids no vuelven
+ */
+const [unfolded, setUnfolded] = createSignal<ReadonlySet<string>>(new Set())
+const toggleUnfold = (id: string) =>
+  setUnfolded((s) => {
+    const next = new Set(s)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    return next
+  })
+
 /** Una tarea y, dentro, lo que ha lanzado. depth = nivel de sangrado */
 const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
   const n = () => props.node
@@ -58,6 +71,9 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
 
   // Resumen de una tarea terminada ("3 comandos · ✗ 1 · 11 herram. · 2m 40s"), a lo que quepa tras "  └ "
   const summary = () => endSummary(n(), WIDTH - lead().length - 4)
+  // Con algo dentro, el resumen se despliega: ▸ para ver cada cosa que lanzó, ▾ para volver
+  const open = () => unfolded().has(n().id)
+  const flip = () => toggleUnfold(n().id)
 
   return (
     <box flexDirection="column">
@@ -100,10 +116,22 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
       {n().running ? (
         <box flexDirection="column">
           <For each={runningKids()}>{(c) => <JobLine node={c} now={props.now} depth={props.depth + 1} />}</For>
-          {doneKids().length ? <Pieces lead={pad(props.depth + 1)} pieces={doneChildren(doneKids())} /> : null}
+          {doneKids().length ? (
+            <box flexDirection="column">
+              <Pieces lead={pad(props.depth + 1)} arrow={open() ? "▾" : "▸"} onToggle={flip} pieces={doneChildren(doneKids())} />
+              {open() ? <For each={doneKids()}>{(c) => <JobLine node={c} now={props.now} depth={props.depth + 1} />}</For> : null}
+            </box>
+          ) : null}
         </box>
       ) : !inlineDuration(n()) && summary().length ? (
-        <Pieces lead={`${lead()}  └ `} pieces={summary()} />
+        n().children.length ? (
+          <box flexDirection="column">
+            <Pieces lead={`${lead()}  `} arrow={open() ? "▾" : "▸"} onToggle={flip} pieces={summary()} />
+            {open() ? <For each={n().children}>{(c) => <JobLine node={c} now={props.now} depth={props.depth + 1} />}</For> : null}
+          </box>
+        ) : (
+          <Pieces lead={`${lead()}  └ `} pieces={summary()} />
+        )
       ) : null}
     </box>
   )
