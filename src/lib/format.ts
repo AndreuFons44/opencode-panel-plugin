@@ -39,6 +39,24 @@ export const until = (ms: number | undefined, now = Date.now()): string => {
   return `${DAYS[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** Hora a la que llega ms: "a las 18:05" hoy, "mañana a las 09:00", si no "el mar a las 09:00" */
+export const atTime = (ms: number | undefined, now = Date.now()): string => {
+  if (!ms) return ""
+  const d = new Date(ms)
+  const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const days = Math.round((day(d) - day(new Date(now))) / 86_400_000)
+  if (days <= 0) return `a las ${hhmm}`
+  if (days === 1) return `mañana a las ${hhmm}`
+  return `el ${DAYS[d.getDay()]} a las ${hhmm}`
+}
+
+/** Dólares: "$0.42", "$12.30", "$123"; por debajo de un céntimo, "<$0.01" */
+export const money = (usd: number): string => {
+  if (usd > 0 && usd < 0.01) return "<$0.01"
+  return usd >= 100 ? `$${usd.toFixed(0)}` : `$${usd.toFixed(2)}`
+}
+
 /** Duración en segundos: "42s", "1m 10s", "2h 05m" */
 export const duration = (secs: number): string => {
   const s = Math.round(secs)

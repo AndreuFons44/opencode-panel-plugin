@@ -38,7 +38,7 @@ apagar, shift+↑↓ para cambiar el orden. Ver [qué enseña cada sección](sec
 
 ## Opciones de cada sección
 
-De serie, el primer valor de cada lista.
+De serie, el primer valor de cada lista (o el que va en **negrita**).
 
 ### Contexto
 
@@ -62,6 +62,12 @@ De serie, el primer valor de cada lista.
 
 En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha mandado opencode.
 
+### Herramientas
+
+| Opción | Valores |
+| --- | --- |
+| Cuántas | todas · las 5 más usadas (el resto en «… N más») |
+
 ### MCP
 
 | Opción | Valores |
@@ -73,6 +79,25 @@ En modo desplegable, la fila «y N más» abre un diálogo con todo lo que ha ma
 | Opción | Valores |
 | --- | --- |
 | Barra | normal · mediana · fina · sin barra |
+| Reinicio | lo que falta («en 2h 10m») · a la hora («a las 18:00», «mañana a las 09:00») |
+
+### Consumo de la sesión
+
+| Opción | Valores |
+| --- | --- |
+| Coste | visible · oculto (con la suscripción de Claude o modelos locales no sale nunca) |
+
+### Historial
+
+| Opción | Valores |
+| --- | --- |
+| Filas | 3 · **6** · 10 |
+
+### En segundo plano
+
+| Opción | Valores |
+| --- | --- |
+| Terminadas | 1 minuto · 5 minutos · no se quedan |
 
 ### Tareas
 

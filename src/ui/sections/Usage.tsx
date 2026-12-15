@@ -1,10 +1,10 @@
 /** @jsxImportSource @opentui/solid */
-// Consumo de la sesión: tokens por tipo y acierto de caché.
+// Consumo de la sesión: tokens por tipo, coste en dólares (si lo hay) y acierto de caché.
 
-import { percent, tokens } from "../../lib/format"
+import { money, percent, tokens } from "../../lib/format"
 import { sessionTotal, usesCache } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
-import { Bar, Row, Title, theme } from "../parts"
+import { Bar, Row, Title, settings, theme } from "../parts"
 
 export const Usage = (props: { s: Snapshot }) => {
   const t = () => props.s.totals
@@ -14,6 +14,8 @@ export const Usage = (props: { s: Snapshot }) => {
       <Row label="↑ Entrada" value={tokens(t()?.input)} />
       <Row label="↓ Salida" value={tokens(t()?.output)} />
       {t()?.reasoning ? <Row label="✻ Razonamiento" value={tokens(t()?.reasoning)} /> : null}
+      {/* Coste (menú → Consumo → Coste): con la suscripción o los modelos locales es 0 y no sale */}
+      {props.s.cost && settings().current().values.usage.cost !== "hidden" ? <Row label="$ Coste" value={money(props.s.cost)} /> : null}
       {/* Los modelos sin caché (p. ej. los locales) no enseñan estas filas */}
       {usesCache(t()) ? (
         <box flexDirection="column">

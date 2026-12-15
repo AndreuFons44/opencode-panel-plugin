@@ -2,6 +2,8 @@ import { describe, test } from "node:test"
 import assert from "node:assert/strict"
 import {
   ago,
+  atTime,
+  money,
   clamp,
   clip,
   fit,
@@ -183,5 +185,25 @@ describe("cambios de unidad sin «1000k» ni «60m»", () => {
     assert.equal(ago(now - (23 * 60 + 50) * 60_000, now), "1d")
     assert.equal(ago(now - 59_600, now), "1m")
     assert.equal(ago(now - 29 * 60_000, now), "29m")
+  })
+})
+
+describe("atTime (reinicio a la hora)", () => {
+  const now = new Date(2026, 11, 15, 16, 30).getTime()
+  test("hoy: a las HH:MM; mañana: mañana a las…; más allá: el día", () => {
+    assert.equal(atTime(new Date(2026, 11, 15, 18, 5).getTime(), now), "a las 18:05")
+    assert.equal(atTime(new Date(2026, 11, 16, 9, 0).getTime(), now), "mañana a las 09:00")
+    assert.match(atTime(new Date(2026, 11, 18, 9, 0).getTime(), now), /^el \S+ a las 09:00$/)
+    assert.equal(atTime(undefined, now), "")
+  })
+})
+
+describe("money (coste)", () => {
+  test("dos decimales, sin decimales desde 100 y <$0.01 por debajo de un céntimo", () => {
+    assert.equal(money(0.4213), "$0.42")
+    assert.equal(money(12.3), "$12.30")
+    assert.equal(money(123.4), "$123")
+    assert.equal(money(0.004), "<$0.01")
+    assert.equal(money(0), "$0.00")
   })
 })

@@ -1,7 +1,7 @@
 /** @jsxImportSource @opentui/solid */
 // Tareas en segundo plano: subagentes, shells, codemode… Lo que lanza un subagente va dentro de él:
 // lo que sigue corriendo, sangrado; lo terminado, resumido en una línea. Las tareas principales
-// terminadas se quedan un minuto con ✓ / ✗ / ■ y su resumen. Sin nada que enseñar, no se pinta.
+// terminadas se quedan un rato (ajuste Terminadas: 1 o 5 minutos, o nada) con ✓ / ✗ / ■ y su resumen. Sin nada que enseñar, no se pinta.
 
 import { createSignal, For, onCleanup } from "solid-js"
 import { clip, fit, plural } from "../../lib/format"
@@ -11,13 +11,14 @@ import {
   hasJobRows,
   inlineDuration,
   jobTree,
+  keepMsOf,
   stateText,
   todosLeftText,
   type JobNode,
   type JobState,
 } from "../../lib/jobs"
 import type { Snapshot } from "../../data/snapshot"
-import { Pieces, Title, theme } from "../parts"
+import { Pieces, Title, settings, theme } from "../parts"
 import { CATEGORY_COLORS, WIDTH } from "../style"
 
 const KIND_COLOR: Record<string, string> = {
@@ -38,7 +39,10 @@ const stateColor = (state: JobState) =>
       : theme().text.feedback.warning.base
 
 /** Hay algo que enseñar ahora mismo (lo usa el panel para no montar la sección sin datos) */
-export const hasJobs = (s: Snapshot) => hasJobRows(s.jobs.running, s.jobs.finished)
+export const hasJobs = (s: Snapshot) => hasJobRows(s.jobs.running, s.jobs.finished, Date.now(), keepMs())
+
+/** Cuánto se quedan las terminadas (menú Panel settings → En segundo plano → Terminadas) */
+const keepMs = () => keepMsOf(settings().current().values.background.keep)
 
 /** Una tarea y, dentro, lo que ha lanzado. depth = nivel de sangrado */
 const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
@@ -106,12 +110,12 @@ const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
 }
 
 export const Background = (props: { s: Snapshot }) => {
-  // Reloj de 1 s: mueve los contadores y quita las terminadas al pasar el minuto
+  // Reloj de 1 s: mueve los contadores y quita las terminadas cuando pasa su tiempo
   const [now, setNow] = createSignal(Date.now())
   const timer = setInterval(() => setNow(Date.now()), 1000)
   onCleanup(() => clearInterval(timer))
 
-  const tree = () => jobTree(props.s.jobs.running, props.s.jobs.finished, now())
+  const tree = () => jobTree(props.s.jobs.running, props.s.jobs.finished, now(), keepMs())
   const active = () => tree().filter((n) => n.running).length
 
   // El panel solo decide al cambiar los datos: cuando caducan las terminadas, la sección se vacía sola.

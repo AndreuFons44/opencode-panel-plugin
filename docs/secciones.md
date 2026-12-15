@@ -47,7 +47,8 @@ clic o siempre abierto: ver [Ajustes › Contexto](ajustes.md#contexto).
 ## Herramientas
 
 Cuántas veces se ha llamado a cada herramienta en la sesión, cuáles han fallado y cuál se está
-ejecutando ahora. Las de un mismo servidor MCP van agrupadas.
+ejecutando ahora. Las de un mismo servidor MCP van agrupadas. Se puede dejar en las 5 más usadas
+([Ajustes › Herramientas](ajustes.md#herramientas)).
 
 ## MCP *(si hay)*
 
@@ -63,12 +64,14 @@ Las skills que se han activado en la sesión.
 Los límites de uso del proveedor. Por ahora solo los da la suscripción de Claude (Claude Agent), así
 que la sección solo sale con esos modelos. Las ventanas de **5 h** y **semanal**: el % usado,
 una barra y cuándo se reinician. «hace 5s» arriba a la derecha dice lo reciente que es el dato: se
-actualiza con cada respuesta de Claude, sin llamadas ni credenciales extra.
+actualiza con cada respuesta de Claude, sin llamadas ni credenciales extra. El reinicio puede decir
+lo que falta («en 2h 10m») o la hora («a las 18:00»).
 
 ## Consumo de la sesión
 
 Tokens de entrada, salida, razonamiento, caché leída y escrita, y el **acierto de caché** (qué parte
-de la entrada salió de la caché). No hay costes en dinero.
+de la entrada salió de la caché). Con proveedores que cobran por uso, también el **coste** en dólares
+que calcula opencode; con la suscripción de Claude o modelos locales es 0 y no sale.
 
 ## Velocidad
 
@@ -77,7 +80,7 @@ Tokens por segundo del último turno y la media de la sesión.
 ## Historial
 
 Un minigráfico con lo que ha escrito cada turno y, debajo, los últimos turnos: entrada, salida,
-velocidad y hace cuánto.
+velocidad y hace cuánto. 6 turnos de serie; también 3 o 10.
 
 ## En segundo plano y Tareas *(si hay)*
 
@@ -85,7 +88,8 @@ velocidad y hace cuánto.
 
 **En segundo plano**: los subagentes y comandos lanzados en segundo plano. Cada subagente enseña en
 qué anda y, dentro, lo que ha lanzado él; lo terminado se resume en una línea (✓ hecho, ✗ con
-fallos) durante media hora.
+fallos) durante media hora. Arriba, las terminadas se quedan 1 minuto de serie (5 minutos o nada,
+en [Ajustes › En segundo plano](ajustes.md#en-segundo-plano)).
 
 **Tareas**: la lista que se hace el modelo con `todowrite`. Progreso arriba («2 de 5 · 40%»), la
 tarea en curso resaltada con ▸, las hechas con ✓ y las canceladas tachadas. El texto largo baja de

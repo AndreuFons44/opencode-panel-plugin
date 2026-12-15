@@ -78,7 +78,21 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       opt("Extras", "note", "Nota de compactación", "La línea «compacta al llegar a…»", [["shown", "visible"], ["hidden", "oculta"]], "shown"),
     ],
   },
-  { id: "tools", title: "Herramientas", on: true, options: [] },
+  {
+    id: "tools",
+    title: "Herramientas",
+    on: true,
+    options: [
+      opt(
+        "Lista",
+        "count",
+        "Cuántas",
+        "Todas las usadas en la sesión o solo las 5 más usadas (el resto se resume en «… N más»)",
+        [["all", "todas"], ["top", "las 5 más usadas"]],
+        "all",
+      ),
+    ],
+  },
   {
     id: "mcp",
     title: "MCP",
@@ -99,12 +113,55 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     id: "limits",
     title: "Límites de uso",
     on: true,
-    options: [opt("Barra", "bar", "Barra", "Grosor de la barra de cada límite", BAR_VALUES, "normal")],
+    options: [
+      opt("Barra", "bar", "Barra", "Grosor de la barra de cada límite", BAR_VALUES, "normal"),
+      opt(
+        "Reinicio",
+        "reset",
+        "Reinicio",
+        "Cuándo se reinicia cada límite: lo que falta («en 2h 10m») o la hora («a las 18:00»)",
+        [["in", "lo que falta"], ["at", "a la hora"]],
+        "in",
+      ),
+    ],
   },
-  { id: "usage", title: "Consumo de la sesión", on: true, options: [] },
+  {
+    id: "usage",
+    title: "Consumo de la sesión",
+    on: true,
+    options: [
+      opt(
+        "Coste",
+        "cost",
+        "Coste",
+        "Lo que lleva costada la sesión en dólares, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale",
+        [["shown", "visible"], ["hidden", "oculto"]],
+        "shown",
+      ),
+    ],
+  },
   { id: "speed", title: "Velocidad", on: true, options: [] },
-  { id: "history", title: "Historial", on: true, options: [] },
-  { id: "background", title: "En segundo plano", on: true, options: [] },
+  {
+    id: "history",
+    title: "Historial",
+    on: true,
+    options: [opt("Lista", "rows", "Filas", "Cuántos turnos se ven en la lista", [["3", "3"], ["6", "6"], ["10", "10"]], "6")],
+  },
+  {
+    id: "background",
+    title: "En segundo plano",
+    on: true,
+    options: [
+      opt(
+        "Terminadas",
+        "keep",
+        "Terminadas",
+        "Cuánto se quedan a la vista las tareas que acaban, con ✓ / ✗ y su resumen",
+        [["1m", "1 minuto"], ["5m", "5 minutos"], ["none", "no se quedan"]],
+        "1m",
+      ),
+    ],
+  },
   {
     id: "todos",
     title: "Tareas",

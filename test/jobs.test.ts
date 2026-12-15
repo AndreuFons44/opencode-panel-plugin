@@ -6,6 +6,7 @@ import {
   doneChildren,
   endSummary,
   FINISHED_MS,
+  keepMsOf,
   inlineDuration,
   inputSummary,
   stateText,
@@ -80,6 +81,16 @@ describe("jobTree", () => {
       tree.map((n) => n.id),
       ["viejo", "nuevo", "hace5", "hace20"],
     )
+  })
+  test("Terminadas: 1 minuto de serie, 5 minutos o no se quedan", () => {
+    assert.equal(keepMsOf(undefined), FINISHED_MS)
+    assert.equal(keepMsOf("1m"), 60_000)
+    assert.equal(keepMsOf("5m"), 300_000)
+    assert.equal(keepMsOf("none"), 0)
+    const finished = [done(shell("hace3m"), 180_000), done(shell("hace10s"), 10_000)]
+    assert.deepEqual(jobTree([], finished, NOW, keepMsOf("5m")).map((n) => n.id), ["hace10s", "hace3m"])
+    assert.deepEqual(jobTree([], finished, NOW, keepMsOf("none")), [])
+    assert.deepEqual(jobTree([shell("corre")], finished, NOW, keepMsOf("none")).map((n) => n.id), ["corre"])
   })
   test("las principales terminadas se quitan al pasar el minuto", () => {
     const tree = jobTree([], [done(shell("viejo"), FINISHED_MS + 1000), done(shell("reciente"), 1000)], NOW)

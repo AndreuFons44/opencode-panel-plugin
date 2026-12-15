@@ -5,13 +5,15 @@ import { For } from "solid-js"
 import { ago, plural, sparkline, tokens } from "../../lib/format"
 import { turnSpeed, type Turn } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
-import { Note, Title, now, theme } from "../parts"
+import { Note, Title, now, settings, theme } from "../parts"
 import { HISTORY_ROWS, WIDTH } from "../style"
 
 export const History = (props: { s: Snapshot }) => {
   const turns = () => props.s.turns
   const accent = () => props.s.company.color ?? theme().text.base
-  const recent = () => turns().slice(-HISTORY_ROWS).reverse()
+  // Filas (menú → Historial → Filas): 3, 6 o 10
+  const rows = () => Number(settings().current().values.history.rows) || HISTORY_ROWS
+  const recent = () => turns().slice(-rows()).reverse()
   // "84 tok/s" como en el resto del panel; si la fila no cabe en el ancho, "84t/s"
   const rowLeft = (t: Turn) => `${`#${t.index}`.padEnd(4)} ↑${tokens(t.input).padEnd(5)} ↓${tokens(t.output)}`
   const rowRight = (t: Turn) => {
