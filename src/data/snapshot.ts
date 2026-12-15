@@ -56,6 +56,8 @@ export type Snapshot = {
   /** Lista de tareas del modelo (todowrite); undefined si no hay */
   todos?: TodoList
   totals?: Tokens
+  /** Lo que lleva costada la sesión en dólares, según opencode (0 con suscripción o modelos locales) */
+  cost: number
   cacheHit: number
   turns: Turn[]
   lastSpeed: number
@@ -231,6 +233,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
           )
         : undefined,
       totals: session?.tokens,
+      cost: Number((session as { cost?: number } | undefined)?.cost) || 0,
       cacheHit: cacheHit(session?.tokens),
       turns,
       lastSpeed: last ? turnSpeed(last) : 0,

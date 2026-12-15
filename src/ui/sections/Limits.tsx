@@ -2,7 +2,7 @@
 // Límites de uso del proveedor, como /usage de Claude Code: % usado, barra y hora de reinicio.
 // Por ahora solo los da la suscripción de Claude (Claude Agent); el nombre es general para cuando haya más.
 
-import { ago, until } from "../../lib/format"
+import { ago, atTime, until } from "../../lib/format"
 import { fresh, windowBarPct, windowText, type Window } from "../../lib/limits"
 import type { Snapshot } from "../../data/snapshot"
 import { Bar, Note, Row, Title, now, settings, theme, type BarStyle } from "../parts"
@@ -10,6 +10,8 @@ import { levelColor } from "../style"
 
 /** Grosor de la barra (menú Panel settings → Límites de uso) */
 const barStyle = () => settings().current().values.limits.bar
+/** Reinicio (menú → Límites de uso → Reinicio): lo que falta o la hora */
+const resetText = (ms: number) => (settings().current().values.limits.reset === "at" ? atTime(ms, now()) : until(ms, now()))
 
 const WindowView = (props: { label: string; w?: Window }) => {
   const color = () =>
@@ -20,7 +22,7 @@ const WindowView = (props: { label: string; w?: Window }) => {
       {props.w?.pct !== undefined && barStyle() !== "hidden" ? (
         <Bar pct={windowBarPct(props.w)} color={color()} style={barStyle() as BarStyle} />
       ) : null}
-      {props.w?.resetsAt ? <Note>{`se reinicia ${until(props.w.resetsAt, now())}`}</Note> : null}
+      {props.w?.resetsAt ? <Note>{`se reinicia ${resetText(props.w.resetsAt)}`}</Note> : null}
     </box>
   )
 }

@@ -39,6 +39,28 @@ export const until = (ms: number | undefined, now = Date.now()): string => {
   return `${DAYS[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/**
+ * Hora a la que llega ms: "a las 18:05" hoy, "mañana a las 09:00", "el jue a las 09:00" esta semana y,
+ * a 7 días o más (el mismo día de la semana que hoy), con el número: "el mar 22 a las 09:00"
+ */
+export const atTime = (ms: number | undefined, now = Date.now()): string => {
+  if (!ms) return ""
+  const d = new Date(ms)
+  const hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const days = Math.round((day(d) - day(new Date(now))) / 86_400_000)
+  if (days <= 0) return `a las ${hhmm}`
+  if (days === 1) return `mañana a las ${hhmm}`
+  if (days < 7) return `el ${DAYS[d.getDay()]} a las ${hhmm}`
+  return `el ${DAYS[d.getDay()]} ${d.getDate()} a las ${hhmm}`
+}
+
+/** Dólares: "$0.42", "$12.30", "$123"; por debajo de un céntimo, "<$0.01" */
+export const money = (usd: number): string => {
+  if (usd > 0 && usd < 0.01) return "<$0.01"
+  return usd >= 100 ? `$${usd.toFixed(0)}` : `$${usd.toFixed(2)}`
+}
+
 /** Duración en segundos: "42s", "1m 10s", "2h 05m" */
 export const duration = (secs: number): string => {
   const s = Math.round(secs)
@@ -88,6 +110,46 @@ export const sparkline = (values: readonly number[]) => {
 // ---------- textos ----------
 
 /** Corta un texto largo con "…" para que quepa en `max` columnas */
+/** Dónde se puede partir un texto sin espacios (un patrón de grep, una ruta…): justo después de estos */
+const BREAK_AFTER = /[|/,;&]/
+
+/**
+ * Parte un texto en líneas: la primera de `first` columnas y las demás de `rest`, como mucho `max`
+ * (la última se recorta con «…»). Parte por espacios o, si queda más a la derecha, tras | / , ; &,
+ * y solo a media palabra si no hay otra.
+ */
+export function wrapLines(text: string, first: number, rest = first, max = Infinity): string[] {
+  const out: string[] = []
+  let s = text.replace(/\s+/g, " ").trim()
+  while (s.length) {
+    const w = Math.max(1, out.length ? rest : first)
+    if (s.length <= w) {
+      out.push(s)
+      break
+    }
+    if (out.length >= max - 1) {
+      out.push(clip(s, w))
+      break
+    }
+    const space = s.lastIndexOf(" ", w)
+    let mark = -1
+    for (let i = w - 1; i > 0; i--)
+      if (BREAK_AFTER.test(s[i]!)) {
+        mark = i
+        break
+      }
+    const cut = Math.max(space, mark + 1)
+    if (cut <= 0) {
+      out.push(s.slice(0, w))
+      s = s.slice(w)
+    } else {
+      out.push(s.slice(0, cut).trimEnd())
+      s = s.slice(cut).trimStart()
+    }
+  }
+  return out
+}
+
 export const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, Math.max(1, max - 1))}…` : s)
 
 /** "1 activa", "3 activas" */

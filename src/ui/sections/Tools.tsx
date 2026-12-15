@@ -6,7 +6,7 @@ import { createSignal, For, onCleanup } from "solid-js"
 import { duration, fit } from "../../lib/format"
 import type { ToolCount } from "../../lib/tools"
 import type { Snapshot } from "../../data/snapshot"
-import { Note, Title, theme } from "../parts"
+import { Fold, Note, Title, settings, theme } from "../parts"
 import { WIDTH } from "../style"
 
 /** "×3" y, si hubo errores, " ✗1" en rojo */
@@ -20,8 +20,18 @@ const Count = (props: { item: ToolCount }) => (
 /** Lo que ocupa Count, para recortar el nombre a lo que quede */
 const countText = (item: ToolCount) => `×${item.count}${item.errors ? ` ✗${item.errors}` : ""}`
 
+/** Con «las 5 más usadas» (menú → Herramientas → Cuántas), cuántas se ven */
+export const TOP_TOOLS = 5
+/** Si la lista recortada está desplegada (se recuerda al reiniciar) */
+const OPEN_KEY = "tools.list"
+
 export const Tools = (props: { s: Snapshot }) => {
   const u = () => props.s.tools
+  // Ya vienen ordenadas de más a menos usadas. Con «las 5 más usadas», «▸ N más» despliega el resto
+  const top = () => settings().current().values.tools.count === "top" && u().tools.length > TOP_TOOLS
+  const open = () => settings().isOpen(OPEN_KEY)
+  const shown = () => (top() && !open() ? u().tools.slice(0, TOP_TOOLS) : u().tools)
+  const rest = () => u().tools.length - TOP_TOOLS
   const accent = () => props.s.company.color ?? theme().text.base
   const total = () => u().tools.reduce((s, t) => s + t.count, 0)
 
@@ -41,7 +51,7 @@ export const Tools = (props: { s: Snapshot }) => {
         </box>
       ) : null}
       {total() === 0 && !u().running ? <Note>Ninguna usada en esta sesión</Note> : null}
-      <For each={u().tools}>
+      <For each={shown()}>
         {(item) => (
           <box flexDirection="row" justifyContent="space-between">
             <text fg={theme().text.muted}>{fit(item.name, WIDTH, countText(item))}</text>
@@ -49,6 +59,7 @@ export const Tools = (props: { s: Snapshot }) => {
           </box>
         )}
       </For>
+      {top() ? <Fold open={open()} text={`${rest()} más`} onToggle={() => settings().toggleOpen(OPEN_KEY)} /> : null}
     </box>
   )
 }

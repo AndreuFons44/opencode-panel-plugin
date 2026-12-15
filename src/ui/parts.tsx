@@ -109,7 +109,7 @@ export const SegmentBar = (props: {
 }
 
 /** Trozos de texto unidos por " · ", cada uno en su tono (normal apagado, error en rojo, aviso en amarillo) */
-export const Pieces = (props: { lead?: string; pieces: readonly Piece[] }) => {
+export const Pieces = (props: { lead?: string; pieces: readonly Piece[]; arrow?: string; onToggle?: () => void }) => {
   const color = (p: Piece) =>
     p.tone === "error"
       ? theme().text.feedback.error.base
@@ -123,9 +123,20 @@ export const Pieces = (props: { lead?: string; pieces: readonly Piece[] }) => {
       { text: p.text, fg: color(p) },
     ])
   return (
-    <text>
+    <text onMouseUp={props.onToggle}>
       <span style={{ fg: theme().text.faint }}>{props.lead ?? ""}</span>
+      {props.arrow ? <span style={{ fg: theme().text.feedback.info.base }}>{`${props.arrow} `}</span> : null}
       <For each={spans()}>{(x) => <span style={{ fg: x.fg }}>{x.text}</span>}</For>
     </text>
   )
 }
+
+/**
+ * Fila para desplegar una lista recortada, como en Tareas: cerrada «▸ N más», abierta «▾ menos».
+ * Clic para cambiar; quien la usa guarda si está abierta.
+ */
+export const Fold = (props: { open: boolean; text: string; onToggle: () => void; lead?: string }) => (
+  <text fg={theme().text.feedback.info.base} onMouseUp={props.onToggle}>
+    {`${props.lead ?? ""}${props.open ? "▾ menos" : `▸ ${props.text}`}`}
+  </text>
+)

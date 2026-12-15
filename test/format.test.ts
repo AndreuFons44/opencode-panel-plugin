@@ -1,7 +1,10 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
 import {
+  wrapLines,
   ago,
+  atTime,
+  money,
   clamp,
   clip,
   fit,
@@ -183,5 +186,60 @@ describe("cambios de unidad sin «1000k» ni «60m»", () => {
     assert.equal(ago(now - (23 * 60 + 50) * 60_000, now), "1d")
     assert.equal(ago(now - 59_600, now), "1m")
     assert.equal(ago(now - 29 * 60_000, now), "29m")
+  })
+})
+
+describe("atTime (reinicio a la hora)", () => {
+  const now = new Date(2026, 11, 15, 16, 30).getTime()
+  test("hoy: a las HH:MM; mañana: mañana a las…; más allá: el día", () => {
+    assert.equal(atTime(new Date(2026, 11, 15, 18, 5).getTime(), now), "a las 18:05")
+    assert.equal(atTime(new Date(2026, 11, 16, 9, 0).getTime(), now), "mañana a las 09:00")
+    assert.match(atTime(new Date(2026, 11, 18, 9, 0).getTime(), now), /^el \S+ a las 09:00$/)
+    // A una semana (el mismo día que hoy), con el número para que no parezca hoy
+    assert.match(atTime(new Date(2026, 11, 22, 9, 0).getTime(), now), /^el \S+ 22 a las 09:00$/)
+    assert.equal(atTime(undefined, now), "")
+  })
+})
+
+describe("money (coste)", () => {
+  test("dos decimales, sin decimales desde 100 y <$0.01 por debajo de un céntimo", () => {
+    assert.equal(money(0.4213), "$0.42")
+    assert.equal(money(12.3), "$12.30")
+    assert.equal(money(123.4), "$123")
+    assert.equal(money(0.004), "<$0.01")
+    assert.equal(money(0), "$0.00")
+  })
+})
+
+describe("wrapLines", () => {
+  test("deja igual lo que cabe", () => {
+    assert.deepEqual(wrapLines("glob · docs/**/*.md", 30), ["glob · docs/**/*.md"])
+    assert.deepEqual(wrapLines("", 30), [])
+  })
+  test("parte por espacios", () => {
+    assert.deepEqual(wrapLines("Mira por qué falla atTime en format.test.ts", 20), [
+      "Mira por qué falla",
+      "atTime en",
+      "format.test.ts",
+    ])
+  })
+  test("sin espacios, parte tras | / , y no a media palabra", () => {
+    assert.deepEqual(wrapLines("grep · jobTree|hasJobRows|keepMsOf", 22), ["grep · jobTree|", "hasJobRows|keepMsOf"])
+    assert.deepEqual(wrapLines("src/ui/sections/Background.tsx", 16), ["src/ui/sections/", "Background.tsx"])
+  })
+  test("a media palabra solo si no hay otra", () => {
+    assert.deepEqual(wrapLines("abcdefghij", 4), ["abcd", "efgh", "ij"])
+  })
+  test("primera línea más corta que las demás", () => {
+    assert.deepEqual(wrapLines("Revisar los tests de la sección de tareas", 12, 30), [
+      "Revisar los",
+      "tests de la sección de tareas",
+    ])
+  })
+  test("como mucho max líneas: la última con «…»", () => {
+    const l = wrapLines("shell · npm test -- --test-name-pattern=atTime 2>&1 | tail -20", 20, 20, 2)
+    assert.equal(l.length, 2)
+    assert.ok(l[1]!.endsWith("…") && l[1]!.length <= 20)
+    assert.deepEqual(wrapLines("una línea muy larga que no cabe", 10, 10, 1), ["una línea…"])
   })
 })

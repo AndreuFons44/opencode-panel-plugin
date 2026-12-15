@@ -88,6 +88,9 @@ export type JobNode = JobRow & { children: JobNode[] }
 
 /** Cuánto se sigue enseñando una tarea principal después de terminar */
 export const FINISHED_MS = 60_000
+
+/** Cuánto se quedan a la vista las terminadas según el ajuste (1m, 5m o none) */
+export const keepMsOf = (keep: string | undefined): number => (keep === "5m" ? 300_000 : keep === "none" ? 0 : FINISHED_MS)
 /** Cuánto se recuerdan las terminadas (para el resumen de los subagentes largos) */
 export const REMEMBER_MS = 30 * 60_000
 
@@ -134,9 +137,14 @@ const byEnd = (a: JobRow, b: JobRow) => (b.ended ?? 0) - (a.ended ?? 0)
 /**
  * Árbol de tareas: lo que lanza un subagente (su sesión hija) cuelga de él.
  * Arriba solo las principales: las que corren (la más antigua primero) y las terminadas hace menos
- * de FINISHED_MS (la más reciente primero). Las de dentro se guardan todas para el resumen.
+ * de keepMs (de serie FINISHED_MS; la más reciente primero). Las de dentro se guardan todas para el resumen.
  */
-export function jobTree(running: readonly JobLike[], finished: readonly { job: JobLike; at: number }[], now = Date.now()): JobNode[] {
+export function jobTree(
+  running: readonly JobLike[],
+  finished: readonly { job: JobLike; at: number }[],
+  now = Date.now(),
+  keepMs = FINISHED_MS,
+): JobNode[] {
   const nodes = new Map<string, JobNode>()
   for (const j of running) if (j.status === "running") nodes.set(j.id, { ...jobRow(j), children: [] })
   // Una "terminada" puede volver como corriendo (subagente que se ha despertado): cuenta como activa
@@ -170,7 +178,7 @@ export function jobTree(running: readonly JobLike[], finished: readonly { job: J
     list.forEach((n) => sortLevel(n.children))
     return list
   }
-  return sortLevel(top.filter((n) => n.running || now - (n.ended ?? 0) < FINISHED_MS))
+  return sortLevel(top.filter((n) => n.running || now - (n.ended ?? 0) < keepMs))
 }
 
 /** Lo que ha lanzado una tarea, contado: comandos, subagentes, otras, cuántas fallaron o se cancelaron */
@@ -199,8 +207,12 @@ export function countText(s: Pick<ChildSummary, "commands" | "subagents" | "othe
 }
 
 /** Para el panel: ¿hay algo que enseñar? */
-export const hasJobRows = (running: readonly JobLike[], finished: readonly { job: JobLike; at: number }[], now = Date.now()) =>
-  jobTree(running, finished, now).length > 0
+export const hasJobRows = (
+  running: readonly JobLike[],
+  finished: readonly { job: JobLike; at: number }[],
+  now = Date.now(),
+  keepMs = FINISHED_MS,
+) => jobTree(running, finished, now, keepMs).length > 0
 
 // ---------- lo que pinta la sección En segundo plano ----------
 
