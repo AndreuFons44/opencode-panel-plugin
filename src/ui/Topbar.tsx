@@ -50,6 +50,8 @@ export const Topbar = (props: {
   // Opencode no da a los plugins el modo elegido, así que se copia del cuadro que hay debajo.
   let self: BoxRenderable | undefined
   const [line, setLine] = createSignal<{ color: RGBA; box: BoxRenderable }>()
+  // Fondo del cuadro de texto de abajo: la barra en reposo lleva el mismo, para que parezcan una pieza
+  const [promptBg, setPromptBg] = createSignal<string>()
   // El cuadro de texto: la caja visible con borde solo a la izquierda que empieza justo debajo de la barra
   const findPrompt = (): BoxRenderable | undefined => {
     const me: any = self
@@ -159,6 +161,8 @@ export const Topbar = (props: {
     else if (hidden.size) restore()
     if (!box) return cur && setLine(undefined)
     if (!cur || cur.box !== box || !cur.color.equals(box.borderColor)) setLine({ color: box.borderColor, box })
+    const bg = backgroundOf(box)
+    if (bg !== promptBg()) setPromptBg(bg)
   }, 150)
   onCleanup(() => {
     clearInterval(watch)
@@ -320,7 +324,7 @@ export const Topbar = (props: {
       }}
       flexDirection="row"
       justifyContent="space-between"
-      backgroundColor={flash() ? modeHex() : (colors().bg ?? theme().background.raised.high)}
+      backgroundColor={flash() ? modeHex() : (colors().bg ?? promptBg() ?? theme().background.raised.high)}
       paddingLeft={1}
       paddingRight={1}
     >
@@ -356,6 +360,19 @@ export const Topbar = (props: {
 
 
 /** ¿Tiene dentro el área de texto? */
+/** El primer fondo con color de una caja o de lo de dentro (el cuadro de texto pinta el fondo en un hijo) */
+const backgroundOf = (n: any, depth = 0): string | undefined => {
+  const c = n?.backgroundColor
+  const ints = c?.toInts?.()
+  if (ints && (ints[3] ?? 255) > 0) return hexOfInts(ints)
+  if (depth >= 3) return undefined
+  for (const k of n?.getChildren?.() ?? []) {
+    const found = backgroundOf(k, depth + 1)
+    if (found) return found
+  }
+  return undefined
+}
+
 const hasTextarea = (n: any, depth = 0): boolean =>
   String(n.id).startsWith("textarea") || (depth < 8 && (n.getChildren?.() ?? []).some((c: any) => hasTextarea(c, depth + 1)))
 

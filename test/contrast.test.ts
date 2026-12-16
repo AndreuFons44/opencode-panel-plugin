@@ -45,16 +45,13 @@ describe("contraste", () => {
   })
 })
 
-describe("barra de conversación en reposo", () => {
-  test("en un tema oscuro, un tono oscuro de la marca", () => {
-    const c = barColors("#D97757", "always", "idle", DARK)
-    assert.ok(!isLight(c.bg!))
+describe("barra de conversación", () => {
+  test("con «siempre», el color exacto del proveedor en cualquier tema", () => {
+    assert.equal(barColors("#D97757", "always", "idle", LIGHT).bg, "#D97757")
+    assert.equal(barColors("#D97757", "always", "idle", DARK).bg, "#D97757")
   })
-  test("en un tema claro, un tono claro de la marca (no negro) y el texto se lee", () => {
-    const c = barColors("#D97757", "always", "idle", LIGHT)
-    assert.ok(isLight(c.bg!), c.bg)
-    assert.equal(c.name, LIGHT.fg)
-    assert.ok(contrast(c.accent!, c.bg!) >= 3 && contrast(c.muted!, c.bg!) >= 3)
+  test("al trabajar, en reposo sin fondo propio (el del cuadro de texto)", () => {
+    assert.equal(barColors("#D97757", "working", "idle", LIGHT).bg, undefined)
   })
   test("sin fondo, el color de la marca va en el texto y se lee", () => {
     const c = barColors("#E5E5E5", "never", "idle", LIGHT)
