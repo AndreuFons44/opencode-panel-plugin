@@ -131,7 +131,8 @@ describe("colores", () => {
     assert.equal(barColors("#D97757", "working", "idle").bg, undefined)
     assert.ok(barColors("#D97757", "working", "running").bg)
     assert.ok(barColors("#D97757", "always", "idle").bg)
-    assert.notEqual(barColors("#D97757", "always", "idle").bg, barColors("#D97757", "always", "running").bg)
+    // «Siempre»: el color del proveedor también en reposo
+    assert.equal(barColors("#D97757", "always", "idle").bg, "#D97757")
     assert.equal(barColors("#D97757", "never", "running").bg, undefined)
     assert.equal(barColors(undefined, "always", "running").bg, undefined)
   })

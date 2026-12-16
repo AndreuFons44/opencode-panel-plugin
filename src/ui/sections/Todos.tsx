@@ -17,7 +17,7 @@ import {
   type Todo,
 } from "../../lib/todos"
 import type { Snapshot } from "../../data/snapshot"
-import { SegmentBar, Title, settings, theme, type BarStyle } from "../parts"
+import { SegmentBar, Title, settings, theme, type BarStyle, ink } from "../parts"
 import { WIDTH } from "../style"
 
 /** Hay lista que enseñar (las terminadas solo unos minutos) */
@@ -29,9 +29,9 @@ const TodoBar = (props: { todos: readonly Todo[]; style: BarStyle }) => {
   return (
     <SegmentBar
       parts={[
-        { cells: seg().done, color: theme().text.feedback.success.base },
-        { cells: seg().doing, color: theme().text.feedback.info.base },
-        { cells: seg().cancelled, color: theme().text.feedback.warning.base },
+        { cells: seg().done, color: ink(theme().text.feedback.success.base) },
+        { cells: seg().doing, color: ink(theme().text.feedback.info.base) },
+        { cells: seg().cancelled, color: ink(theme().text.feedback.warning.base) },
       ]}
       free={seg().rest}
       style={props.style}
@@ -58,11 +58,11 @@ const TodoLine = (props: { todo: Todo }) => {
   const struck = () => t().status === "completed" || t().status === "cancelled"
   const iconColor = () =>
     t().status === "in_progress"
-      ? theme().text.feedback.info.base
+      ? ink(theme().text.feedback.info.base)
       : t().status === "completed"
-        ? theme().text.feedback.success.base
+        ? ink(theme().text.feedback.success.base)
         : t().status === "cancelled"
-          ? theme().text.feedback.warning.base
+          ? ink(theme().text.feedback.warning.base)
           : theme().text.muted
   return (
     <box flexDirection="row">
@@ -99,7 +99,7 @@ export const Todos = (props: { s: Snapshot }) => {
   const flip = () => settings().toggleOpen(OPEN_KEY)
   /** Fila de resumen: en desplegable lleva ▸ y se puede pulsar */
   const Hidden = (props: { todos: readonly Todo[] }) => (
-    <text fg={toggle() ? theme().text.feedback.info.base : theme().text.faint} onMouseUp={() => toggle() && flip()}>
+    <text fg={toggle() ? ink(theme().text.feedback.info.base) : theme().text.faint} onMouseUp={() => toggle() && flip()}>
       {`${toggle() ? "▸ " : "  "}${hiddenText(props.todos)}`}
     </text>
   )
@@ -113,7 +113,7 @@ export const Todos = (props: { s: Snapshot }) => {
           <Title
             label="Tareas"
             right={title().text}
-            rightColor={title().allDone ? theme().text.feedback.success.base : undefined}
+            rightColor={title().allDone ? ink(theme().text.feedback.success.base) : undefined}
           />
           {barStyle() !== "hidden" ? <TodoBar todos={l()!.todos} style={barStyle() as BarStyle} /> : null}
           {l()!.finished ? (
@@ -126,7 +126,7 @@ export const Todos = (props: { s: Snapshot }) => {
               <For each={view().shown}>{(todo) => <TodoLine todo={todo} />}</For>
               {view().hiddenPending ? <Hidden todos={all().slice(all().length - view().hiddenPending)} /> : null}
               {toggle() && open() && all().length > MAX_TODOS ? (
-                <text fg={theme().text.feedback.info.base} onMouseUp={flip}>
+                <text fg={ink(theme().text.feedback.info.base)} onMouseUp={flip}>
                   ▾ menos
                 </text>
               ) : null}

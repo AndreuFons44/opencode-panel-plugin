@@ -9,7 +9,7 @@ import { createSignal, For } from "solid-js"
 import { cycle, footerOf, initialIndex, searchRows, SHOW, titleOf, type Screen } from "../../lib/menu"
 import { move, resetLayout, resetSection, setOn, setValue } from "../../lib/settings"
 import { fit } from "../../lib/format"
-import { pluginContext, settings, theme } from "../parts"
+import { pluginContext, settings, theme, ink } from "../parts"
 
 /** Columnas de cada fila en el diálogo "medium" (sin los márgenes): la etiqueta se recorta para que
  *  quepa con el valor de la derecha y no baje de línea (p. ej. en el buscador, con la ruta entera) */
@@ -149,7 +149,7 @@ const Menu = () => {
         {(row, i) => (
           <box flexDirection="column">
             {row.group && row.group !== rows()[i() - 1]?.group ? (
-              <text fg={theme().text.feedback.info.base} paddingTop={i() === 0 ? 0 : 1}>
+              <text fg={ink(theme().text.feedback.info.base)} paddingTop={i() === 0 ? 0 : 1}>
                 <b>{row.group}</b>
               </text>
             ) : null}
@@ -163,14 +163,14 @@ const Menu = () => {
             >
               <text>
                 {row.check !== undefined ? (
-                  <span style={{ fg: row.check ? theme().text.feedback.success.base : theme().text.faint }}>
+                  <span style={{ fg: row.check ? ink(theme().text.feedback.success.base) : theme().text.faint }}>
                     {row.check ? "[✓] " : "[ ] "}
                   </span>
                 ) : null}
                 <span style={{ fg: row.check === false ? theme().text.muted : theme().text.base }}>{fit(row.label, ROW_WIDTH, row.check !== undefined ? "[✓] " : "", row.hint ?? "")}
                 </span>
               </text>
-              <text fg={row.changed ? theme().text.feedback.info.base : theme().text.faint}>{row.hint ?? ""}</text>
+              <text fg={row.changed ? ink(theme().text.feedback.info.base) : theme().text.faint}>{row.hint ?? ""}</text>
             </box>
             {i() === sel() && row.description ? (
               <text fg={theme().text.muted} paddingLeft={3}>

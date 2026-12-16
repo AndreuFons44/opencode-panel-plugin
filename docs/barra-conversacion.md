@@ -14,7 +14,7 @@ conversación (opción *En la pantalla de inicio*).
 
 | Estado | Qué enseña |
 | --- | --- |
-| En reposo | ● modelo · proveedor · esfuerzo, y a la derecha el contexto y el % de la ventana de 5 h de Claude. |
+| En reposo | ● modelo · proveedor · esfuerzo, y a la derecha el contexto y el % de la ventana de 5 h de Claude. Con el mismo fondo que el cuadro de texto de abajo. |
 | Trabajando | Se pinta con el color del proveedor, el mismo de la cabecera del panel, con el texto en negro o blanco según se lea: cuánto lleva, la herramienta en marcha y los tok/s. |
 | Al acabar | ✓ listo en N s, durante unos segundos. |
 
@@ -44,7 +44,7 @@ En `/panel-settings` › Barra de conversación. De serie, el primer valor.
 | --- | --- |
 | Mostrar | sí · no |
 | En la pantalla de inicio | visible · oculta |
-| Fondo | al trabajar · siempre (en reposo, un tono suave del mismo color) · nunca |
+| Fondo | al trabajar · siempre (el color del proveedor también en reposo) · nunca |
 | Repetidos de opencode | ocultos · visibles |
 | Modo | oculto · visible (Build, Plan… delante del modelo, con el color del modo) |
 | Proveedor | visible · oculto |

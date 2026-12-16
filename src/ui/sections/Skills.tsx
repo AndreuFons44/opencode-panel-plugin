@@ -4,7 +4,7 @@
 import { For } from "solid-js"
 import { ago, fit } from "../../lib/format"
 import type { Snapshot } from "../../data/snapshot"
-import { Note, Title, now, theme } from "../parts"
+import { Note, Title, now, theme, ink } from "../parts"
 import { CATEGORY_COLORS, WIDTH } from "../style"
 
 export const Skills = (props: { s: Snapshot }) => {
@@ -17,7 +17,7 @@ export const Skills = (props: { s: Snapshot }) => {
         {(skill, i) => (
           <box flexDirection="row" justifyContent="space-between">
             <text>
-              <span style={{ fg: CATEGORY_COLORS.skills }}>✦ </span>
+              <span style={{ fg: ink(CATEGORY_COLORS.skills!) }}>✦ </span>
               <span style={{ fg: i() === 0 ? theme().text.base : theme().text.muted }}>{fit(skill.name, WIDTH, "✦ ", `hace ${ago(skill.at, now())}`)}</span>
             </text>
             <text fg={theme().text.faint}>hace {ago(skill.at, now())}</text>

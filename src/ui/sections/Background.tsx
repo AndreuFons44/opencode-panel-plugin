@@ -18,7 +18,7 @@ import {
   type JobState,
 } from "../../lib/jobs"
 import type { Snapshot } from "../../data/snapshot"
-import { Pieces, Title, settings, theme } from "../parts"
+import { Pieces, Title, settings, theme, ink } from "../parts"
 import { CATEGORY_COLORS, WIDTH } from "../style"
 
 const KIND_COLOR: Record<string, string> = {
@@ -33,10 +33,10 @@ const ICON: Record<Exclude<JobState, "running">, string> = { ok: "✓", error: "
 
 const stateColor = (state: JobState) =>
   state === "ok"
-    ? theme().text.feedback.success.base
+    ? ink(theme().text.feedback.success.base)
     : state === "error"
-      ? theme().text.feedback.error.base
-      : theme().text.feedback.warning.base
+      ? ink(theme().text.feedback.error.base)
+      : ink(theme().text.feedback.warning.base)
 
 /** Hay algo que enseñar ahora mismo (lo usa el panel para no montar la sección sin datos) */
 export const hasJobs = (s: Snapshot) => hasJobRows(s.jobs.running, s.jobs.finished, Date.now(), keepMs())
@@ -64,7 +64,7 @@ const toggleUnfold = (id: string) =>
 /** Una tarea y, dentro, lo que ha lanzado. depth = nivel de sangrado */
 const JobLine = (props: { node: JobNode; now: number; depth: number }) => {
   const n = () => props.node
-  const color = () => KIND_COLOR[n().kind] ?? theme().text.base
+  const color = () => (KIND_COLOR[n().kind] ? ink(KIND_COLOR[n().kind]!) : theme().text.base)
   const lead = () => pad(props.depth)
   const icon = () => (n().running ? "◉" : ICON[n().state as Exclude<JobState, "running">])
   // Lo de la derecha manda: el nombre ocupa lo que quede en la fila (y, con textos enteros, sigue abajo).

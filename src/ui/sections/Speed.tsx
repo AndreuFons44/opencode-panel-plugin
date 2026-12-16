@@ -4,11 +4,11 @@
 import { sparkline, speed } from "../../lib/format"
 import { turnSpeed } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
-import { Row, Title, theme } from "../parts"
+import { Row, Title, theme, ink } from "../parts"
 import { WIDTH } from "../style"
 
 export const Speed = (props: { s: Snapshot }) => {
-  const accent = () => props.s.company.color ?? theme().text.base
+  const accent = () => (props.s.company.color ? ink(props.s.company.color) : theme().text.base)
   const speeds = () => props.s.turns.slice(-WIDTH).map(turnSpeed).filter((v) => v > 0)
   return (
     <box flexDirection="column">
