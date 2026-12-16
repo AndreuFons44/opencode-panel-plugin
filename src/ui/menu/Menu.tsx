@@ -15,21 +15,21 @@ import { pluginContext, settings, theme, ink } from "../parts"
  *  quepa con el valor de la derecha y no baje de línea (p. ej. en el buscador, con la ruta entera) */
 const ROW_WIDTH = 54
 
-/** Abre el menú en la primera pantalla */
-export function openMenu() {
+/** Abre el menú en la primera pantalla; con `search`, con eso ya escrito en el buscador */
+export function openMenu(search = "") {
   const ctx = pluginContext()
-  ctx.ui.dialog.show(() => <Menu />)
+  ctx.ui.dialog.show(() => <Menu search={search} />)
   ctx.ui.dialog.set({ size: "medium" })
 }
 
 type Level = { screen: Screen; sel: number }
 
-const Menu = () => {
+const Menu = (props: { search: string }) => {
   const ctx = pluginContext()
   const cfg = settings()
 
   const [stack, setStack] = createSignal<Level[]>([{ screen: { kind: "root" }, sel: 0 }])
-  const [query, setQuery] = createSignal("")
+  const [query, setQuery] = createSignal(props.search)
   let input: InputRenderable | undefined
 
   const top = () => stack()[stack().length - 1]
@@ -137,6 +137,7 @@ const Menu = () => {
         <input
           ref={(r: InputRenderable) => (input = r)}
           focused
+          value={props.search}
           flexGrow={1}
           placeholder={placeholder()}
           onInput={(v: string) => {

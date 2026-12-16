@@ -39,7 +39,7 @@ Más detalles, comandos para copiar y pegar, y problemas típicos: [docs/instala
 
 Escribe **`/panel-settings`** en opencode. Los cambios se ven al momento y se guardan solos.
 
-<img src="docs/img/ajustes-menu.png" alt="menú /panel-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="480">
+<img src="docs/img/ajustes-menu.png" alt="menú /panel-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="540">
 
 | Quiero… | Dónde |
 | --- | --- |
@@ -49,12 +49,15 @@ Escribe **`/panel-settings`** en opencode. Los cambios se ven al momento y se gu
 | quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar |
 | ver el modo (Build, Plan…) en la barra | Barra de conversación › Modo › visible |
 
-Todas las opciones, con capturas de cómo queda cada una: [docs/ajustes.md](docs/ajustes.md).
+Todas las opciones, con capturas de cómo queda cada una: [docs/ajustes.md](docs/ajustes.md). Y una
+lista larga de «Quiero…» → dónde está, en la [portada de la documentación](docs/README.md#quiero).
 
 ## Documentación
+
+Empieza por la [portada de la documentación](docs/README.md): qué hay en cada página y dónde está cada cosa.
 
 - [Instalación](docs/instalacion.md): descargar, actualizar, instalar desde el código y problemas típicos.
 - [Secciones del panel](docs/secciones.md): qué significa cada fila.
 - [Ajustes](docs/ajustes.md): el menú `/panel-settings` y todas sus opciones.
 - [Barra de conversación](docs/barra-conversacion.md): estados, avisos de cambio de modo y opciones.
-- [Desarrollo](docs/desarrollo.md): tests, estructura del código y cómo añadir un ajuste.
+- [Desarrollo](docs/desarrollo.md): tests, estructura del código, añadir un ajuste, colores y temas, ramas y versiones.

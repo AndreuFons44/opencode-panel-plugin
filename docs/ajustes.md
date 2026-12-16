@@ -1,10 +1,14 @@
 # Ajustes (`/panel-settings`)
 
-[← Volver al README](../README.md)
+[Proyecto](../README.md) · [Documentación](README.md) · [Instalación](instalacion.md) · [Secciones](secciones.md) · **Ajustes** · [Barra de conversación](barra-conversacion.md) · [Desarrollo](desarrollo.md)
+
+**En esta página:** [Moverse por el menú](#moverse-por-el-menú) · [Buscador](#buscador) · [Secciones y orden](#secciones-y-orden) · [Opciones de cada sección](#opciones-de-cada-sección) · [Ajustes desde el archivo de configuración](#ajustes-desde-el-archivo-de-configuración)
+
+**Opciones de:** [Contexto](#contexto) · [Herramientas](#herramientas) · [MCP](#mcp) · [Límites de uso](#límites-de-uso) · [Consumo de la sesión](#consumo-de-la-sesión) · [Historial](#historial) · [En segundo plano](#en-segundo-plano) · [Tareas](#tareas) · [Barra de conversación](#barra-de-conversación)
 
 Escribe **`/panel-settings`** en opencode, o busca «Panel settings» en la paleta de comandos (`ctrl+p`).
 
-<img src="img/ajustes-menu.png" alt="primera pantalla del menú: buscador, Panel (Secciones y orden y la barra de conversación) y Secciones" width="480">
+<img src="img/ajustes-menu.png" alt="primera pantalla del menú: buscador, Panel (Secciones y orden y la barra de conversación) y Secciones" width="540">
 
 - Los cambios **se ven al momento** y **se guardan solos** con el almacenamiento de plugins de
   opencode: siguen igual al cerrar y volver a abrir, y se sincronizan entre ventanas.
@@ -29,7 +33,7 @@ Con el ratón: clic en una fila para entrar o elegir; clic fuera o en `esc` para
 Arriba hay un buscador. En la primera pantalla busca en todo: secciones y cada opción, que llevan
 directas a su pantalla. No distingue acentos y busca por palabras.
 
-<img src="img/ajustes-buscador.png" alt="resultados de buscar «barra»" width="480">
+<img src="img/ajustes-buscador.png" alt="resultados de buscar «barra»" width="540">
 
 ## Secciones y orden
 
@@ -120,3 +124,7 @@ Tiene su propia página: [Barra de conversación](barra-conversacion.md).
 Además del menú, el plugin lee opciones del archivo de configuración de opencode (lo que mande
 opencode en las opciones del plugin, bajo `settings` o directamente). Van por debajo de lo que
 cambies en el menú: el orden es **de serie < archivo < menú**, y «restablecer» vuelve a lo del archivo.
+
+---
+
+← [Secciones](secciones.md) · [Barra de conversación](barra-conversacion.md) →

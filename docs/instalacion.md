@@ -1,6 +1,8 @@
 # Instalación
 
-[← Volver al README](../README.md)
+[Proyecto](../README.md) · [Documentación](README.md) · **Instalación** · [Secciones](secciones.md) · [Ajustes](ajustes.md) · [Barra de conversación](barra-conversacion.md) · [Desarrollo](desarrollo.md)
+
+**En esta página:** [Requisitos](#requisitos) · [Instalar desde el zip (recomendado)](#instalar-desde-el-zip-recomendado) · [Actualizar](#actualizar) · [Si venías de usage-hud](#si-venías-de-usage-hud) · [Desinstalar](#desinstalar) · [Instalar desde el código](#instalar-desde-el-código) · [Activar la lista de tareas (opcional)](#activar-la-lista-de-tareas-opcional) · [Problemas típicos](#problemas-típicos)
 
 ## Requisitos
 
@@ -117,3 +119,7 @@ hacerse una lista y salga la sección **Tareas**, añade a `~/.config/opencode/o
 | No sale **Límites de uso** | Por ahora solo aparece con modelos de la suscripción de Claude (Claude Agent). Con otros proveedores o modelos locales se oculta sola. |
 | No sale **Tareas** | Activa `todowrite` (ver arriba) y pide al modelo que se haga una lista. |
 | Una sección ha desaparecido | Puede estar apagada: `/panel-settings` › Secciones y orden. `ctrl+r` en la primera pantalla lo restablece todo. |
+
+---
+
+← [Documentación](README.md) · [Secciones](secciones.md) →

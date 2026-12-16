@@ -1,6 +1,8 @@
 # Desarrollo
 
-[← Volver al README](../README.md)
+[Proyecto](../README.md) · [Documentación](README.md) · [Instalación](instalacion.md) · [Secciones](secciones.md) · [Ajustes](ajustes.md) · [Barra de conversación](barra-conversacion.md) · **Desarrollo**
+
+**En esta página:** [Comprobar los cambios](#comprobar-los-cambios) · [Estructura](#estructura) · [Añadir un ajuste](#añadir-un-ajuste) · [Textos que no caben](#textos-que-no-caben) · [Colores y temas](#colores-y-temas) · [Capturas de la documentación](#capturas-de-la-documentación) · [Ramas](#ramas) · [Publicar una versión](#publicar-una-versión)
 
 ## Comprobar los cambios
 
@@ -90,6 +92,21 @@ Para probar un tema claro sin tocar la terminal, cambia su fondo antes de abrir 
 
 y el tema en `~/.config/opencode/cli.json` (`"theme": { "name": "catppuccin" }`).
 
+## Capturas de la documentación
+
+Las imágenes de `docs/img` son capturas reales de opencode con el plugin instalado
+(`~/.config/opencode/plugins/opencode-panel/`). Para que salgan iguales:
+
+- **Una sesión limpia** solo para las capturas, movida con `opencode run -s <sesión> "…"` mientras la
+  ventana de opencode está abierta en esa sesión: el panel se actualiza en vivo.
+- **Los ajustes que quieras enseñar**, en
+  `~/.local/state/opencode/latest/tui/plugin.opencode-panel.settings.json` (si lo borras, salen los de
+  serie). Guarda antes el tuyo.
+- **El menú abierto sin teclear**: arranca opencode con `OPENCODE_PANEL_CAPTURA=menu` y el menú se
+  abre solo al empezar; con `OPENCODE_PANEL_CAPTURA=menu:barra`, ya buscando «barra». Sin la variable
+  no hace nada.
+- **Tema claro**: como se explica en [Colores y temas](#colores-y-temas).
+
 ## Ramas
 
 | Rama | Para qué |
@@ -123,3 +140,7 @@ Para sacar una:
 
 La última versión siempre se baja de
 `https://github.com/AndreuFons44/opencode-panel-plugin/releases/latest/download/opencode-panel.zip`.
+
+---
+
+← [Barra de conversación](barra-conversacion.md)
