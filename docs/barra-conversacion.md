@@ -44,7 +44,7 @@ En `/panel-settings` › Barra de conversación. De serie, el primer valor.
 | --- | --- |
 | Mostrar | sí · no |
 | En la pantalla de inicio | visible · oculta |
-| Fondo | al trabajar · siempre (en reposo, un tono suave del mismo color) · nunca |
+| Fondo | al trabajar · siempre (en reposo, un tono suave del mismo color: oscuro con un tema oscuro, claro con uno claro) · nunca |
 | Repetidos de opencode | ocultos · visibles |
 | Modo | oculto · visible (Build, Plan… delante del modelo, con el color del modo) |
 | Proveedor | visible · oculto |

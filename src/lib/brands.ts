@@ -22,7 +22,7 @@ export type CompanyHints = {
   baseURL?: string
 }
 
-const BRANDS: { match: RegExp; name: string; color: string }[] = [
+export const BRANDS: { match: RegExp; name: string; color: string }[] = [
   { match: /claude|anthropic/i, name: "Claude", color: "#D97757" },
   { match: /openai|gpt|\bo[1-9]\b|codex/i, name: "OpenAI", color: "#10A37F" },
   { match: /google|gemini|gemma|vertex/i, name: "Google", color: "#4285F4" },

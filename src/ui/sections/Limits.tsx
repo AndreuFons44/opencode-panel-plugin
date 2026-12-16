@@ -5,7 +5,7 @@
 import { ago, atTime, until } from "../../lib/format"
 import { fresh, windowBarPct, windowText, type Window } from "../../lib/limits"
 import type { Snapshot } from "../../data/snapshot"
-import { Bar, Note, Row, Title, now, settings, theme, type BarStyle } from "../parts"
+import { Bar, Note, Row, Title, now, settings, theme, type BarStyle, ink } from "../parts"
 import { levelColor } from "../style"
 
 /** Grosor de la barra (menú Panel settings → Límites de uso) */
@@ -15,7 +15,7 @@ const resetText = (ms: number) => (settings().current().values.limits.reset === 
 
 const WindowView = (props: { label: string; w?: Window }) => {
   const color = () =>
-    props.w?.rejected ? theme().text.feedback.error.base : levelColor(theme(), props.w?.pct ?? 0)
+    props.w?.rejected ? ink(theme().text.feedback.error.base) : levelColor(theme(), props.w?.pct ?? 0)
   return (
     <box flexDirection="column">
       <Row label={props.label} value={windowText(props.w)} color={props.w ? color() : undefined} />
@@ -40,7 +40,7 @@ export const Limits = (props: { s: Snapshot }) => {
         <box flexDirection="column">
           <WindowView label="Sesión (5 h)" w={l().five} />
           <WindowView label="Semana" w={l().week} />
-          {overage() ? <Row label="Uso extra" value="activo" color={theme().text.feedback.warning.base} /> : null}
+          {overage() ? <Row label="Uso extra" value="activo" color={ink(theme().text.feedback.warning.base)} /> : null}
         </box>
       )}
     </box>

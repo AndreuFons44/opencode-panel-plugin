@@ -4,7 +4,7 @@
 import { money, percent, tokens } from "../../lib/format"
 import { sessionTotal, usesCache } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
-import { Bar, Row, Title, settings, theme } from "../parts"
+import { Bar, Row, Title, settings, theme, ink } from "../parts"
 
 export const Usage = (props: { s: Snapshot }) => {
   const t = () => props.s.totals
@@ -21,8 +21,8 @@ export const Usage = (props: { s: Snapshot }) => {
         <box flexDirection="column">
           <Row label="⟳ Caché leída" value={tokens(t()?.cache.read)} />
           <Row label="⟳ Caché escrita" value={tokens(t()?.cache.write)} />
-          <Row label="Acierto de caché" value={percent(props.s.cacheHit)} color={theme().text.feedback.info.base} />
-          <Bar pct={props.s.cacheHit} color={theme().text.feedback.info.base} />
+          <Row label="Acierto de caché" value={percent(props.s.cacheHit)} color={ink(theme().text.feedback.info.base)} />
+          <Bar pct={props.s.cacheHit} color={ink(theme().text.feedback.info.base)} />
         </box>
       ) : null}
     </box>

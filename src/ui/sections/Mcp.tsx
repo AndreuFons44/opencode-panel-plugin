@@ -7,13 +7,13 @@ import { For } from "solid-js"
 import { fit, wrapLines } from "../../lib/format"
 import { connectedText, toolsLine, toolsLineCut, usageText, type McpRow, type McpState } from "../../lib/mcp"
 import type { Snapshot } from "../../data/snapshot"
-import { Fold, Title, settings, theme } from "../parts"
-import { WIDTH, type Theme } from "../style"
+import { Fold, Title, settings, theme, ink } from "../parts"
+import { WIDTH, type Theme, inkOn } from "../style"
 
 const LOOK: Record<McpState, { icon: string; label: string; color: (t: Theme) => any }> = {
-  connected: { icon: "●", label: "", color: (t) => t.text.feedback.success.base },
-  failed: { icon: "✗", label: "falló", color: (t) => t.text.feedback.error.base },
-  needs_auth: { icon: "⚿", label: "pide login", color: (t) => t.text.feedback.warning.base },
+  connected: { icon: "●", label: "", color: (t) => inkOn(t, t.text.feedback.success.base) },
+  failed: { icon: "✗", label: "falló", color: (t) => inkOn(t, t.text.feedback.error.base) },
+  needs_auth: { icon: "⚿", label: "pide login", color: (t) => inkOn(t, t.text.feedback.warning.base) },
   disabled: { icon: "○", label: "desactivado", color: (t) => t.text.faint },
   pending: { icon: "◌", label: "conectando…", color: (t) => t.text.muted },
 }
@@ -46,7 +46,7 @@ const Server = (props: { row: McpRow }) => {
             <span style={{ fg: props.row.count ? theme().text.base : theme().text.faint }}>
               {usageText(props.row)}
             </span>
-            {props.row.errors ? <span style={{ fg: theme().text.feedback.error.base }}>{` ✗${props.row.errors}`}</span> : null}
+            {props.row.errors ? <span style={{ fg: ink(theme().text.feedback.error.base) }}>{` ✗${props.row.errors}`}</span> : null}
           </text>
         ) : on() ? null : (
           <text fg={look().color(theme())}>{look().label}</text>
@@ -69,7 +69,7 @@ const Server = (props: { row: McpRow }) => {
             </box>
           ) : (
             <text onMouseUp={flip}>
-              <span style={{ fg: theme().text.feedback.info.base }}>{"  ▸ "}</span>
+              <span style={{ fg: ink(theme().text.feedback.info.base) }}>{"  ▸ "}</span>
               <span style={{ fg: theme().text.faint }}>{toolsLine(props.row, WIDTH - 4)}</span>
             </text>
           )

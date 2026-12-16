@@ -14,7 +14,6 @@ import {
   leftPieces,
   hexOfInts,
   isOpencodeUsage,
-  mixHex,
   modeNoticeText,
   type ModeNoticeStyle,
   MODE_NOTICE_MS,
@@ -25,7 +24,8 @@ import {
   type TopbarOptions,
 } from "../lib/topbar"
 import type { Snapshot } from "../data/snapshot"
-import { pluginContext, settings, theme } from "./parts"
+import { textOn } from "../lib/brands"
+import { ink, pluginContext, settings, surface, theme } from "./parts"
 import { levelColor } from "./style"
 
 export const Topbar = (props: {
@@ -213,7 +213,7 @@ export const Topbar = (props: {
     }
   }
   const state = () => topbarState(input(), now(), opts())
-  const colors = () => barColors(s().company.color, v().background as "working" | "always" | "never", state())
+  const colors = () => barColors(s().company.color, v().background as "working" | "always" | "never", state(), surface())
 
   // Ancho útil: el del cuadro de texto (lo que deja el panel lateral), menos el margen de 1 a cada lado
   const [width, setWidth] = createSignal(0)
@@ -229,7 +229,8 @@ export const Topbar = (props: {
     const c = line()?.color
     return c ? hexOfInts(c.toInts()) : (s().company.color ?? "#888888")
   }
-  const onMode = () => mixHex(modeHex(), "#000000", 0.78)
+  // Negro o blanco según se lea mejor sobre el color del modo (los temas claros traen modos oscuros)
+  const onMode = () => textOn(modeHex())
   const above = () => {
     const n = notice()
     return n && n.style !== "flash" ? n : undefined
@@ -251,7 +252,7 @@ export const Topbar = (props: {
       case "accent":
         return c.accent ?? theme().text.base
       case "ok":
-        return theme().text.feedback.success.base
+        return ink(theme().text.feedback.success.base)
       case "level":
         // Sobre el color de marca, el verde/ámbar/rojo del nivel no se lee: va en el color del texto
         return c.solid ? (c.name ?? theme().text.base) : levelColor(theme(), usedPct(used(), limit()))

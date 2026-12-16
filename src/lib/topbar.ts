@@ -5,6 +5,7 @@
 // Sin opencode: se puede probar. Si no cabe, se quitan trozos por orden (primero el esfuerzo…).
 
 import { textOn } from "./brands.ts"
+import { mixHex, readable } from "./contrast.ts"
 import { contextTitle } from "./context-buckets.ts"
 import { duration, speed, tokens } from "./format.ts"
 
@@ -162,41 +163,38 @@ export function fitPieces(left: readonly Piece[], right: readonly Piece[], width
   return { left: l, right: r }
 }
 
-/** Mezcla dos colores #rrggbb: t = 0 → a, t = 1 → b */
-export function mixHex(a: string, b: string, t: number): string {
-  const pa = parseInt(a.slice(1), 16)
-  const pb = parseInt(b.slice(1), 16)
-  const ch = (shift: number) => {
-    const x = (pa >> shift) & 255
-    const y = (pb >> shift) & 255
-    return Math.round(x + (y - x) * t)
-  }
-  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, "0")}`
-}
+export { mixHex }
+
+/** Fondo y texto del tema, para que la barra se adapte a temas claros y oscuros */
+export type Surface = { bg: string; fg: string }
+const DARK: Surface = { bg: "#000000", fg: "#FFFFFF" }
 
 /**
  * Colores de la barra según el fondo elegido y el estado. undefined en bg = el fondo neutro del tema.
  * Trabajando: el color exacto del proveedor, el mismo que la cabecera del panel, con el texto en negro
- * o blanco según se lea mejor. En reposo (fondo «siempre»): un tono suave del mismo color.
+ * o blanco según se lea mejor. En reposo (fondo «siempre»): un tono suave del mismo color sobre el
+ * fondo del tema (oscuro en un tema oscuro, claro en uno claro). Sin fondo, el color de la marca va en
+ * el texto, oscurecido o aclarado lo justo para que se lea.
  * `solid`: el fondo es el color de marca tal cual (el nivel del contexto va en el color del texto).
  */
 export function barColors(
   brand: string | undefined,
   background: "working" | "always" | "never",
   state: TopbarState,
+  surface: Surface = DARK,
 ): { bg?: string; name?: string; muted?: string; accent?: string; solid?: boolean } {
   const tinted = !!brand && (background === "always" || (background === "working" && state === "running"))
   if (!brand) return {}
-  if (!tinted) return { accent: brand }
+  if (!tinted) return { accent: readable(brand, surface.bg, surface.fg) }
   if (state === "running") {
     const fg = textOn(brand)
     return { bg: brand, name: fg, muted: mixHex(fg, brand, 0.3), accent: fg, solid: true }
   }
-  const bg = mixHex(brand, "#000000", 0.8)
+  const bg = mixHex(brand, surface.bg, 0.8)
   return {
     bg,
-    name: "#FFFFFF",
-    muted: mixHex(brand, "#FFFFFF", 0.45),
-    accent: mixHex(brand, "#FFFFFF", 0.3),
+    name: surface.fg,
+    muted: readable(mixHex(brand, surface.fg, 0.45), bg, surface.fg),
+    accent: readable(mixHex(brand, surface.fg, 0.3), bg, surface.fg),
   }
 }
