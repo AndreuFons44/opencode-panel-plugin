@@ -1,0 +1,24 @@
+# Historial
+
+[Documentación](../README.md) › [El panel](README.md)
+
+Los últimos turnos de la sesión, de un vistazo.
+
+![la sección Historial con tres turnos](../img/seccion-historial.png)
+
+## Qué enseña
+
+| Campo | Qué es |
+| --- | --- |
+| Título | Cuántos turnos lleva la sesión. |
+| Minigráfico | Lo que ha escrito cada turno, uno por barrita. |
+| Cada fila | El número de turno (#3), los tokens de entrada (↑) y de salida (↓), la velocidad y hace cuánto fue. El último, resaltado. |
+
+## Opciones
+
+![las opciones de Historial en /panel-settings](../img/menu-historial.png)
+
+| Opción | Valores | De serie | Qué cambia |
+| --- | --- | --- | --- |
+| Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
+| Filas | 3 · 6 · 10 | 6 | Cuántos turnos se ven en la lista. |
