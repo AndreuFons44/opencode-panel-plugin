@@ -11,7 +11,7 @@ import { fit, share, tokens } from "../../lib/format"
 import { compactionNote, contextBar, contextTitle, usedPct, type Detail } from "../../lib/context-buckets"
 import type { Snapshot } from "../../data/snapshot"
 import { openDetails } from "../menu/DetailsDialog"
-import { SegmentBar, Title, settings, theme, type BarStyle } from "../parts"
+import { SegmentBar, Title, settings, theme, type BarStyle, ink } from "../parts"
 import { CATEGORY_COLORS, CONTEXT_COLORS, WIDTH, levelColor } from "../style"
 
 type Item = { key: string; label: string; value: number; color: string; details?: Detail[]; all?: Detail[]; count?: number }
@@ -40,7 +40,7 @@ const Legend = (props: {
       <text>
         <span style={{ fg: props.color }}>■ </span>
         {props.arrow ? (
-          <span style={{ fg: props.arrow === "▾" ? theme().text.feedback.info.base : theme().text.faint }}>{`${props.arrow} `}</span>
+          <span style={{ fg: props.arrow === "▾" ? ink(theme().text.feedback.info.base) : theme().text.faint }}>{`${props.arrow} `}</span>
         ) : null}
         {/* Recortada para que nunca baje de línea junto a los tokens y el %. Las filas llegan una
             columna más allá que la barra (WIDTH), así que «▸ Archivos de memoria» aún cabe entera */}
@@ -51,7 +51,7 @@ const Legend = (props: {
     <For each={props.details ?? []}>
       {(d) => (
         <box flexDirection="row" justifyContent="space-between" onMouseUp={() => (d.more ? props.onMore?.() : undefined)}>
-          <text fg={d.more && props.onMore ? theme().text.feedback.info.base : theme().text.faint}>
+          <text fg={d.more && props.onMore ? ink(theme().text.feedback.info.base) : theme().text.faint}>
             {`  └ ${fit(d.label, WIDTH, "  └ ", d.tokens !== undefined ? tokens(d.tokens) : "")}`}
           </text>
           <text fg={theme().text.faint}>{d.tokens !== undefined ? tokens(d.tokens) : ""}</text>
@@ -75,14 +75,14 @@ export const Context = (props: { s: Snapshot }) => {
           key: c.key,
           label: c.label,
           value: c.tokens,
-          color: CATEGORY_COLORS[c.key] ?? CATEGORY_COLORS.other,
+          color: ink(CATEGORY_COLORS[c.key] ?? CATEGORY_COLORS.other),
           details: c.details,
           all: c.all,
           count: c.count,
         }))
       : props.s.context.parts
           .filter((p) => p.value > 0)
-          .map((p) => ({ key: p.key, label: p.label, value: p.value, color: CONTEXT_COLORS[p.key] }))
+          .map((p) => ({ key: p.key, label: p.label, value: p.value, color: ink(CONTEXT_COLORS[p.key]!) }))
 
   // La barra cubre todo el límite: categorías, luego libre y, al final, la reserva de autocompactación
   const bar = () => contextBar(items(), used(), limit(), reserve(), WIDTH)

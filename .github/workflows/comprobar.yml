@@ -1,6 +1,6 @@
 # En cada PR y en cada push a main o devel: pasa los tests y el typecheck.
 # En la PR sale en verde o en rojo; solo se fusiona en verde.
-# Las ramas: el trabajo va a devel y main solo recibe devel al sacar versión (docs/desarrollo.md).
+# Las ramas: el trabajo va a devel y main solo recibe devel al sacar versión (docs/desarrollo/ramas-y-versiones.md).
 name: Comprobar
 
 on:

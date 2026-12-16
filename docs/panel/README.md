@@ -1,0 +1,32 @@
+# El panel
+
+[Documentación](../README.md) › El panel
+
+El panel va en la barra lateral derecha de cada sesión. Está hecho de **secciones**, que puedes
+ocultar y ordenar en [Secciones y orden](../ajustes/secciones-y-orden.md). De arriba abajo:
+
+<img src="../img/panel-completo.png" alt="el panel completo con todas sus secciones" width="344" align="right">
+
+**Con qué se trabaja**
+- [Modelo](modelo.md): qué modelo, con qué se conecta y con qué esfuerzo.
+- [Contexto](contexto.md): cuánto de la ventana de contexto está ocupado y con qué.
+
+**Qué se ha usado en la sesión**
+- [Herramientas](herramientas.md): cuántas veces se ha llamado a cada una.
+- [MCP](mcp.md): el estado de cada servidor MCP *(si hay)*.
+- [Skills](skills.md): las skills activadas.
+
+**Cuánto se gasta**
+- [Límites de uso](limites.md): tus ventanas de 5 h y semanal de Claude *(si aplica)*.
+- [Consumo de la sesión](consumo.md): tokens de entrada, salida y caché.
+- [Velocidad](velocidad.md): tokens por segundo.
+- [Historial](historial.md): los últimos turnos.
+
+**Qué está pasando ahora**
+- [En segundo plano](segundo-plano.md): subagentes y comandos *(si hay)*.
+- [Tareas](tareas.md): la lista de tareas del modelo *(si hay)*.
+
+Las marcadas *(si hay)* solo salen cuando tienen algo que enseñar.
+
+Los colores se adaptan al tema de opencode: en un tema claro, los que no se leerían bien se oscurecen
+lo justo.

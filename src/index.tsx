@@ -43,6 +43,15 @@ const plugin: Plugin.Definition = {
           },
         ],
       }))
+      // Solo para las capturas de la documentación (docs/desarrollo/capturas.md): con
+      // OPENCODE_PANEL_CAPTURA=menu abre el menú al arrancar; menu:texto, buscando ese texto;
+      // menu>orden, en Secciones y orden; menu>context (id de sección), en esa sección
+      const captura: string | undefined = (globalThis as any).process?.env?.OPENCODE_PANEL_CAPTURA
+      if (captura?.startsWith("menu>")) {
+        const id = captura.slice(5)
+        setTimeout(() => openMenu("", id === "orden" ? { kind: "order" } : { kind: "section", section: id }), 1500)
+      } else if (captura?.startsWith("menu")) setTimeout(() => openMenu(captura.slice(5)), 1500)
+
       const limits = createLimitsStore(ctx)
       const contextUsage = createContextUsage(ctx)
       const jobs = createJobsStore(ctx)

@@ -6,14 +6,14 @@ import { createSignal, For, onCleanup } from "solid-js"
 import { duration, fit } from "../../lib/format"
 import type { ToolCount } from "../../lib/tools"
 import type { Snapshot } from "../../data/snapshot"
-import { Fold, Note, Title, settings, theme } from "../parts"
+import { Fold, Note, Title, settings, theme, ink } from "../parts"
 import { WIDTH } from "../style"
 
 /** "×3" y, si hubo errores, " ✗1" en rojo */
 const Count = (props: { item: ToolCount }) => (
   <text>
     <span style={{ fg: theme().text.base }}>{`×${props.item.count}`}</span>
-    {props.item.errors ? <span style={{ fg: theme().text.feedback.error.base }}>{` ✗${props.item.errors}`}</span> : null}
+    {props.item.errors ? <span style={{ fg: ink(theme().text.feedback.error.base) }}>{` ✗${props.item.errors}`}</span> : null}
   </text>
 )
 
@@ -32,7 +32,7 @@ export const Tools = (props: { s: Snapshot }) => {
   const open = () => settings().isOpen(OPEN_KEY)
   const shown = () => (top() && !open() ? u().tools.slice(0, TOP_TOOLS) : u().tools)
   const rest = () => u().tools.length - TOP_TOOLS
-  const accent = () => props.s.company.color ?? theme().text.base
+  const accent = () => (props.s.company.color ? ink(props.s.company.color) : theme().text.base)
   const total = () => u().tools.reduce((s, t) => s + t.count, 0)
 
   // Reloj de 1 s solo para el contador de la herramienta en curso

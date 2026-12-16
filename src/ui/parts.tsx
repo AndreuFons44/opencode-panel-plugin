@@ -6,7 +6,7 @@ import { createSignal, For, Show } from "solid-js"
 import { fit, progress } from "../lib/format"
 import type { Piece } from "../lib/jobs"
 import type { Settings } from "../data/settings-store"
-import { WIDTH, type Theme } from "./style"
+import { WIDTH, inkOn, surfaceOf, type Theme } from "./style"
 
 type Color = Theme["text"]["base"] | string
 
@@ -18,6 +18,10 @@ export const bindContext = (ctx: Plugin.Context, settings: Settings) => {
   currentSettings = settings
 }
 export const theme = (): Theme => current!.theme
+/** Un color que se lea sobre el fondo del tema (más oscuro en un tema claro si hace falta): ver style/inkOn */
+export const ink = (color: Parameters<typeof inkOn>[1], min?: number) => inkOn(theme(), color, min)
+/** Fondo y texto del tema actual */
+export const surface = () => surfaceOf(theme())
 /** El contexto del plugin (diálogos, teclas…) */
 export const pluginContext = (): Plugin.Context => current!
 /** Los ajustes del panel */
@@ -112,9 +116,9 @@ export const SegmentBar = (props: {
 export const Pieces = (props: { lead?: string; pieces: readonly Piece[]; arrow?: string; onToggle?: () => void }) => {
   const color = (p: Piece) =>
     p.tone === "error"
-      ? theme().text.feedback.error.base
+      ? ink(theme().text.feedback.error.base)
       : p.tone === "warning"
-        ? theme().text.feedback.warning.base
+        ? ink(theme().text.feedback.warning.base)
         : theme().text.faint
   // Lista plana de tramos (separadores incluidos), sin fragmentos JSX
   const spans = () =>
@@ -125,7 +129,7 @@ export const Pieces = (props: { lead?: string; pieces: readonly Piece[]; arrow?:
   return (
     <text onMouseUp={props.onToggle}>
       <span style={{ fg: theme().text.faint }}>{props.lead ?? ""}</span>
-      {props.arrow ? <span style={{ fg: theme().text.feedback.info.base }}>{`${props.arrow} `}</span> : null}
+      {props.arrow ? <span style={{ fg: ink(theme().text.feedback.info.base) }}>{`${props.arrow} `}</span> : null}
       <For each={spans()}>{(x) => <span style={{ fg: x.fg }}>{x.text}</span>}</For>
     </text>
   )
@@ -136,7 +140,7 @@ export const Pieces = (props: { lead?: string; pieces: readonly Piece[]; arrow?:
  * Clic para cambiar; quien la usa guarda si está abierta.
  */
 export const Fold = (props: { open: boolean; text: string; onToggle: () => void; lead?: string }) => (
-  <text fg={theme().text.feedback.info.base} onMouseUp={props.onToggle}>
+  <text fg={ink(theme().text.feedback.info.base)} onMouseUp={props.onToggle}>
     {`${props.lead ?? ""}${props.open ? "▾ menos" : `▸ ${props.text}`}`}
   </text>
 )

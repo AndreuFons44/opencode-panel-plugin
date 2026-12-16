@@ -33,13 +33,14 @@ Necesitas **opencode 2.x** (no funciona con opencode 1.x).
 3. Abre `opencode2` y comprueba que sale con `opencode2 plugin list`.
 
 Para actualizar, repite los pasos con el zip nuevo. Tus ajustes se conservan.
-Más detalles, comandos para copiar y pegar, y problemas típicos: [docs/instalacion.md](docs/instalacion.md).
+Más detalles y comandos para copiar y pegar: [Instalación](docs/empezar/instalacion.md). Si algo no sale:
+[Problemas típicos](docs/empezar/problemas.md).
 
 ## Ajustarlo
 
 Escribe **`/panel-settings`** en opencode. Los cambios se ven al momento y se guardan solos.
 
-<img src="docs/img/ajustes-menu.png" alt="menú /panel-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="480">
+<img src="docs/img/ajustes-menu.png" alt="menú /panel-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="540">
 
 | Quiero… | Dónde |
 | --- | --- |
@@ -49,12 +50,17 @@ Escribe **`/panel-settings`** en opencode. Los cambios se ven al momento y se gu
 | quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar |
 | ver el modo (Build, Plan…) en la barra | Barra de conversación › Modo › visible |
 
-Todas las opciones, con capturas de cómo queda cada una: [docs/ajustes.md](docs/ajustes.md).
+Cada sección tiene su página con sus opciones y capturas ([El panel](docs/panel/README.md)); todas juntas
+en [Todas las opciones](docs/ajustes/todas-las-opciones.md). Y una lista larga de «Quiero…» → dónde
+está, en la [portada de la documentación](docs/README.md#quiero).
 
 ## Documentación
 
-- [Instalación](docs/instalacion.md): descargar, actualizar, instalar desde el código y problemas típicos.
-- [Secciones del panel](docs/secciones.md): qué significa cada fila.
-- [Ajustes](docs/ajustes.md): el menú `/panel-settings` y todas sus opciones.
-- [Barra de conversación](docs/barra-conversacion.md): estados, avisos de cambio de modo y opciones.
-- [Desarrollo](docs/desarrollo.md): tests, estructura del código y cómo añadir un ajuste.
+Empieza por la [portada de la documentación](docs/README.md): todas las páginas y dónde está cada cosa.
+También en la web: **https://andreufons44.github.io/opencode-panel-docs/**
+
+- [Empezar](docs/empezar/instalacion.md): instalar, primeros pasos, actualizar y problemas típicos.
+- [El panel](docs/panel/README.md): una página por sección, con qué es cada campo y sus opciones.
+- [Barra de conversación](docs/barra/README.md): estados, aviso al cambiar de modo y opciones.
+- [Ajustes](docs/ajustes/README.md): el menú `/panel-settings`, secciones y orden, y todas las opciones.
+- [Desarrollo](docs/desarrollo/README.md): tests, estructura, añadir un ajuste, colores, capturas, ramas y versiones.
