@@ -1,0 +1,35 @@
+# Estructura del código
+
+[Documentación](../README.md) › [Desarrollo](README.md)
+
+```
+test/                   un archivo de tests por módulo de src/lib
+src/
+├─ index.tsx            entrada: registra el panel en sidebar.content
+├─ lib/                 funciones puras, sin opencode (se pueden probar solas)
+│  ├─ format.ts         números, tiempos, barras, minigráficos y recortes (fit, clip)
+│  ├─ brands.ts         empresa y color del modelo, detección de modelos locales
+│  ├─ limits.ts         límites de Claude a partir del rate_limit_info
+│  ├─ tools.ts          herramientas usadas (MCP agrupado por servidor) y skills activadas
+│  ├─ todos.ts          lista de tareas del modelo (todowrite), recorte de listas largas
+│  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
+│  ├─ mcp.ts            estado y uso de cada servidor MCP
+│  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
+│  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
+│  ├─ menu.ts           lo que enseña cada pantalla del menú /panel-settings
+│  ├─ topbar.ts         textos, estados y recorte de la barra de conversación
+│  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
+├─ data/
+│  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
+│  ├─ context-usage.ts  pide a opencode el desglose del contexto (API experimental)
+│  ├─ jobs-store.ts     recuerda media hora las tareas terminadas (para los resúmenes)
+│  ├─ settings-store.ts guarda los ajustes con opencode (en disco, entre sesiones)
+│  └─ limits-store.ts   guarda en disco el último dato de cada ventana de límites
+└─ ui/
+   ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
+   ├─ menu/             menú /panel-settings y diálogo de detalle del contexto
+   ├─ Topbar.tsx        barra de conversación (hueco "session.composer.top")
+   ├─ parts.tsx         Title, Row, Note, Bar
+   ├─ style.ts          ancho, colores y umbrales
+   └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)
+```
