@@ -1,6 +1,8 @@
 # Barra de conversación
 
-[← Volver al README](../README.md)
+[Proyecto](../README.md) · [Documentación](README.md) · [Instalación](instalacion.md) · [Secciones](secciones.md) · [Ajustes](ajustes.md) · **Barra de conversación** · [Desarrollo](desarrollo.md)
+
+**En esta página:** [Estados](#estados) · [Aviso al cambiar de modo](#aviso-al-cambiar-de-modo) · [Opciones](#opciones)
 
 Una línea justo encima del cuadro de texto, a todo su ancho, con el modelo y el contexto de un
 vistazo. Está encendida de serie y se apaga en `/panel-settings` › Barra de conversación › Mostrar.
@@ -10,7 +12,7 @@ conversación (opción *En la pantalla de inicio*).
 
 ## Estados
 
-<img src="img/barra-estados.png" alt="la barra en reposo, trabajando y al acabar" width="1228">
+<img src="img/barra-estados.png" alt="la barra en reposo, trabajando y al acabar" width="1140">
 
 | Estado | Qué enseña |
 | --- | --- |
@@ -53,9 +55,13 @@ En `/panel-settings` › Barra de conversación. De serie, el primer valor.
 | Aviso al cambiar de modo | pestaña de color · etiqueta encima · barra de color · no |
 | Al acabar | solo el tiempo · con tok/s · con tokens (total escrito en el turno) · no |
 
-<img src="img/barra-opciones.png" alt="la barra de serie, con fondo siempre, con el modo y solo con el modelo" width="1258">
+<img src="img/barra-opciones.png" alt="la barra de serie, con fondo siempre, con el modo y solo con el modelo" width="1140">
 
 **Repetidos de opencode**: mientras la barra está puesta, esconde la línea «Plan · modelo» del
 cuadro de texto y el consumo de abajo, que ya salen en la barra. Al quitar la barra vuelven.
 
 <img src="img/barra-repetidos.png" alt="el cuadro de texto con los repetidos ocultos y con los repetidos a la vista" width="1258">
+
+---
+
+← [Ajustes](ajustes.md) · [Desarrollo](desarrollo.md) →

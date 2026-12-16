@@ -1,6 +1,8 @@
 # Secciones del panel
 
-[← Volver al README](../README.md)
+[Proyecto](../README.md) · [Documentación](README.md) · [Instalación](instalacion.md) · **Secciones** · [Ajustes](ajustes.md) · [Barra de conversación](barra-conversacion.md) · [Desarrollo](desarrollo.md)
+
+**En esta página:** [Cabecera y Modelo](#cabecera-y-modelo) · [Contexto](#contexto) · [Herramientas](#herramientas) · [MCP (si hay)](#mcp-si-hay) · [Skills](#skills) · [Límites de uso (si aplica)](#límites-de-uso-si-aplica) · [Consumo de la sesión](#consumo-de-la-sesión) · [Velocidad](#velocidad) · [Historial](#historial) · [En segundo plano y Tareas (si hay)](#en-segundo-plano-y-tareas-si-hay)
 
 El panel va en la barra lateral derecha de cada sesión. De arriba abajo, por grupos:
 
@@ -12,7 +14,7 @@ El panel va en la barra lateral derecha de cada sesión. De arriba abajo, por gr
 Las marcadas con *(si hay)* solo salen cuando tienen algo que enseñar. El orden y cuáles se ven se
 cambian en [`/panel-settings`](ajustes.md).
 
-<img src="img/panel-completo.png" alt="el panel completo con todas sus secciones" width="342">
+<img src="img/panel-completo.png" alt="el panel completo con todas sus secciones" width="344">
 
 ## Cabecera y Modelo
 
@@ -84,15 +86,19 @@ velocidad y hace cuánto. 6 turnos de serie; también 3 o 10.
 
 ## En segundo plano y Tareas *(si hay)*
 
-<img src="img/segundo-plano-tareas.png" alt="un subagente terminado y la lista de tareas completada" width="306">
+<img src="img/segundo-plano-tareas.png" alt="un subagente terminado y la lista de tareas completada" width="344">
 
-**En segundo plano**: los subagentes y comandos lanzados en segundo plano. Cada subagente enseña en
-qué anda y, junto al tiempo, cuántas herramientas lleva hechas («3 herram. · ↻ 34s»); dentro, lo que
-ha lanzado él. Los textos largos van recortados a una línea; con *Textos largos › enteros* siguen en
-las de abajo; lo terminado se resume en una línea (✓ hecho, ✗ con
-fallos) durante media hora. Con un clic en ese resumen («▸ 2 comandos · 7s») se ve cada cosa que
-lanzó, y otro clic lo cierra. Arriba, las terminadas se quedan 1 minuto de serie (5 minutos o nada,
-en [Ajustes › En segundo plano](ajustes.md#en-segundo-plano)).
+**En segundo plano**: los subagentes y comandos lanzados en segundo plano.
+
+- Cada subagente enseña en qué anda y, junto al tiempo, cuántas herramientas lleva hechas
+  («3 herram. · ↻ 34s»). Debajo, lo que ha lanzado él.
+- Los textos largos van recortados a una línea; con *Textos largos › enteros* siguen en las líneas
+  de abajo.
+- Lo que ha terminado dentro de un subagente se resume en una línea (✓ hecho, ✗ con fallos) durante
+  media hora. Un clic en ese resumen («▸ 2 comandos · 7s») enseña cada cosa que lanzó; otro clic lo
+  cierra.
+- Los subagentes terminados se quedan 1 minuto de serie (5 minutos o nada, en
+  [Ajustes › En segundo plano](ajustes.md#en-segundo-plano)).
 
 **Tareas**: la lista que se hace el modelo con `todowrite`. Progreso arriba («2 de 5 · 40%»), la
 tarea en curso resaltada con ▸, las hechas con ✓ y las canceladas tachadas. El texto largo baja de
@@ -100,3 +106,7 @@ línea. Con más de 6 tareas la lista se recorta sin perder la tarea en curso; d
 siguen a la vista y un clic en «▸ … más» la despliega entera (se cambia en
 [Ajustes › Tareas](ajustes.md#tareas)). Necesita activar `todowrite`: ver
 [Instalación](instalacion.md#activar-la-lista-de-tareas-opcional).
+
+---
+
+← [Instalación](instalacion.md) · [Ajustes](ajustes.md) →
