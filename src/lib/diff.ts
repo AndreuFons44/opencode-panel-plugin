@@ -53,8 +53,20 @@ export function parsePatch(patch: string): DiffLine[] {
   return out
 }
 
-/** Dónde empieza cada cambio (el principio y cada salto), para ir de uno a otro */
-export const changeStarts = (lines: readonly DiffLine[]) => lines.flatMap((l, i) => (i === 0 || l.kind === "gap" ? [i] : []))
+/**
+ * Las filas donde parar al ir de un cambio a otro: el principio de cada trozo y, si un trozo es más alto que
+ * la ventana (`view` filas), los cambios de dentro que no se verían desde la parada anterior, con un par de
+ * líneas por encima. `row`: la fila de cada línea, que una larga ocupa varias.
+ */
+export function changeStops(lines: readonly DiffLine[], row: (i: number) => number, view: number): number[] {
+  const changed = (l?: DiffLine) => l?.kind === "add" || l?.kind === "del"
+  const out: number[] = []
+  lines.forEach((l, i) => {
+    if (i === 0 || l.kind === "gap") out.push(row(i))
+    else if (changed(l) && !changed(lines[i - 1]) && row(i) >= out[out.length - 1]! + view) out.push(row(i) - 2)
+  })
+  return out
+}
 
 export type FileRow<F> = { dir: string; file?: undefined } | { dir?: undefined; file: F; name: string }
 

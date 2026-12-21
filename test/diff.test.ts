@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { changeStarts, fileRows, inspectorWidths, isGenerated, parsePatch } from "../src/lib/diff.ts"
+import { changeStops, fileRows, inspectorWidths, isGenerated, parsePatch } from "../src/lib/diff.ts"
 
 const short = (patch: string) => parsePatch(patch).map((l) => [l.kind, l.n, l.text])
 
@@ -13,9 +13,17 @@ describe("parsePatch", () => {
     const lines = parsePatch("@@ -1 +1 @@\n-a\n+b\n@@ -9 +9 @@\n-c\n+d\n@@ -11 +10,0 @@\n-e\n")
     assert.deepEqual(lines.map((l) => l.kind), ["del", "add", "gap", "del", "add", "gap", "del"])
     assert.deepEqual(lines.filter((l) => l.kind === "gap").map((l) => l.text), ["7 líneas sin cambios", "1 línea sin cambios"])
-    assert.deepEqual(changeStarts(lines), [0, 2, 5])
+    assert.deepEqual(changeStops(lines, (i) => i, 20), [0, 2, 5])
     assert.deepEqual(short("@@ -5 +5 @@\n-a\n+b\n")[0], ["gap", undefined, "4 líneas sin cambios"])
-    assert.deepEqual(changeStarts([]), [])
+    assert.deepEqual(changeStops([], (i) => i, 20), [])
+  })
+  test("en un trozo más alto que la ventana, también para en los cambios que no se ven", () => {
+    // Un cambio cada 5 líneas, todo en un trozo
+    const lines = Array.from({ length: 40 }, (_, i) => ({ kind: i % 5 === 3 ? ("add" as const) : ("same" as const), n: i + 1, text: "x" }))
+    assert.deepEqual(changeStops(lines, (i) => i, 12), [0, 11, 21, 31])
+    assert.deepEqual(changeStops(lines, (i) => i, 100), [0])
+    // Un archivo nuevo es un solo cambio
+    assert.deepEqual(changeStops(lines.map((l) => ({ ...l, kind: "add" as const })), (i) => i, 12), [0])
   })
   test("una línea quitada que parece una cabecera es contenido", () => {
     assert.deepEqual(short("--- a/x\n+++ b/x\n@@ -1,2 +1,1 @@\n--- nota\n fin\n"), [["del", 1, "-- nota"], ["same", 1, "fin"]])

@@ -34,11 +34,13 @@ lo que cambia, con tres líneas alrededor; lo que se salta sale como «··· 24
 | Tecla | Qué hace |
 | --- | --- |
 | ↑ ↓ | Pasar de un archivo a otro. También con un clic. |
-| ← → | Ir al cambio anterior o al siguiente del archivo. |
+| ← → | Ir al cambio anterior o al siguiente del archivo. Los que están muy juntos cuentan como uno, mientras quepan en la ventana. |
 | re pág · av pág | Mover lo de la derecha. También con la rueda. |
 | Escribir | Buscar archivos por su nombre o su carpeta. `esc` borra la búsqueda. |
 | enter | Abrir un archivo generado, como `package-lock.json`, que sale plegado. |
 | esc | Cerrar. |
+
+Si algo cambia mientras está abierto, se pone al día en unos segundos.
 
 Solo sirve para mirar: no cambia archivos ni hace commits. La ventana crece con la terminal, hasta 180
 columnas. En ventanas estrechas (menos de 100 columnas) sale
