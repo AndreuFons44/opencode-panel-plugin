@@ -11,10 +11,12 @@ import {
   lastUsage,
   turnSpeed,
   turnsOf,
+  workOf,
   type Context,
   type Msg,
   type Tokens,
   type Turn,
+  type Work,
 } from "../lib/session"
 import { categoriesOf, reserveOf, type Category } from "../lib/context-buckets"
 import { skillsUsed, toolUsage, type SkillUse, type ToolMsg, type ToolUsage } from "../lib/tools"
@@ -66,6 +68,8 @@ export type Snapshot = {
   cost: number
   cacheHit: number
   turns: Turn[]
+  /** El trabajo en curso (solo vale si running) */
+  work?: Work
   lastSpeed: number
   avgSpeed: number
   limits: {
@@ -247,6 +251,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       cost: Number((session as { cost?: number } | undefined)?.cost) || 0,
       cacheHit: cacheHit(session?.tokens),
       turns,
+      work: workOf(list),
       lastSpeed: last ? turnSpeed(last) : 0,
       avgSpeed: averageSpeed(turns),
       limits: {
