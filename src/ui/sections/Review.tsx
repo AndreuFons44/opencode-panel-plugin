@@ -37,7 +37,7 @@ const Reviewer = (props: { r: ReviewData }) => {
   const time = () => {
     if (active()) return `↻ ${duration(Math.max(0, (now() - r().start) / 1000))}`
     const when = `hace ${ago(r().end ?? r().start, now())}`
-    return r().state === "error" ? `falló ${when}` : r().state === "cancelled" ? `cortada ${when}` : when
+    return r().state === "error" ? `falló ${when}` : r().state === "cancelled" ? `interrumpida ${ago(r().end ?? r().start, now())}` : when
   }
   const tools = () => (active() && r().activity?.tools ? `${r().activity!.tools} herram. · ` : "")
   return (
