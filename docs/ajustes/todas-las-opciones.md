@@ -22,6 +22,7 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | [Revisión de código](../panel/revision.md#opciones) | Agentes revisores | visibles · ocultos | visibles |
 | | Qué está haciendo | visible · oculto | visible |
 | | Al acabar | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos |
+| | Barra | normal · mediana · fina · sin barra | sin barra |
 | [Cambios sin commit](../panel/cambios.md#opciones) | Mostrar sección | sí · no | no |
 | | Archivos | desplegable · entera · solo el total | desplegable |
 | [En segundo plano](../panel/segundo-plano.md#opciones) | Terminadas | 1 minuto · 5 minutos · no se quedan | 1 minuto |

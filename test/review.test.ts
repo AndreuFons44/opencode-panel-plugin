@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, reviewsTitle, reviewsVisible, shortPath, targetText } from "../src/lib/review.ts"
+import { afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, reviewsBar, reviewsTitle, reviewsVisible, shortPath, targetText } from "../src/lib/review.ts"
 
 const lastReview = (m: Parameters<typeof reviewsOf>[0], running: boolean) => reviewsOf(m, running)[0]
 const prompt = (input = "") => `You are a code reviewer. Your job is to review code changes.\n\n---\n\nInput: ${input}\n\n---\n\n## Determining`
@@ -150,6 +150,23 @@ describe("agentes revisores", () => {
     assert.deepEqual([title("ok", "running"), title("running", "running", "error")], ["en marcha", "2 en marcha"])
     assert.deepEqual([title("ok", "ok", "ok"), title("ok", "error"), title("error", "error")], ["3 hechas", "1 falló", "2 fallaron"])
     assert.deepEqual([title("ok", "cancelled"), title("cancelled", "cancelled")], ["1 interrumpida", "2 interrumpidas"])
+  })
+})
+
+describe("barra de una tanda", () => {
+  const bar = (width: number, ...states: string[]) => reviewsBar(states.map((state) => ({ state })) as never, width).map((p) => [p.state, p.cells])
+  test("un tramo por estado, en su orden, y siempre suman el ancho", () => {
+    assert.deepEqual(bar(34, "running", "ok", "ok"), [["ok", 23], ["running", 11]])
+    assert.deepEqual(bar(34, "ok", "ok", "ok"), [["ok", 34]])
+    assert.deepEqual(bar(34, "error", "cancelled", "running", "ok").map((p) => p[0]), ["ok", "running", "cancelled", "error"])
+    for (let n = 2; n < 12; n++) {
+      const cells = bar(34, "error", "cancelled", ...Array(n).fill("ok")).map((p) => p[1] as number)
+      assert.equal(cells.reduce((a, b) => a + b, 0), 34)
+      assert.ok(cells.every((c) => c > 0))
+    }
+  })
+  test("con una sola, o ninguna, no hay barra", () => {
+    assert.deepEqual([bar(34, "running"), bar(34)], [[], []])
   })
 })
 

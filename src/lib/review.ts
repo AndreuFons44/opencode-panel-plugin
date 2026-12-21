@@ -203,6 +203,27 @@ export function reviewsTitle(reviews: readonly Review[]): { text: string; state:
   return { state: "ok", text: `${reviews.length} hechas` }
 }
 
+/** El orden de los tramos de la barra: lo acabado, lo que sigue y lo que no llegó al final */
+const BAR_ORDER: readonly ReviewState[] = ["ok", "running", "cancelled", "error"]
+
+/**
+ * La barra de una tanda: un tramo por estado, según cuántas revisiones hay en cada uno (suman `width`).
+ * Con una sola no hay avance que enseñar: vacía. Se redondea dónde acaba cada tramo, como en Tareas.
+ */
+export function reviewsBar(reviews: readonly Review[], width: number): { state: ReviewState; cells: number }[] {
+  if (reviews.length < 2) return []
+  let count = 0
+  let edge = 0
+  return BAR_ORDER.flatMap((state) => {
+    const n = reviews.filter((r) => r.state === state).length
+    if (!n) return []
+    count += n
+    const cells = Math.round((count / reviews.length) * width) - edge
+    edge += cells
+    return [{ state, cells }]
+  })
+}
+
 /** Suma los cambios y pone primero los archivos con más líneas cambiadas */
 export function changesOf(files: readonly ChangedFile[]): Changes {
   return {
