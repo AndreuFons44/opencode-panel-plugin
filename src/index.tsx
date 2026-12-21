@@ -9,6 +9,7 @@
 //   ui/     componentes: Panel, piezas comunes, estilo y una carpeta por sección
 
 import type { Plugin } from "@opencode/plugin/tui"
+import { createChangesStore } from "./data/changes-store"
 import { createContextUsage } from "./data/context-usage"
 import { createJobsStore } from "./data/jobs-store"
 import { createLimitsStore } from "./data/limits-store"
@@ -55,7 +56,8 @@ const plugin: Plugin.Definition = {
       const limits = createLimitsStore(ctx)
       const contextUsage = createContextUsage(ctx)
       const jobs = createJobsStore(ctx)
-      const snapshot = createSnapshot(ctx, limits, contextUsage, jobs)
+      const changes = createChangesStore(ctx, () => settings().current().on.changes)
+      const snapshot = createSnapshot(ctx, limits, contextUsage, jobs, changes)
 
       const disposeSlot = ctx.ui.slot({
         prepend: "sidebar.content",
@@ -90,6 +92,7 @@ const plugin: Plugin.Definition = {
         limits.dispose()
         contextUsage.dispose()
         jobs.dispose()
+        changes.dispose()
       }
     } catch (err) {
       // Que un fallo al arrancar se vea, en vez de dejar el panel vacío sin explicación

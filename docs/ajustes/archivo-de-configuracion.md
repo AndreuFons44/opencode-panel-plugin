@@ -17,7 +17,7 @@ Lo que se puede poner es lo mismo que guarda el menú:
 
 ```json
 {
-  "order": ["model", "context", "limits", "usage", "tools", "skills", "speed", "history", "background", "todos", "mcp"],
+  "order": ["model", "context", "limits", "usage", "tools", "skills", "speed", "history", "review", "background", "todos", "mcp"],
   "on": { "speed": false, "history": false },
   "values": {
     "context": { "bar": "thin", "details": "toggle" },

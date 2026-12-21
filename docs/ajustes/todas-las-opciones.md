@@ -3,7 +3,7 @@
 [Documentación](../README.md) › [Ajustes](README.md)
 
 Todas las opciones de `/panel-settings` en una tabla, con su valor de serie. Además, cada sección
-tiene *Mostrar sección* (sí · no, de serie sí).
+tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 
 | Sección | Opción | Valores | De serie |
 | --- | --- | --- | --- |
@@ -19,11 +19,17 @@ tiene *Mostrar sección* (sí · no, de serie sí).
 | | Reinicio | lo que falta · a la hora | lo que falta |
 | [Consumo de la sesión](../panel/consumo.md#opciones) | Coste | visible · oculto | visible |
 | [Historial](../panel/historial.md#opciones) | Filas | 3 · 6 · 10 | 6 |
+| [Revisión de código](../panel/revision.md#opciones) | Agentes revisores | visibles · ocultos | visibles |
+| | Qué está haciendo | visible · oculto | visible |
+| | Al acabar | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos |
+| [Cambios sin commit](../panel/cambios.md#opciones) | Mostrar sección | sí · no | no |
+| | Archivos | desplegable · entera · solo el total | desplegable |
 | [En segundo plano](../panel/segundo-plano.md#opciones) | Terminadas | 1 minuto · 5 minutos · no se quedan | 1 minuto |
 | | Textos largos | recortados · enteros | recortados |
 | [Tareas](../panel/tareas.md#opciones) | Barra | normal · mediana · fina · sin barra | normal |
 | | Lista larga | recortada · desplegable · entera | desplegable |
 | | Tareas hechas | visibles · se resumen | visibles |
+| | Al acabar | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos |
 | [Barra de conversación](../barra/opciones.md) | Mostrar | sí · no | sí |
 | | En la pantalla de inicio | visible · oculta | visible |
 | | Fondo | al trabajar · siempre · nunca | al trabajar |

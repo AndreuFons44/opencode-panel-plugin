@@ -9,7 +9,6 @@ import {
   todoList,
   todosTitle,
   todosVisible,
-  TODOS_DONE_MS,
   visibleTodos,
   type Todo,
   type TodoList,
@@ -117,8 +116,16 @@ describe("lo que pinta la sección Tareas", () => {
     assert.equal(todosVisible(undefined, 0), false)
     assert.equal(todosVisible(summary(list(4, 1)), 10 ** 9), true)
     const fin = summary(list(4, 4))
-    assert.equal(todosVisible(fin, fin.updated + TODOS_DONE_MS - 1), true)
-    assert.equal(todosVisible(fin, fin.updated + TODOS_DONE_MS + 1), false)
+    assert.equal(todosVisible(fin, fin.updated + 299_999), true)
+    assert.equal(todosVisible(fin, fin.updated + 300_000), false)
+  })
+  test("al acabar se puede quedar más, menos, siempre o nada; en marcha se ve siempre", () => {
+    const fin = summary(list(4, 4))
+    const shown = (keep: string, ms: number) => todosVisible(fin, fin.updated + ms, keep)
+    assert.deepEqual([shown("1m", 59_999), shown("1m", 60_000)], [true, false])
+    assert.deepEqual([shown("15m", 899_999), shown("15m", 900_000)], [true, false])
+    assert.deepEqual([shown("session", 10 ** 12), shown("none", 0)], [true, false])
+    assert.equal(todosVisible(summary(list(4, 1)), 10 ** 12, "none"), true)
   })
   test("barra: los cuatro tramos suman el ancho", () => {
     const todos: Todo[] = [

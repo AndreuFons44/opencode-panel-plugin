@@ -10,6 +10,7 @@
 // Lo que no se reconoce (secciones, opciones o valores que ya no existen) se ignora sin romper nada.
 
 import { plural } from "./format.ts"
+import { KEEP_CHOICES } from "./keep.ts"
 
 export type OptionDef = {
   key: string
@@ -156,6 +157,53 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     options: [opt("Lista", "rows", "Filas", "Cuántos turnos se ven en la lista", [["3", "3"], ["6", "6"], ["10", "10"]], "6")],
   },
   {
+    id: "review",
+    title: "Revisión de código",
+    on: true,
+    options: [
+      opt(
+        "Revisor",
+        "agents",
+        "Agentes revisores",
+        "Además de /review, los agentes con «revis» o «review» en el nombre",
+        [["shown", "visibles"], ["hidden", "ocultos"]],
+        "shown",
+      ),
+      opt(
+        "Revisor",
+        "doing",
+        "Qué está haciendo",
+        "Mientras revisa: si piensa, si escribe o qué herramienta usa",
+        [["shown", "visible"], ["hidden", "oculto"]],
+        "shown",
+      ),
+      opt(
+        "Revisor",
+        "keep",
+        "Al acabar",
+        "Cuánto se queda a la vista la revisión acabada, con su resultado",
+        KEEP_CHOICES,
+        "5m",
+      ),
+    ],
+  },
+  {
+    id: "changes",
+    title: "Cambios sin commit",
+    // Apagada de serie: no a todo el mundo le interesa ver los archivos
+    on: false,
+    options: [
+      opt(
+        "Lista",
+        "files",
+        "Archivos",
+        "La lista de archivos con cambios: con más de 5, desplegable (clic en «más»); siempre entera; o solo cuántos son",
+        [["toggle", "desplegable"], ["full", "entera"], ["total", "solo el total"]],
+        "toggle",
+      ),
+    ],
+  },
+  {
     id: "background",
     title: "En segundo plano",
     on: true,
@@ -200,6 +248,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         [["shown", "visibles"], ["hidden", "se resumen"]],
         "shown",
       ),
+      opt("Lista", "keep", "Al acabar", "Cuánto se queda a la vista la lista terminada, con su resumen", KEEP_CHOICES, "5m"),
     ],
   },
   {

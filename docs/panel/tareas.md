@@ -13,7 +13,7 @@ si hay lista, y hay que activarla antes (ver
 | Título | El progreso: «2 de 5 · 40%». Con todo hecho, «5 de 5 ✓». |
 | Barra | El progreso en color: hechas y en curso. |
 | Lista | La tarea en curso resaltada con ▸, las hechas con ✓ y las canceladas tachadas. El texto largo baja de línea. |
-| Al acabar | La lista se resume en «terminada hace 11s · 3m 18s» (hace cuánto y cuánto duró) y se queda 5 minutos. |
+| Al acabar | La lista se resume en «terminada hace 11s · 3m 18s» (hace cuánto y cuánto duró) y se queda 5 minutos (se puede cambiar). |
 
 | En curso | Terminada |
 | --- | --- |
@@ -29,3 +29,4 @@ si hay lista, y hay que activarla antes (ver
 | Barra | normal · mediana · fina · sin barra | normal | El grosor de la barra de progreso. |
 | Lista larga | recortada · desplegable · entera | desplegable | Qué pasa con más de 6 tareas: se recorta (sin perder la que está en curso), se recorta con «▸ … más» para verla entera, o sale entera siempre. |
 | Tareas hechas | visibles · se resumen | visibles | Al recortar: si las hechas siguen a la vista o se resumen en «✓ N hechas más». |
+| Al acabar | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos | Cuánto se queda a la vista la lista terminada. Con *no se queda*, la sección se quita en cuanto acaba. |

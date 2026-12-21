@@ -5,6 +5,7 @@
 import { createMemo, For } from "solid-js"
 import type { JSX } from "@opentui/solid"
 import type { Snapshot } from "../data/snapshot"
+import { Changes, hasChanges } from "./sections/Changes"
 import { Context } from "./sections/Context"
 import { Header } from "./sections/Header"
 import { Background, hasJobs } from "./sections/Background"
@@ -12,6 +13,7 @@ import { History } from "./sections/History"
 import { Limits } from "./sections/Limits"
 import { Mcp } from "./sections/Mcp"
 import { Model } from "./sections/Model"
+import { Review, hasReview } from "./sections/Review"
 import { Skills } from "./sections/Skills"
 import { Speed } from "./sections/Speed"
 import { Tools } from "./sections/Tools"
@@ -43,6 +45,10 @@ const SECTIONS: Record<string, Section> = {
   usage: { id: "usage", view: Usage },
   speed: { id: "speed", view: Speed },
   history: { id: "history", view: History },
+  // Si hay una revisión en marcha o ya acabada en la sesión
+  review: { id: "review", view: Review, when: hasReview },
+  // Apagada de serie
+  changes: { id: "changes", view: Changes, when: hasChanges },
   // Mientras haya algo corriendo o recién terminado
   background: { id: "background", view: Background, when: hasJobs },
   // Si el modelo se ha hecho una lista de tareas
