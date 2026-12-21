@@ -10,7 +10,7 @@ import { changeStops, DIALOG, fileRows, inspectorWidths, WIDE, isGenerated, pars
 import { plural } from "../lib/format"
 import { changesOf, type ChangedFile } from "../lib/review"
 import { ink, pluginContext, surface, theme } from "./parts"
-import { Lines } from "./sections/Changes"
+import { Lines, statusColor, statusLetter } from "./change-parts"
 import { inkOn } from "./style"
 
 /** Filas del cuerpo como poco, y lo que ocupan título, pie y márgenes */
@@ -29,14 +29,11 @@ const AROUND = 3
 
 type FileDiff = ChangedFile & { patch: string; more?: boolean }
 
-/** La letra de cada estado, como en git */
-const LETTER: Record<string, string> = { added: "A", deleted: "D" }
-
 /** El id de la fila de un archivo, para llevar la lista hasta ella */
 const rowID = (path: string) => `cambio:${path}`
 
-/** Abre los cambios de la carpeta de la conversación a la vista (en el inicio, la de opencode) */
-export function openInspector() {
+/** Abre los cambios de la carpeta de la conversación a la vista (en el inicio, la de opencode), en `file` si se da */
+export function openInspector(file?: string) {
   const ctx = pluginContext()
   const route = ctx.ui.router.current()
   const session = route.type === "session" ? ctx.data.session.get(route.sessionID) : undefined
@@ -45,18 +42,18 @@ export function openInspector() {
     ctx.ui.toast.show({ message: "Abre una conversación para ver sus cambios sin commit", variant: "info" })
     return
   }
-  ctx.ui.dialog.show(() => <Inspector directory={directory} />)
+  ctx.ui.dialog.show(() => <Inspector directory={directory} file={file} />)
   ctx.ui.dialog.set({ size: "xlarge", centered: true })
 }
 
-const Inspector = (props: { directory: string }) => {
+const Inspector = (props: { directory: string; file?: string }) => {
   const ctx = pluginContext()
   const dims = useTerminalDimensions()
   const [files, setFiles] = createSignal<FileDiff[]>()
   const [failed, setFailed] = createSignal(false)
-  const [picked, setPicked] = createSignal<string>()
+  const [picked, setPicked] = createSignal(props.file)
   /** Solo en ventanas estrechas: si se ve el diff en vez de la lista */
-  const [inside, setInside] = createSignal(false)
+  const [inside, setInside] = createSignal(!!props.file)
   /** Si la caja de opencode se ha dejado ensanchar */
   const [grows, setGrows] = createSignal(false)
   const [query, setQuery] = createSignal("")
@@ -90,7 +87,8 @@ const Inspector = (props: { directory: string }) => {
       last = text
       // Al ponerse al día, se queda en el mismo archivo y a la vista, si lo estaba
       const kept = file()
-      const seen = !!kept && inView(kept)
+      // La primera vez, se lleva la lista hasta el archivo con el que se ha abierto
+      const seen = kept ? inView(kept) : !!props.file
       if (kept) setPicked(kept.file)
       setFiles(changesOf(res.data as FileDiff[]).files as FileDiff[])
       if (seen) setTimeout(() => !closed && follow(file()), 50)
@@ -252,9 +250,6 @@ const Inspector = (props: { directory: string }) => {
   // De serie, OpenTUI pinta la barra de desplazamiento para fondo oscuro
   const scrollbar = () => ({ trackOptions: { backgroundColor: theme().background.raised.high, foregroundColor: theme().text.faint } })
 
-  const letterColor = (f: FileDiff) =>
-    ink(f.status === "added" ? theme().text.feedback.success.base : f.status === "deleted" ? theme().text.feedback.error.base : theme().text.feedback.warning.base)
-
   /** Cuántos hay de cada: «7 nuevos», «26 modificados», «4 borrados» */
   const kinds = () =>
     [
@@ -263,7 +258,7 @@ const Inspector = (props: { directory: string }) => {
       { status: "deleted", one: "borrado", many: "borrados" },
     ].flatMap((k) => {
       const of = list().filter((f) => f.status === k.status)
-      return of.length ? [{ text: plural(of.length, k.one, k.many), color: letterColor(of[0]!) }] : []
+      return of.length ? [{ text: plural(of.length, k.one, k.many), color: statusColor(of[0]!) }] : []
     })
 
   const FileList = () => (
@@ -298,7 +293,7 @@ const Inspector = (props: { directory: string }) => {
                 }}
               >
                 <text flexShrink={0} fg={ink(theme().text.feedback.info.base)}>{isSel() ? "▌ " : "  "}</text>
-                <text flexShrink={0} fg={letterColor(f)}>{`${LETTER[f.status ?? ""] ?? "M"} `}</text>
+                <text flexShrink={0} fg={statusColor(f)}>{`${statusLetter(f)} `}</text>
                 {/* Un nombre largo sigue en la línea de abajo, sin cortarse */}
                 <text flexGrow={1} flexShrink={1} minWidth={0} wrapMode="word" fg={isSel() ? theme().text.base : theme().text.muted}>
                   {row.name}

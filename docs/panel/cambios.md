@@ -4,7 +4,7 @@
 
 Los archivos de la carpeta que has cambiado y aún no tienen commit, según git.
 
-<img src="../img/seccion-cambios.png" alt="siete archivos con cambios, cinco a la vista y dos más plegados, con las líneas añadidas y quitadas de cada uno" width="332">
+<img src="../img/seccion-cambios.png" alt="cinco archivos con su letra y sus líneas añadidas y quitadas, y 33 más plegados" width="332">
 
 **Viene apagada.** Para verla: `/panel-settings` › Cambios sin commit › **Mostrar sección**.
 
@@ -12,8 +12,8 @@ Los archivos de la carpeta que has cambiado y aún no tienen commit, según git.
 
 | Campo | Qué es |
 | --- | --- |
-| Título | A la derecha, las líneas añadidas en verde y las quitadas en rojo, sumando todos los archivos. |
-| Archivos | Cada archivo con sus líneas, primero los que más cambian. |
+| Título | A la derecha, las líneas añadidas en verde y las quitadas en rojo, sumando todos los archivos. Un clic abre el [inspector](#ver-los-cambios-de-cada-archivo). |
+| Archivos | Cada archivo con sus líneas, primero los que más cambian: **A** nuevo, **M** modificado y **D** borrado. Un clic lo abre en el inspector. |
 | ▸ … más | Con más de 5 archivos, los que faltan. Un clic los enseña y otro los cierra. |
 
 Se pone al día sola. Un commit hecho fuera de opencode puede tardar hasta medio minuto en notarse. Si no
@@ -23,8 +23,8 @@ Para saber si alguien los está revisando, mira [Revisión de código](revision.
 
 ## Ver los cambios de cada archivo
 
-Escribe **`/panel-changes`**, o haz clic en el «+6 −2» de la [barra de conversación](../barra/opciones.md) si lo
-tienes puesto. Funciona aunque la sección esté apagada.
+Haz clic en un archivo de la sección, escribe **`/panel-changes`** o haz clic en el «+6 −2» de la [barra de conversación](../barra/opciones.md) si lo
+tienes puesto. Con los dos últimos funciona aunque la sección esté apagada.
 
 ![el inspector: los archivos por carpetas a la izquierda y las líneas cambiadas del elegido a la derecha](../img/inspector-cambios.png)
 

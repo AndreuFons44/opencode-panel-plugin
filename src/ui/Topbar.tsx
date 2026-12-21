@@ -27,7 +27,8 @@ import type { Snapshot } from "../data/snapshot"
 import { textOn } from "../lib/brands"
 import { openInspector } from "./Inspector"
 import { ink, pluginContext, settings, surface, theme } from "./parts"
-import { hasChanges, Lines } from "./sections/Changes"
+import { Lines } from "./change-parts"
+import { hasChanges } from "./sections/Changes"
 import { levelColor } from "./style"
 
 export const Topbar = (props: {
