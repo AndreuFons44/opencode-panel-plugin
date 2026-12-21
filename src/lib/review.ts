@@ -197,9 +197,9 @@ export function reviewsTitle(reviews: readonly Review[]): { text: string; state:
   const count = (state: ReviewState) => reviews.filter((r) => r.state === state).length
   const [running, error, cancelled] = [count("running"), count("error"), count("cancelled")]
   if (running) return { state: "running", text: running > 1 ? `${running} en marcha` : "en marcha" }
-  if (reviews.length === 1) return { state: reviews[0].state, text: error ? "falló" : cancelled ? "cortada" : "hecha" }
+  if (reviews.length === 1) return { state: reviews[0].state, text: error ? "falló" : cancelled ? "interrumpida" : "hecha" }
   if (error) return { state: "error", text: error > 1 ? `${error} fallaron` : "1 falló" }
-  if (cancelled) return { state: "cancelled", text: plural(cancelled, "cortada", "cortadas") }
+  if (cancelled) return { state: "cancelled", text: plural(cancelled, "interrumpida", "interrumpidas") }
   return { state: "ok", text: `${reviews.length} hechas` }
 }
 

@@ -146,10 +146,10 @@ describe("agentes revisores", () => {
   test("título de la tanda: manda lo que está en marcha, luego lo que ha fallado", () => {
     const title = (...states: string[]) => reviewsTitle(states.map((state) => ({ state })) as never)?.text
     assert.equal(title(), undefined)
-    assert.deepEqual([title("ok"), title("error"), title("cancelled"), title("running")], ["hecha", "falló", "cortada", "en marcha"])
+    assert.deepEqual([title("ok"), title("error"), title("cancelled"), title("running")], ["hecha", "falló", "interrumpida", "en marcha"])
     assert.deepEqual([title("ok", "running"), title("running", "running", "error")], ["en marcha", "2 en marcha"])
     assert.deepEqual([title("ok", "ok", "ok"), title("ok", "error"), title("error", "error")], ["3 hechas", "1 falló", "2 fallaron"])
-    assert.deepEqual([title("ok", "cancelled"), title("cancelled", "cancelled")], ["1 cortada", "2 cortadas"])
+    assert.deepEqual([title("ok", "cancelled"), title("cancelled", "cancelled")], ["1 interrumpida", "2 interrumpidas"])
   })
 })
 
