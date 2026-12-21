@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { averageSpeed, cacheHit, contextOf, lastUsage, sessionTotal, turnSpeed, turnsOf, usesCache, type Msg } from "../src/lib/session.ts"
+import { averageSpeed, cacheHit, contextOf, lastUsage, sessionTotal, turnSpeed, turnsOf, usesCache, workOf, type Msg } from "../src/lib/session.ts"
 
 const tok = (input: number, output: number, read = 0, write = 0, reasoning = 0) => ({
   input,
@@ -107,4 +107,30 @@ test("consumo: total de la sesión y si hay caché", () => {
   assert.equal(usesCache(tok(100, 40, 1000)), true)
   assert.equal(usesCache(tok(100, 40)), false)
   assert.equal(usesCache(undefined), false)
+})
+
+describe("el trabajo en curso", () => {
+  const tokens = { input: 1, output: 100, reasoning: 0, cache: { read: 0, write: 0 } }
+  const msg = (type: string, created: number) => ({ type, time: { created } })
+  const step = (created: number, completed?: number) => ({ type: "assistant", tokens, time: { created, firstToken: created, completed } })
+
+  test("que acabe un paso no acaba el turno: sigue desde el mensaje del usuario, con su velocidad", () => {
+    const list = [msg("user", 1000), step(1100, 2100)]
+    assert.deepEqual(workOf(list), { start: 1000, stepped: true })
+    assert.equal(turnSpeed(turnsOf(list)[0]), 100)
+  })
+  test("sin pasos aún: desde el mensaje, sin los datos del turno anterior", () => {
+    assert.deepEqual(workOf([msg("user", 1), step(2, 3), msg("idle", 4), msg("user", 10)]), { start: 10, stepped: false })
+  })
+  test("acabado, y el mensaje nuevo aún no está en la lista: nada", () => {
+    assert.equal(workOf([msg("user", 1), step(2, 3), msg("idle", 4)]), undefined)
+    assert.equal(workOf([]), undefined)
+  })
+  test("reanudado por un subagente: cuenta desde ahí, no desde el turno entero", () => {
+    assert.deepEqual(workOf([msg("user", 1), step(2, 3), msg("idle", 4), msg("synthetic", 50), step(51)]), { start: 50, stepped: true })
+  })
+  test("otros avisos de opencode no cuentan como trabajo", () => {
+    assert.deepEqual(workOf([msg("idle", 4), msg("model-switched", 5), msg("user", 10)]), { start: 10, stepped: false })
+    assert.equal(workOf([msg("idle", 4), msg("model-switched", 5)]), undefined)
+  })
 })

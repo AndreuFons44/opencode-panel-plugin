@@ -179,7 +179,7 @@ export const Topbar = (props: {
   })
 
   // Cuándo empezó a trabajar: el turno nuevo tarda en aparecer en la lista de mensajes, así que se
-  // apunta aquí al pasar a "trabajando" (si el turno abierto ya está, manda su inicio)
+  // apunta aquí al pasar a "trabajando" (en cuanto está en la lista, manda su inicio)
   let wasRunning = false
   let started: number | undefined
   const since = createMemo(() => {
@@ -194,12 +194,13 @@ export const Topbar = (props: {
   const limit = () => s().breakdown?.limit || s().context.limit
   const input = () => {
     const last = s().turns[s().turns.length - 1]
-    const open = last && !last.end
-    // Trabajando: el turno abierto, o uno vacío desde que se vio empezar (nunca el anterior ya acabado)
+    // Trabajando: lo que lleva el turno en curso, o uno vacío mientras no haya pasos (nunca el anterior ya acabado)
+    const work = s().work
+    const start = work?.start ?? since() ?? now()
     const turn = s().running
-      ? open
-        ? { start: Math.min(last.start, since() ?? last.start), written: last.written, generated: last.generated, genSecs: last.genSecs }
-        : { start: since() ?? now(), written: 0, generated: 0, genSecs: 0 }
+      ? work?.stepped && last
+        ? { start, written: last.written, generated: last.generated, genSecs: last.genSecs }
+        : { start, written: 0, generated: 0, genSecs: 0 }
       : last
         ? { start: last.start, end: last.end, written: last.written, generated: last.generated, genSecs: last.genSecs }
         : undefined

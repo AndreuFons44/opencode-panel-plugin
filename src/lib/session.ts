@@ -115,6 +115,26 @@ export function turnsOf(messages: readonly Msg[]): Turn[] {
   return turns
 }
 
+/** Lo que está haciendo ahora: desde cuándo, y si ya ha acabado o empezado algún paso con tokens */
+export type Work = { start: number; stepped: boolean }
+
+/**
+ * El trabajo en curso: desde el último mensaje del usuario, o desde lo que lo ha reanudado (p. ej. el
+ * resultado de un subagente). undefined si lo último es «idle»: el turno acabó y el nuevo aún no está
+ * en la lista. Que un paso haya acabado no significa que haya acabado el turno.
+ */
+export function workOf(messages: readonly Msg[]): Work | undefined {
+  let work: Work | undefined
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i]
+    if (m.type === "idle") break
+    if (m.type !== "user" && m.type !== "synthetic" && m.type !== "assistant") continue
+    work = { start: m.time.created, stepped: !!work?.stepped || isAssistant(m) }
+    if (m.type === "user") break
+  }
+  return work
+}
+
 const stepSeconds = (m: Msg) =>
   m.time.firstToken && m.time.completed ? Math.max(0, (m.time.completed - m.time.firstToken) / 1000) : 0
 

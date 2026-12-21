@@ -25,7 +25,7 @@ Si la ventana es estrecha se quitan trozos: primero el esfuerzo, luego el provee
 | Estado | Cómo se ve |
 | --- | --- |
 | En reposo | Con el mismo fondo que el cuadro de texto de abajo, para que parezcan una pieza. |
-| Trabajando | Toda la barra del color del proveedor (el mismo de la franja del panel), con el texto en negro o blanco según se lea mejor: «trabajando 7s», la herramienta en marcha y los tok/s. |
+| Trabajando | Toda la barra del color del proveedor (el mismo de la franja del panel), con el texto en negro o blanco según se lea mejor: «trabajando 7s», la herramienta en marcha y los tok/s de lo que lleva el turno. Salen al acabar su primer paso: en una respuesta de un solo paso no da tiempo a verlos. |
 | Al acabar | «✓ listo en 13s» durante unos segundos. Lo que enseña se elige en la opción *Al acabar*. |
 
 También puede salir en la **pantalla de inicio**, antes de la primera pregunta.
