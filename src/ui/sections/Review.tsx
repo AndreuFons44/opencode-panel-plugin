@@ -4,7 +4,7 @@
 
 import { For, Show } from "solid-js"
 import { ago, clip, duration, fit } from "../../lib/format"
-import { afterText, reviewsVisible, type Review as ReviewData } from "../../lib/review"
+import { afterText, reviewsTitle, reviewsVisible, type Review as ReviewData } from "../../lib/review"
 import type { Snapshot } from "../../data/snapshot"
 import { Title, ink, now, settings, theme } from "../parts"
 import { WIDTH } from "../style"
@@ -66,20 +66,17 @@ const Reviewer = (props: { r: ReviewData }) => {
 export const Review = (props: { s: Snapshot }) => {
   // Con el reloj: en reposo el panel no se vuelve a pintar solo, y la acabada tiene que quitarse a su hora
   const reviews = () => shownReviews(props.s, now())
-  const last = () => reviews()[0]
-  const title = () => {
-    const state = last()?.state
-    if (state === "running") return reviews().length > 1 ? `${reviews().length} en marcha` : "en marcha"
-    return state === "ok" ? "hecha" : state === "error" ? "falló" : "cortada"
-  }
+  const title = () => reviewsTitle(reviews())
+  // El mismo en toda la tanda
+  const changed = () => reviews()[0]?.changedAfter ?? []
 
   return (
     <Show when={reviews().length}>
       <box flexDirection="column">
-        <Title label="Revisión de código" right={title()} rightColor={last() ? colorOf(last()!.state) : undefined} />
+        <Title label="Revisión de código" right={title()?.text} rightColor={title() ? colorOf(title()!.state) : undefined} />
         <For each={reviews()}>{(r) => <Reviewer r={r} />}</For>
-        <Show when={last()?.changedAfter.length}>
-          <text fg={ink(theme().text.feedback.warning.base)}>{`▲ ${afterText(last()!.changedAfter)}`}</text>
+        <Show when={changed().length}>
+          <text fg={ink(theme().text.feedback.warning.base)}>{`▲ ${afterText(changed())}`}</text>
         </Show>
       </box>
     </Show>

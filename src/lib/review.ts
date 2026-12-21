@@ -136,25 +136,55 @@ function agentRuns(messages: readonly ReviewMsg[], child: (sessionID: string) =>
   return [...runs.values()]
 }
 
+/** Cuándo acabó; las que están en marcha, aún no */
+const endOf = (r: Run) => (r.state === "running" ? Infinity : (r.end ?? r.start))
+
+/** La última tanda: las que han coincidido en marcha, de la más antigua a la más nueva */
+function lastBatch(runs: readonly Run[]): Run[] {
+  let batch: Run[] = []
+  let end = -Infinity
+  for (const r of [...runs].sort((a, b) => a.start - b.start)) {
+    batch = r.start < end ? [...batch, r] : [r]
+    end = batch.length > 1 ? Math.max(end, endOf(r)) : endOf(r)
+  }
+  return batch
+}
+
 /**
- * Lo que se enseña: las revisiones en marcha, de la más antigua a la más nueva; si no hay ninguna,
- * la última que acabó. running: si la sesión está trabajando; child: los mensajes de la sesión de un agente.
+ * La última tanda de revisiones: una sola, o todas las que han trabajado a la vez, también las que ya
+ * han acabado. running: si la sesión está trabajando; child: los mensajes de la sesión de un agente.
  */
 export function reviewsOf(
   messages: readonly ReviewMsg[],
   running: boolean,
   child: (sessionID: string) => readonly ReviewMsg[] = () => [],
 ): Review[] {
-  const runs = [...commandRuns(messages, running), ...agentRuns(messages, child)]
-  const active = runs.filter((r) => r.state === "running").sort((a, b) => a.start - b.start)
-  if (active.length) return active.map((r) => ({ ...r, changedAfter: [] }))
-  const last = runs.sort((a, b) => (b.end ?? 0) - (a.end ?? 0))[0]
-  return last ? [{ ...last, changedAfter: changedSince(messages, last.end ?? last.start) }] : []
+  const batch = lastBatch([...commandRuns(messages, running), ...agentRuns(messages, child)])
+  const end = Math.max(...batch.map(endOf))
+  const changedAfter = batch.length && end !== Infinity ? changedSince(messages, end) : []
+  return batch.map((r) => ({ ...r, changedAfter }))
 }
 
-/** Las que se enseñan ahora: las que están en marcha, y la acabada mientras dure su tiempo (opción «Al acabar») */
-export const reviewsVisible = (reviews: readonly Review[], now: number, keep: string | undefined): Review[] =>
-  reviews.filter((r) => r.state === "running" || stillKept(r.end ?? r.start, now, keep))
+/**
+ * Las que se enseñan ahora: las que están en marcha, y las acabadas mientras dure su tiempo (opción
+ * «Al acabar»), que cuenta desde que acaba la última: las de una tanda se quitan juntas.
+ */
+export function reviewsVisible(reviews: readonly Review[], now: number, keep: string | undefined): Review[] {
+  const kept = stillKept(Math.min(now, Math.max(...reviews.map(endOf))), now, keep)
+  return reviews.filter((r) => r.state === "running" || kept)
+}
+
+/** Cómo va la tanda, para el título; el estado da el color */
+export function reviewsTitle(reviews: readonly Review[]): { text: string; state: ReviewState } | undefined {
+  if (!reviews.length) return undefined
+  const count = (state: ReviewState) => reviews.filter((r) => r.state === state).length
+  const [running, error, cancelled] = [count("running"), count("error"), count("cancelled")]
+  if (running) return { state: "running", text: running > 1 ? `${running} en marcha` : "en marcha" }
+  if (reviews.length === 1) return { state: reviews[0].state, text: error ? "falló" : cancelled ? "cortada" : "hecha" }
+  if (error) return { state: "error", text: error > 1 ? `${error} fallaron` : "1 falló" }
+  if (cancelled) return { state: "cancelled", text: plural(cancelled, "cortada", "cortadas") }
+  return { state: "ok", text: `${reviews.length} hechas` }
+}
 
 /** Suma los cambios y pone primero los archivos con más líneas cambiadas */
 export function changesOf(files: readonly ChangedFile[]): Changes {

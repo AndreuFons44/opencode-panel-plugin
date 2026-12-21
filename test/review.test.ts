@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, reviewsVisible, shortPath, targetText } from "../src/lib/review.ts"
+import { afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, reviewsTitle, reviewsVisible, shortPath, targetText } from "../src/lib/review.ts"
 
 const lastReview = (m: Parameters<typeof reviewsOf>[0], running: boolean) => reviewsOf(m, running)[0]
 const prompt = (input = "") => `You are a code reviewer. Your job is to review code changes.\n\n---\n\nInput: ${input}\n\n---\n\n## Determining`
@@ -94,11 +94,39 @@ describe("agentes revisores", () => {
   test("otros agentes no cuentan", () => {
     assert.deepEqual(reviewsOf([launch(10, "explorador", "s1")], false), [])
   })
-  test("varios en marcha salen todos; acabados, solo el último", () => {
+  test("los que coinciden salen todos, en marcha o acabados, en el orden en que empezaron", () => {
     const two = [launch(10, "revisor", "s1"), launch(20, "code-reviewer", "s2")]
     assert.deepEqual(reviewsOf(two, false, () => [step(21)]).map((r) => r.who), ["revisor", "code-reviewer"])
     const done = reviewsOf(two, false, (id) => [step(21), idle(id === "s1" ? 50 : 40)])
-    assert.deepEqual(done.map((r) => r.who), ["revisor"])
+    assert.deepEqual(done.map((r) => r.who), ["revisor", "code-reviewer"])
+    const mixed = reviewsOf(two, false, (id) => [step(21), ...(id === "s1" ? [idle(30)] : [])])
+    assert.deepEqual(mixed.map((r) => r.state), ["ok", "running"])
+  })
+  test("si no coinciden, solo la última", () => {
+    const two = [launch(10, "revisor", "s1"), launch(60, "code-reviewer", "s2")]
+    const done = reviewsOf(two, false, (id) => (id === "s1" ? [step(11), idle(50)] : [step(61), idle(90)]))
+    assert.deepEqual(done.map((r) => r.who), ["code-reviewer"])
+  })
+  test("la tanda se quita entera, contando desde la última; lo cambiado después, también", () => {
+    const two = [launch(10, "revisor", "s1"), launch(20, "code-reviewer", "s2")]
+    const child = (id: string) => [step(21), idle(id === "s1" ? 30 : 100_000)]
+    const done = reviewsOf([...two, step(50_000, ["antes.js"]), step(100_001, ["a.js"])], false, child)
+    assert.deepEqual(done.map((r) => r.changedAfter), [["a.js"], ["a.js"]])
+    assert.deepEqual([399_999, 400_000].map((t) => reviewsVisible(done, t, "5m").length), [2, 0])
+  })
+  test("con «no se queda», las acabadas se van aunque otra siga en marcha; si no, esperan", () => {
+    const two = [launch(10, "revisor", "s1"), launch(20, "code-reviewer", "s2")]
+    const mixed = reviewsOf(two, false, (id) => [step(21), ...(id === "s1" ? [idle(30)] : [])])
+    assert.deepEqual(reviewsVisible(mixed, 10 ** 9, "none").map((r) => r.who), ["code-reviewer"])
+    assert.equal(reviewsVisible(mixed, 10 ** 9, "1m").length, 2)
+  })
+  test("título de la tanda: manda lo que está en marcha, luego lo que ha fallado", () => {
+    const title = (...states: string[]) => reviewsTitle(states.map((state) => ({ state })) as never)?.text
+    assert.equal(title(), undefined)
+    assert.deepEqual([title("ok"), title("error"), title("cancelled"), title("running")], ["hecha", "falló", "cortada", "en marcha"])
+    assert.deepEqual([title("ok", "running"), title("running", "running", "error")], ["en marcha", "2 en marcha"])
+    assert.deepEqual([title("ok", "ok", "ok"), title("ok", "error"), title("error", "error")], ["3 hechas", "1 falló", "2 fallaron"])
+    assert.deepEqual([title("ok", "cancelled"), title("cancelled", "cancelled")], ["1 cortada", "2 cortadas"])
   })
 })
 

@@ -11,6 +11,15 @@ revisores. Solo sale cuando hay una revisión en marcha, y se queda 5 minutos al
 
 Los archivos con cambios tienen su propia sección: [Cambios sin commit](cambios.md).
 
+## Varios a la vez
+
+Si el modelo lanza varios revisores a la vez, salen todos. Los que acaban esperan al resto con su ✓ o ✗, y
+se quitan juntos 5 minutos después del último:
+
+| Uno en marcha | Todos acabados |
+| --- | --- |
+| <img src="../img/seccion-revision-varios-en-marcha.png" alt="tres revisores: dos acabados y uno en marcha" width="332"> | <img src="../img/seccion-revision-varios.png" alt="los tres revisores acabados, con el título 3 hechas" width="332"> |
+
 ## Lanzar una revisión
 
 **Con un agente.** Pídeselo al modelo («que el revisor mire los cambios»). Cuenta como revisor cualquier
@@ -31,11 +40,11 @@ Los fallos que encuentra los cuenta el modelo en la conversación; la sección n
 
 | Campo | Qué es |
 | --- | --- |
-| Título | «en marcha», «hecha», «falló» o «cortada». Con varios a la vez, cuántos hay en marcha. |
-| Revisor | El nombre del agente, o `/review`. A la derecha, las herramientas que lleva y el tiempo; al acabar, hace cuánto. Si hay varios en marcha, salen todos. |
+| Título | «en marcha», «hecha», «falló» o «cortada». Con varios a la vez, cuántos: «2 en marcha», «3 hechas»… Si alguno falla, al acabar lo dice: «1 falló». |
+| Revisor | El nombre del agente, o `/review`. A la derecha, las herramientas que lleva y el tiempo; al acabar, hace cuánto. |
 | └ | Qué se revisa: el encargo del agente o, con `/review`, los cambios sin commit, un commit, una rama o una PR. |
 | ⟳ | Qué está haciendo: «pensando…», «escribiendo…» o la herramienta que usa. |
-| ▲ N archivos cambiados después | Archivos que el modelo ha tocado en esta sesión desde que acabó la revisión: puede que toque repetirla. Lo que cambies tú en tu editor no cuenta aquí. |
+| ▲ N archivos cambiados después | Archivos que el modelo ha tocado en esta sesión desde que acabó la última revisión: puede que toque repetirla. Lo que cambies tú en tu editor no cuenta aquí. |
 
 Un agente revisor sale también en [En segundo plano](segundo-plano.md), como los demás agentes.
 
