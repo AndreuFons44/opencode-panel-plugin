@@ -1,7 +1,10 @@
-// El diff de un archivo, de texto a líneas que pintar en el inspector. Sin opencode: se puede probar.
+// Lo que enseña el inspector de cambios: el diff de un archivo en líneas y la lista de archivos por
+// carpetas. Sin opencode: se puede probar.
+
+import { plural } from "./format.ts"
 
 export type DiffLine = {
-  /** "gap": lo que se salta entre dos trozos del archivo */
+  /** "gap": las líneas sin cambios que se saltan antes de un trozo */
   kind: "same" | "add" | "del" | "gap"
   /** Número de línea: en las quitadas, el de antes; en las demás, el de ahora */
   n?: number
@@ -14,7 +17,7 @@ const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/
 export function parsePatch(patch: string): DiffLine[] {
   const out: DiffLine[] = []
   let old = 0
-  let now = 0
+  let now = 1
   // Lo que queda por leer del trozo: así una línea que empieza por «--- » no pasa por cabecera
   let oldLeft = 0
   let nowLeft = 0
@@ -24,10 +27,13 @@ export function parsePatch(patch: string): DiffLine[] {
       const h = HUNK.exec(line)
       if (!h) continue
       old = Number(h[1])
-      now = Number(h[3])
       oldLeft = h[2] === undefined ? 1 : Number(h[2])
       nowLeft = h[4] === undefined ? 1 : Number(h[4])
-      if (out.length) out.push({ kind: "gap", text: "" })
+      // Sin líneas en un lado, git da la de antes del hueco
+      const start = Number(h[3]) + (h[4] === "0" ? 1 : 0)
+      const skipped = start - now
+      now = start
+      if (skipped > 0) out.push({ kind: "gap", text: `${plural(skipped, "línea", "líneas")} sin cambios` })
       continue
     }
     const text = line.slice(1).replace(/\t/g, "  ")
@@ -47,6 +53,30 @@ export function parsePatch(patch: string): DiffLine[] {
   return out
 }
 
-/** Primera fila a la vista de una lista de `total` con `room` huecos, para que se vea la elegida */
-export const firstShown = (sel: number, total: number, room: number) =>
-  Math.max(0, Math.min(sel - Math.floor(room / 2), total - room))
+/** Dónde empieza cada cambio (el principio y cada salto), para ir de uno a otro */
+export const changeStarts = (lines: readonly DiffLine[]) => lines.flatMap((l, i) => (i === 0 || l.kind === "gap" ? [i] : []))
+
+export type FileRow<F> = { dir: string; file?: undefined } | { dir?: undefined; file: F; name: string }
+
+/**
+ * Los archivos por carpetas, cada una con su fila delante, y los sueltos al final. Con `query`, solo los
+ * que la llevan en la ruta.
+ */
+export function fileRows<F extends { file: string }>(files: readonly F[], query = ""): FileRow<F>[] {
+  const q = query.trim().toLowerCase()
+  const dirs = new Map<string, { file: F; name: string }[]>()
+  for (const file of files) {
+    if (q && !file.file.toLowerCase().includes(q)) continue
+    const parts = file.file.split(/[\\/]/)
+    const name = parts.pop()!
+    const dir = parts.join("/")
+    dirs.set(dir, [...(dirs.get(dir) ?? []), { file, name }])
+  }
+  return [...dirs]
+    .sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)))
+    .flatMap(([dir, list]) => [{ dir: dir || "raíz" }, ...list.sort((a, b) => a.name.localeCompare(b.name))])
+}
+
+/** Archivos que escribe una herramienta: su diff no se lee, así que sale plegado */
+export const isGenerated = (path: string) =>
+  /(^|[\\/])(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|bun\.lockb?|go\.sum|[^\\/]+\.lock|[^\\/]+\.min\.(js|css)|[^\\/]+\.map)$/i.test(path)

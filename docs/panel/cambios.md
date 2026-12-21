@@ -26,16 +26,23 @@ Para saber si alguien los está revisando, mira [Revisión de código](revision.
 Escribe **`/panel-changes`**, o haz clic en el «+6 −2» de la [barra de conversación](../barra/opciones.md) si lo
 tienes puesto. Funciona aunque la sección esté apagada.
 
-![el inspector: los archivos a la izquierda y las líneas cambiadas del elegido a la derecha](../img/inspector-cambios.png)
+![el inspector: los archivos por carpetas a la izquierda y las líneas cambiadas del elegido a la derecha](../img/inspector-cambios.png)
+
+A la izquierda, los archivos por carpetas: **A** nuevo, **M** modificado y **D** borrado. A la derecha, solo
+lo que cambia, con tres líneas alrededor; lo que se salta sale como «··· 24 líneas sin cambios».
 
 | Tecla | Qué hace |
 | --- | --- |
 | ↑ ↓ | Pasar de un archivo a otro. También con un clic. |
-| re pág · av pág | Mover el diff. |
+| ← → | Ir al cambio anterior o al siguiente del archivo. |
+| re pág · av pág | Mover lo de la derecha. También con la rueda. |
+| Escribir | Buscar archivos por su nombre o su carpeta. `esc` borra la búsqueda. |
+| enter | Abrir un archivo generado, como `package-lock.json`, que sale plegado. |
 | esc | Cerrar. |
 
 Solo sirve para mirar: no cambia archivos ni hace commits. En ventanas estrechas (menos de 100 columnas) sale
-primero la lista; `enter` abre el diff y `esc` vuelve. De un diff muy largo enseña las primeras 1500 líneas.
+primero la lista; `enter` abre los cambios y `esc` vuelve. De un archivo con muchos cambios enseña las primeras
+1500 líneas.
 
 ## Opciones
 

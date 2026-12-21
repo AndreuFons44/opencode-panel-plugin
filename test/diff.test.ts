@@ -1,16 +1,21 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { firstShown, parsePatch } from "../src/lib/diff.ts"
+import { changeStarts, fileRows, isGenerated, parsePatch } from "../src/lib/diff.ts"
 
 const short = (patch: string) => parsePatch(patch).map((l) => [l.kind, l.n, l.text])
 
 describe("parsePatch", () => {
   test("cada línea con su número: el de antes en las quitadas, el de ahora en las demás", () => {
     const patch = "diff --git a/x b/x\nindex 1..2 100644\n--- a/x\n+++ b/x\n@@ -3,3 +3,4 @@ function f()\n uno\n-dos\n+DOS\n+dos y medio\n tres\n"
-    assert.deepEqual(short(patch), [["same", 3, "uno"], ["del", 4, "dos"], ["add", 4, "DOS"], ["add", 5, "dos y medio"], ["same", 6, "tres"]])
+    assert.deepEqual(short(patch), [["gap", undefined, "2 líneas sin cambios"], ["same", 3, "uno"], ["del", 4, "dos"], ["add", 4, "DOS"], ["add", 5, "dos y medio"], ["same", 6, "tres"]])
   })
-  test("entre dos trozos, un salto", () => {
-    assert.deepEqual(short("@@ -1 +1 @@\n-a\n+b\n@@ -9 +9 @@\n-c\n+d\n").map((l) => l[0]), ["del", "add", "gap", "del", "add"])
+  test("lo que se salta, con cuántas líneas son, también al principio", () => {
+    const lines = parsePatch("@@ -1 +1 @@\n-a\n+b\n@@ -9 +9 @@\n-c\n+d\n@@ -11 +10,0 @@\n-e\n")
+    assert.deepEqual(lines.map((l) => l.kind), ["del", "add", "gap", "del", "add", "gap", "del"])
+    assert.deepEqual(lines.filter((l) => l.kind === "gap").map((l) => l.text), ["7 líneas sin cambios", "1 línea sin cambios"])
+    assert.deepEqual(changeStarts(lines), [0, 2, 5])
+    assert.deepEqual(short("@@ -5 +5 @@\n-a\n+b\n")[0], ["gap", undefined, "4 líneas sin cambios"])
+    assert.deepEqual(changeStarts([]), [])
   })
   test("una línea quitada que parece una cabecera es contenido", () => {
     assert.deepEqual(short("--- a/x\n+++ b/x\n@@ -1,2 +1,1 @@\n--- nota\n fin\n"), [["del", 1, "-- nota"], ["same", 1, "fin"]])
@@ -24,7 +29,18 @@ describe("parsePatch", () => {
   })
 })
 
-test("la lista se mueve para que se vea el archivo elegido", () => {
-  assert.deepEqual([0, 4, 10, 19].map((s) => firstShown(s, 20, 8)), [0, 0, 6, 12])
-  assert.equal(firstShown(2, 3, 8), 0)
+describe("lista de archivos", () => {
+  const files = ["package.json", "src/b/z.ts", "src/a.ts", "src/b/a.ts", "README.md"].map((file) => ({ file }))
+  const names = (q?: string) => fileRows(files, q).map((r) => (r.file ? r.name : `[${r.dir}]`))
+  test("por carpetas y por nombre, con los sueltos al final", () => {
+    assert.deepEqual(names(), ["[src]", "a.ts", "[src/b]", "a.ts", "z.ts", "[raíz]", "package.json", "README.md"])
+  })
+  test("al buscar, solo los que lo llevan en la ruta", () => {
+    assert.deepEqual(names(" B/ "), ["[src/b]", "a.ts", "z.ts"])
+    assert.deepEqual(names("nada"), [])
+  })
+  test("archivos generados", () => {
+    assert.ok(["package-lock.json", "web/yarn.lock", "dist/app.min.js", "a/b.js.map"].every(isGenerated))
+    assert.ok(!["package.json", "src/lock.ts", "mapa.ts"].some(isGenerated))
+  })
 })

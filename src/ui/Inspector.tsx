@@ -1,30 +1,41 @@
 /** @jsxImportSource @opentui/solid */
-// Inspector de los cambios sin commit: los archivos a la izquierda y el diff del elegido a la derecha.
+// Inspector de los cambios sin commit: los archivos por carpetas a la izquierda y lo cambiado del elegido a la derecha.
 // Solo enseña: no toca archivos ni hace commits. En ventanas estrechas, primero la lista y luego el diff.
 
-import type { ScrollBoxRenderable } from "@opentui/core"
+import type { BoxRenderable, InputRenderable, ScrollBoxRenderable } from "@opentui/core"
 import { useTerminalDimensions } from "@opentui/solid"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
 import { mixHex } from "../lib/contrast"
-import { firstShown, parsePatch, type DiffLine } from "../lib/diff"
+import { changeStarts, fileRows, isGenerated, parsePatch, type DiffLine } from "../lib/diff"
 import { plural } from "../lib/format"
 import { changesOf, linesText, shortPath, type ChangedFile } from "../lib/review"
 import { ink, pluginContext, surface, theme } from "./parts"
 import { Lines } from "./sections/Changes"
 
 /** Columnas de la lista de archivos y ancho de ventana desde el que cabe al lado del diff */
-const LIST = 35
+const LIST = 44
 /** Ancho de la ventana más grande de opencode («xlarge») */
 const DIALOG = 116
 const WIDE = 100
 /** Filas del cuerpo como poco, y lo que ocupan título, pie y márgenes */
 const MIN_ROWS = 12
-const CHROME = 6
+const MAX_ROWS = 40
+const CHROME = 7
+/** Filas libres por encima y por debajo: lo que ocupan la barra, el cuadro de texto y el pie, para no taparlos */
+const AIR = 9
 /** Líneas de un diff como mucho: pintar miles a la vez deja la ventana parada */
 const MAX_LINES = 1500
 const DELAY = 600
+/** Líneas sin cambios que se enseñan alrededor de cada cambio */
+const AROUND = 3
 
 type FileDiff = ChangedFile & { patch: string; more?: boolean }
+
+/** La letra de cada estado, como en git */
+const LETTER: Record<string, string> = { added: "A", deleted: "D" }
+
+/** El id de la fila de un archivo, para llevar la lista hasta ella */
+const rowID = (path: string) => `cambio:${path}`
 
 /** Abre los cambios de la carpeta de la conversación a la vista (en el inicio, la de opencode) */
 export function openInspector() {
@@ -37,7 +48,7 @@ export function openInspector() {
     return
   }
   ctx.ui.dialog.show(() => <Inspector directory={directory} />)
-  ctx.ui.dialog.set({ size: "xlarge" })
+  ctx.ui.dialog.set({ size: "xlarge", centered: true })
 }
 
 const Inspector = (props: { directory: string }) => {
@@ -48,12 +59,25 @@ const Inspector = (props: { directory: string }) => {
   const [picked, setPicked] = createSignal<string>()
   /** Solo en ventanas estrechas: si se ve el diff en vez de la lista */
   const [inside, setInside] = createSignal(false)
+  const [query, setQuery] = createSignal("")
+  /** Archivos generados que se han abierto (salen plegados) */
+  const [opened, setOpened] = createSignal<string[]>([])
   let scroll: ScrollBoxRenderable | undefined
+  let listBox: ScrollBoxRenderable | undefined
+  let input: InputRenderable | undefined
+  /** La caja de cada línea del diff, para saber dónde ha quedado (una larga ocupa varias filas) */
+  let drawn: BoxRenderable[] = []
   let closed = false
 
   const load = async () => {
     try {
-      const res = await ctx.client.vcs.diff({ mode: "working", location: { directory: props.directory } })
+      const read = () => ctx.client.vcs.diff({ mode: "working", context: AROUND, location: { directory: props.directory } })
+      let res = await read()
+      // La primera vez que opencode mira una carpeta puede contestar vacío antes de tiempo: se confirma
+      if (!res.data.length && !files()) {
+        await new Promise((ok) => setTimeout(ok, DELAY))
+        res = await read()
+      }
       if (closed) return
       setFiles(changesOf(res.data as FileDiff[]).files as FileDiff[])
       setFailed(false)
@@ -77,28 +101,61 @@ const Inspector = (props: { directory: string }) => {
 
   const list = () => files() ?? []
   const total = createMemo(() => changesOf(list()))
-  const sel = () => Math.max(0, list().findIndex((f) => f.file === picked()))
-  const file = () => list()[sel()] as FileDiff | undefined
-  const lines = createMemo(() => parsePatch(file()?.patch ?? ""))
-  const pick = (i: number) => {
-    const next = list()[Math.max(0, Math.min(i, list().length - 1))]
-    if (!next || next.file === file()?.file) return
-    setPicked(next.file)
-    scroll?.scrollTo(0)
+  const visible = createMemo(() => fileRows(list(), query()))
+  /** Los archivos en el orden en que salen, sin las carpetas */
+  const order = createMemo(() => visible().flatMap((r) => (r.file ? [r.file] : [])))
+  const sel = () => Math.max(0, order().findIndex((f) => f.file === picked()))
+  const file = () => order()[sel()] as FileDiff | undefined
+  const folded = () => !!file() && isGenerated(file()!.file) && !opened().includes(file()!.file)
+  const parsed = createMemo(() => new Map(list().map((f) => [f.file, parsePatch(f.patch)])))
+  const lines = () => (folded() ? [] : (parsed().get(file()?.file ?? "") ?? []))
+  const pick = (f: FileDiff | undefined) => f && setPicked(f.file)
+  /** Mueve la lista lo justo para que se vea un archivo (con el primero, también su carpeta) */
+  const follow = (f: FileDiff | undefined) => {
+    if (!f) return
+    if (f.file === order()[0]?.file) listBox?.scrollTo(0)
+    else listBox?.scrollChildIntoView(rowID(f.file))
   }
+  const step = (way: 1 | -1) => {
+    const next = order()[sel() + way]
+    pick(next)
+    follow(next)
+  }
+  const search = (text: string) => {
+    setQuery(text)
+    listBox?.scrollTo(0)
+  }
+  const unfold = () => void setOpened((o) => [...o, file()!.file])
 
   const wide = () => dims().width >= WIDE
-  // La ventana se abre a un cuarto de la altura: lo que queda hasta abajo. Mide lo que pida el archivo
-  // más largo, para que no cambie de tamaño al pasar de uno a otro
-  const longest = createMemo(() => Math.max(0, ...list().map((f) => parsePatch(f.patch).length)))
+  // Centrada, con aire arriba y abajo. Mide lo que pida el archivo más largo, para que no cambie de
+  // tamaño al pasar de uno a otro
+  const longest = createMemo(() => Math.max(0, ...[...parsed().values()].map((l) => l.length)))
   const rows = () => {
-    const room = Math.max(4, Math.floor((dims().height * 3) / 4) - CHROME - 1)
-    return Math.min(room, Math.max(MIN_ROWS, longest() + 2, list().length))
+    const space = dims().height - CHROME
+    // En una ventana muy baja no cabe todo: ahí sí tapa lo de abajo
+    const room = Math.max(4, Math.min(MIN_ROWS, space - 2), Math.min(MAX_ROWS, space - 2 * AIR))
+    return Math.min(room, Math.max(MIN_ROWS, longest() + 2, fileRows(list()).length + 2))
   }
   const page = (way: 1 | -1) => scroll?.scrollBy(way * Math.max(1, rows() - 4))
+  /** Al cambio siguiente o al anterior, contando desde lo que se ve arriba */
+  const jump = (way: 1 | -1) => {
+    if (!scroll || !drawn[0]) return
+    const at = scroll.scrollTop
+    const tops = changeStarts(lines().slice(0, MAX_LINES)).map((i) => drawn[i]!.y - drawn[0]!.y)
+    const to = way > 0 ? tops.find((y) => y > at) : tops.filter((y) => y < at).pop()
+    if (to !== undefined) scroll.scrollTo(to)
+  }
   // Sin devolver nada: con un false, opencode da la tecla por no atendida y cierra la ventana
   const close = () => {
-    if (!wide() && inside()) setInside(false)
+    if (query()) {
+      const kept = file()
+      search("")
+      if (input) input.value = ""
+      // Se queda en el archivo encontrado, ya con la lista entera
+      pick(kept)
+      setTimeout(() => follow(kept), 50)
+    } else if (!wide() && inside()) setInside(false)
     else ctx.ui.dialog.clear()
   }
 
@@ -107,19 +164,21 @@ const Inspector = (props: { directory: string }) => {
     priority: 100,
     commands: [
       { bind: "escape", title: "Cerrar", group: "Cambios sin commit", run: close },
-      { bind: "up", title: "Archivo anterior", group: "Cambios sin commit", run: () => pick(sel() - 1) },
-      { bind: "down", title: "Archivo siguiente", group: "Cambios sin commit", run: () => pick(sel() + 1) },
+      { bind: "up", title: "Archivo anterior", group: "Cambios sin commit", run: () => step(-1) },
+      { bind: "down", title: "Archivo siguiente", group: "Cambios sin commit", run: () => step(1) },
       { bind: "pageup", title: "Subir el diff", group: "Cambios sin commit", run: () => page(-1) },
       { bind: "pagedown", title: "Bajar el diff", group: "Cambios sin commit", run: () => page(1) },
+      { bind: "left", title: "Cambio anterior", group: "Cambios sin commit", run: () => jump(-1) },
+      { bind: "right", title: "Cambio siguiente", group: "Cambios sin commit", run: () => jump(1) },
+      { bind: "return", title: "Abrir el archivo generado", group: "Cambios sin commit", enabled: () => folded() && (wide() || inside()), run: unfold },
       { bind: "return", title: "Ver el diff", group: "Cambios sin commit", enabled: () => !wide() && !inside(), run: () => void setInside(true) },
     ],
   }))
 
   // Lo que hay entre los márgenes de la ventana, y lo que le queda al diff con la lista y la raya al lado
-  const inner = () => Math.max(20, Math.min(DIALOG, dims().width - 2) - 3)
+  const inner = () => Math.max(20, Math.min(DIALOG, dims().width - 2) - 5)
   const listWidth = () => (wide() ? LIST : inner())
-  const diffWidth = () => (wide() ? inner() - LIST - 3 : inner())
-  const first = () => firstShown(sel(), list().length, rows())
+  const diffWidth = () => (wide() ? inner() - LIST - 4 : inner())
   const digits = () => String(Math.max(1, ...lines().map((l) => l.n ?? 0))).length + 1
   const tint = (l: DiffLine) =>
     l.kind === "add"
@@ -130,57 +189,108 @@ const Inspector = (props: { directory: string }) => {
   const color = (l: DiffLine) =>
     l.kind === "add" ? ink(theme().text.feedback.success.base) : l.kind === "del" ? ink(theme().text.feedback.error.base) : theme().text.base
 
+  const letterColor = (f: FileDiff) =>
+    ink(f.status === "added" ? theme().text.feedback.success.base : f.status === "deleted" ? theme().text.feedback.error.base : theme().text.feedback.warning.base)
+
+  /** Cuántos hay de cada: «7 nuevos», «26 modificados», «4 borrados» */
+  const kinds = () =>
+    [
+      { status: "added", one: "nuevo", many: "nuevos" },
+      { status: "modified", one: "modificado", many: "modificados" },
+      { status: "deleted", one: "borrado", many: "borrados" },
+    ].flatMap((k) => {
+      const of = list().filter((f) => f.status === k.status)
+      return of.length ? [{ text: plural(of.length, k.one, k.many), color: letterColor(of[0]!) }] : []
+    })
+
   const FileList = () => (
-    <box flexDirection="column" width={listWidth()} flexShrink={0}>
-      <For each={list().slice(first(), first() + rows())}>
-        {(f, i) => {
-          const on = () => f.file === file()?.file
-          return (
-            <box
-              flexDirection="row"
-              justifyContent="space-between"
-              height={1}
-              paddingLeft={1}
-              paddingRight={1}
-              backgroundColor={on() ? theme().background.raised.high : undefined}
-              onMouseUp={() => {
-                pick(first() + i())
-                if (!wide()) setInside(true)
-              }}
-            >
-              <text fg={on() ? theme().text.base : theme().text.muted}>{shortPath(f.file, listWidth() - 3 - linesText(f).length)}</text>
-              <Lines f={f} />
-            </box>
-          )
-        }}
-      </For>
+    <box flexDirection="column" width={listWidth()} height={rows()} flexShrink={0}>
+      <box flexDirection="row" height={1} flexShrink={0} marginBottom={1} paddingLeft={1}>
+        <text fg={ink(theme().text.feedback.info.base)}>{"› "}</text>
+        <input ref={(r: InputRenderable) => (input = r)} focused flexGrow={1} placeholder="Buscar archivo…" value={query()} onInput={search} />
+      </box>
+      <Show when={!order().length}>
+        <text fg={theme().text.muted} paddingLeft={1}>Ningún archivo</text>
+      </Show>
+      <scrollbox ref={(r: ScrollBoxRenderable) => (listBox = r)} flexGrow={1} flexShrink={1} minHeight={0} scrollY>
+        <For each={visible()}>
+          {(row, i) => {
+            if (!row.file)
+              return (
+                <text paddingLeft={1} paddingRight={1} marginTop={i() ? 1 : 0} wrapMode="word" fg={ink(theme().text.feedback.info.base)}>
+                  <b>{row.dir}</b>
+                </text>
+              )
+            const f = row.file
+            const isSel = () => f.file === file()?.file
+            return (
+              <box
+                id={rowID(f.file)}
+                flexDirection="row"
+                paddingRight={1}
+                backgroundColor={isSel() ? theme().background.raised.high : undefined}
+                onMouseUp={() => {
+                  pick(f)
+                  if (!wide()) setInside(true)
+                }}
+              >
+                <text flexShrink={0} fg={ink(theme().text.feedback.info.base)}>{isSel() ? "▌ " : "  "}</text>
+                <text flexShrink={0} fg={letterColor(f)}>{`${LETTER[f.status ?? ""] ?? "M"} `}</text>
+                {/* Un nombre largo sigue en la línea de abajo, sin cortarse */}
+                <text flexGrow={1} flexShrink={1} minWidth={0} wrapMode="word" fg={isSel() ? theme().text.base : theme().text.muted}>
+                  {row.name}
+                </text>
+                <box flexShrink={0} marginLeft={1}>
+                  <Lines f={f} />
+                </box>
+              </box>
+            )
+          }}
+        </For>
+      </scrollbox>
     </box>
   )
 
   const Diff = () => (
     <box flexDirection="column" width={diffWidth()} flexShrink={0} height={rows()}>
-      <text fg={theme().text.base} height={1} flexShrink={0} paddingLeft={wide() ? 0 : 1}>
-        <b>{shortPath(file()?.file ?? "", diffWidth() - 1)}</b>
-      </text>
+      <box flexDirection="row" height={1} flexShrink={0} paddingLeft={wide() ? 0 : 1}>
+        <text fg={theme().text.base}>
+          <b>{`${shortPath(file()?.file ?? "", diffWidth() - 16)} `}</b>
+        </text>
+        <Show when={file()}>{(f) => <Lines f={f()} />}</Show>
+      </box>
+      {/* keyed: una caja nueva por archivo, para que cada uno empiece por arriba */}
+      <Show when={file()?.file} keyed>
       <scrollbox ref={(r: ScrollBoxRenderable) => (scroll = r)} marginTop={1} flexGrow={1} flexShrink={1} minHeight={0} scrollY>
         <For each={lines().slice(0, MAX_LINES)}>
-          {(l) => (
-            <box flexDirection="row" paddingLeft={1} backgroundColor={tint(l)}>
-              <text flexShrink={0} fg={theme().text.muted}>{`${l.kind === "gap" ? "⋯" : l.n}`.padEnd(digits() + 1)}</text>
+          {(l, i) => l.kind === "gap" ? (
+            <box ref={(r: BoxRenderable) => (drawn[i()] = r)} paddingLeft={1} backgroundColor={theme().background.raised.high}>
+              <text fg={theme().text.muted}>{`··· ${l.text}`}</text>
+            </box>
+          ) : (
+            <box ref={(r: BoxRenderable) => (drawn[i()] = r)} flexDirection="row" paddingLeft={1} paddingRight={1} backgroundColor={tint(l)}>
+              <text flexShrink={0} fg={theme().text.muted}>{`${l.n}`.padEnd(digits() + 1)}</text>
               <text flexShrink={0} fg={color(l)}>{l.kind === "add" ? "+ " : l.kind === "del" ? "- " : "  "}</text>
-              <text flexGrow={1} flexShrink={1} minWidth={0} wrapMode="char" fg={color(l)}>
+              <text flexGrow={1} flexShrink={1} minWidth={0} wrapMode="word" fg={color(l)}>
                 {l.text || " "}
               </text>
             </box>
           )}
         </For>
-        <Show when={!lines().length}>
-          <text fg={theme().text.faint}> Sin líneas que enseñar: es un binario o solo cambia el archivo en sí</text>
+        <Show when={folded()}>
+          <box paddingLeft={1} onMouseUp={unfold}>
+            <text fg={theme().text.muted}>{`Archivo generado, plegado (${plural(parsed().get(file()!.file)?.length ?? 0, "línea", "líneas")})`}</text>
+            <text fg={ink(theme().text.feedback.info.base)}>▸ enter o clic para verlo</text>
+          </box>
+        </Show>
+        <Show when={file() && !folded() && !lines().length}>
+          <text fg={theme().text.muted} paddingLeft={1} wrapMode="word">Sin líneas que enseñar: es un binario o solo cambia el archivo en sí</text>
         </Show>
         <Show when={lines().length > MAX_LINES || file()?.more}>
           <text fg={theme().text.faint}> … el diff sigue: es demasiado largo para verlo aquí entero</text>
         </Show>
       </scrollbox>
+      </Show>
     </box>
   )
 
@@ -188,13 +298,13 @@ const Inspector = (props: { directory: string }) => {
     !list().length
       ? "esc cerrar"
       : wide()
-        ? "↑↓ archivo · re pág / av pág mover el diff · esc cerrar"
+        ? "↑↓ archivo · ←→ cambio anterior o siguiente · re pág / av pág mover · esc cerrar"
         : inside()
-          ? "↑↓ archivo · re pág / av pág mover · esc volver"
+          ? "↑↓ archivo · ←→ cambio · re pág / av pág mover · esc volver"
           : "↑↓ archivo · enter ver el diff · esc cerrar"
 
   return (
-    <box flexDirection="column" paddingLeft={1} paddingRight={2} paddingTop={1} paddingBottom={1}>
+    <box flexDirection="column" paddingLeft={2} paddingRight={3} paddingTop={1} paddingBottom={1}>
       <box flexDirection="row" justifyContent="space-between" paddingLeft={1}>
         <box flexDirection="row">
           <text fg={theme().text.base}>
@@ -203,6 +313,11 @@ const Inspector = (props: { directory: string }) => {
           <Show when={list().length}>
             <text fg={theme().text.muted}>{` ${plural(list().length, "archivo", "archivos")} `}</text>
             <Lines f={total()} />
+          </Show>
+          <Show when={wide()}>
+            <text>
+              <For each={kinds()}>{(k) => <span style={{ fg: k.color }}>{`   ${k.text}`}</span>}</For>
+            </text>
           </Show>
         </box>
         <text fg={theme().text.faint} onMouseUp={() => ctx.ui.dialog.clear()}>
@@ -222,7 +337,7 @@ const Inspector = (props: { directory: string }) => {
             <FileList />
           </Show>
           <Show when={wide()}>
-            <box width={1} marginLeft={1} marginRight={1} flexShrink={0} border={["left"]} borderColor={theme().border.base} />
+            <box width={1} marginLeft={1} marginRight={2} flexShrink={0} border={["left"]} borderColor={theme().border.base} />
           </Show>
           <Show when={wide() || inside()}>
             <Diff />
