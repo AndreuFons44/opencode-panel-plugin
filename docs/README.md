@@ -11,6 +11,7 @@
 [Herramientas](panel/herramientas.md) · [MCP](panel/mcp.md) · [Skills](panel/skills.md) ·
 [Límites de uso](panel/limites.md) · [Consumo de la sesión](panel/consumo.md) ·
 [Velocidad](panel/velocidad.md) · [Historial](panel/historial.md) ·
+[Code review](panel/review.md) ·
 [En segundo plano](panel/segundo-plano.md) · [Tareas](panel/tareas.md)
 
 **Barra de conversación**: [Qué es](barra/README.md) · [Aviso al cambiar de modo](barra/avisos-de-modo.md) ·
@@ -46,6 +47,7 @@ Todos los ajustes están en **`/panel-settings`** (o «Panel settings» con `ctr
 | qué significa «compacta al llegar a…» | [Contexto](panel/contexto.md#qué-enseña) |
 | cuánto me queda del límite de Claude y cuándo se reinicia | [Límites de uso](panel/limites.md) |
 | qué es el acierto de caché | [Consumo de la sesión](panel/consumo.md) |
+| si he revisado los cambios, o qué falta por revisar | [Code review](panel/review.md) |
 | qué hace un subagente en segundo plano | [En segundo plano](panel/segundo-plano.md) |
 | qué significa cada cosa de la barra de encima del cuadro | [Barra de conversación](barra/README.md) |
 | por qué la barra se pone de color | [Barra de conversación › Estados](barra/README.md#estados) |
@@ -61,6 +63,7 @@ Todos los ajustes están en **`/panel-settings`** (o «Panel settings» con `ctr
 | la hora del reinicio en vez de lo que falta | Límites de uso › Reinicio · [más](panel/limites.md#opciones) |
 | ver u ocultar el coste en dólares | Consumo de la sesión › Coste · [más](panel/consumo.md#opciones) |
 | más o menos turnos en el historial | Historial › Filas · [más](panel/historial.md#opciones) |
+| ver el code review solo cuando lo lanzo | Code review › Cuándo sale · [más](panel/review.md#opciones) |
 | que las tareas terminadas se queden más tiempo | En segundo plano › Terminadas · [más](panel/segundo-plano.md#opciones) |
 | ver enteros los textos largos de los subagentes | En segundo plano › Textos largos · [más](panel/segundo-plano.md#opciones) |
 | ver entera una lista de tareas larga | Tareas › Lista larga · [más](panel/tareas.md#opciones) |

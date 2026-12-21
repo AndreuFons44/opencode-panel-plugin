@@ -19,6 +19,8 @@ tiene *Mostrar sección* (sí · no, de serie sí).
 | | Reinicio | lo que falta · a la hora | lo que falta |
 | [Consumo de la sesión](../panel/consumo.md#opciones) | Coste | visible · oculto | visible |
 | [Historial](../panel/historial.md#opciones) | Filas | 3 · 6 · 10 | 6 |
+| [Code review](../panel/review.md#opciones) | Cuándo sale | con cambios · solo tras un review | con cambios |
+| | Archivos | desplegable · entera · solo el total | desplegable |
 | [En segundo plano](../panel/segundo-plano.md#opciones) | Terminadas | 1 minuto · 5 minutos · no se quedan | 1 minuto |
 | | Textos largos | recortados · enteros | recortados |
 | [Tareas](../panel/tareas.md#opciones) | Barra | normal · mediana · fina · sin barra | normal |

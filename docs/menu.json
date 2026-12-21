@@ -1,6 +1,6 @@
 [
   { "grupo": "Empezar", "paginas": ["empezar/instalacion.md", "empezar/primeros-pasos.md", "empezar/actualizar.md", "empezar/problemas.md", "README.md"] },
-  { "grupo": "El panel", "paginas": ["panel/README.md", "panel/modelo.md", "panel/contexto.md", "panel/herramientas.md", "panel/mcp.md", "panel/skills.md", "panel/limites.md", "panel/consumo.md", "panel/velocidad.md", "panel/historial.md", "panel/segundo-plano.md", "panel/tareas.md"] },
+  { "grupo": "El panel", "paginas": ["panel/README.md", "panel/modelo.md", "panel/contexto.md", "panel/herramientas.md", "panel/mcp.md", "panel/skills.md", "panel/limites.md", "panel/consumo.md", "panel/velocidad.md", "panel/historial.md", "panel/review.md", "panel/segundo-plano.md", "panel/tareas.md"] },
   { "grupo": "Barra de conversación", "paginas": ["barra/README.md", "barra/avisos-de-modo.md", "barra/opciones.md"] },
   { "grupo": "Ajustes", "paginas": ["ajustes/README.md", "ajustes/secciones-y-orden.md", "ajustes/todas-las-opciones.md", "ajustes/archivo-de-configuracion.md"] },
   { "grupo": "Desarrollo", "plegado": true, "paginas": ["desarrollo/README.md", "desarrollo/estructura.md", "desarrollo/anadir-un-ajuste.md", "desarrollo/colores-y-temas.md", "desarrollo/capturas.md", "desarrollo/ramas-y-versiones.md"] }

@@ -24,7 +24,7 @@ En cada PR y en cada push a `main` o `devel`, el workflow `.github/workflows/com
 tests y el typecheck en GitHub: la PR sale en verde o en rojo. Solo se fusiona en verde.
 
 Los tests están en `test/`, uno por módulo de `src/lib/`, y prueban las funciones puras (formato,
-límites, contexto, herramientas, MCP, segundo plano, tareas, ajustes, menú y barra). Usan el ejecutor
+límites, contexto, herramientas, MCP, segundo plano, tareas, code review, ajustes, menú y barra). Usan el ejecutor
 de tests de Node, que corre TypeScript directamente: hace falta **Node 22.18 o superior** y ningún
 paquete más.
 

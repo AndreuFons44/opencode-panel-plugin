@@ -156,6 +156,29 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     options: [opt("Lista", "rows", "Filas", "Cuántos turnos se ven en la lista", [["3", "3"], ["6", "6"], ["10", "10"]], "6")],
   },
   {
+    id: "review",
+    title: "Code review",
+    on: true,
+    options: [
+      opt(
+        "General",
+        "when",
+        "Cuándo sale",
+        "En cuanto hay cambios sin commit, o solo cuando se ha lanzado un /review en la sesión",
+        [["changes", "con cambios"], ["review", "solo tras un review"]],
+        "changes",
+      ),
+      opt(
+        "Cambios sin commit",
+        "files",
+        "Archivos",
+        "La lista de archivos con cambios: con más de 5, desplegable (clic en «más»), entera siempre o solo el total",
+        [["toggle", "desplegable"], ["full", "entera"], ["hidden", "solo el total"]],
+        "toggle",
+      ),
+    ],
+  },
+  {
     id: "background",
     title: "En segundo plano",
     on: true,

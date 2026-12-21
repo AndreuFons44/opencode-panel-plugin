@@ -12,6 +12,7 @@ import { History } from "./sections/History"
 import { Limits } from "./sections/Limits"
 import { Mcp } from "./sections/Mcp"
 import { Model } from "./sections/Model"
+import { Review, hasReview } from "./sections/Review"
 import { Skills } from "./sections/Skills"
 import { Speed } from "./sections/Speed"
 import { Tools } from "./sections/Tools"
@@ -43,6 +44,8 @@ const SECTIONS: Record<string, Section> = {
   usage: { id: "usage", view: Usage },
   speed: { id: "speed", view: Speed },
   history: { id: "history", view: History },
+  // Si hay un review en la sesión o cambios sin commit
+  review: { id: "review", view: Review, when: hasReview },
   // Mientras haya algo corriendo o recién terminado
   background: { id: "background", view: Background, when: hasJobs },
   // Si el modelo se ha hecho una lista de tareas

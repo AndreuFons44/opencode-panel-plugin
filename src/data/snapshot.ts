@@ -21,6 +21,8 @@ import { skillsUsed, toolUsage, type SkillUse, type ToolMsg, type ToolUsage } fr
 import { todoList, type TodoList } from "../lib/todos"
 import { activityOf, type JobLike } from "../lib/jobs"
 import { mcpRows, type McpRow } from "../lib/mcp"
+import { lastReview, type Changes, type Review } from "../lib/review"
+import type { ChangesStore } from "./changes-store"
 import type { ContextUsageStore } from "./context-usage"
 import type { JobsStore } from "./jobs-store"
 import type { LimitsStore } from "./limits-store"
@@ -55,6 +57,10 @@ export type Snapshot = {
   skills: SkillUse[]
   /** Lista de tareas del modelo (todowrite); undefined si no hay */
   todos?: TodoList
+  /** Último /review de la sesión; undefined si no hay */
+  review?: Review
+  /** Cambios sin commit de la carpeta de la sesión; undefined si no hay git */
+  changes?: Changes
   totals?: Tokens
   /** Lo que lleva costada la sesión en dólares, según opencode (0 con suscripción o modelos locales) */
   cost: number
@@ -91,7 +97,7 @@ const EFFORT: Record<string, string> = {
   max: "máximo",
 }
 
-export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage: ContextUsageStore, jobsStore: JobsStore) {
+export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage: ContextUsageStore, jobsStore: JobsStore, changesStore: ChangesStore) {
   // Pide al servidor los mensajes de una sesión la primera vez que se ven vacíos
   const synced = new Set<string>()
   // opencode da por "completed" un comando en segundo plano aunque falle: el código de salida
@@ -187,8 +193,11 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
         }
       : undefined
 
+    const running = sessionID ? ctx.data.session.status(sessionID) === "running" : false
+    const directory = session?.location?.directory
+
     return {
-      running: sessionID ? ctx.data.session.status(sessionID) === "running" : false,
+      running,
       company,
       modelName: model?.name ?? ref?.modelID ?? "Sin modelo",
       providerName: provider?.name ?? ref?.providerID ?? "—",
@@ -232,6 +241,8 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
             safe(() => (ctx.data.session.get(sessionID) as { revert?: { messageID?: string } } | undefined)?.revert?.messageID, undefined),
           )
         : undefined,
+      review: lastReview(list as never, running),
+      changes: (directory ? changesStore.get(directory) : undefined) ?? undefined,
       totals: session?.tokens,
       cost: Number((session as { cost?: number } | undefined)?.cost) || 0,
       cacheHit: cacheHit(session?.tokens),

@@ -13,6 +13,6 @@ En `/panel-settings` › Secciones y orden eliges qué secciones salen en el pan
 | ctrl+r | Volver al orden y las secciones de serie. |
 
 Salen todas las secciones, también las apagadas. Las que dependen de algo (MCP, Límites de uso, En
-segundo plano, Tareas) aunque estén marcadas solo aparecen cuando tienen algo que enseñar.
+segundo plano, Code review, Tareas) aunque estén marcadas solo aparecen cuando tienen algo que enseñar.
 
 Cada sección también tiene su propio *Mostrar sección* dentro de su pantalla: es el mismo ajuste.

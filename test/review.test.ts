@@ -1,0 +1,83 @@
+import { describe, test } from "node:test"
+import assert from "node:assert/strict"
+import { afterText, changesOf, lastReview, linesText, reviewInput, shortPath, targetText } from "../src/lib/review.ts"
+
+const prompt = (input = "") => `You are a code reviewer. Your job is to review code changes.\n\n---\n\nInput: ${input}\n\n---\n\n## Determining`
+const user = (text: string, created: number) => ({ type: "user", text, time: { created } })
+const step = (created: number, files: (string | { file: string })[] = []) => ({
+  type: "assistant",
+  time: { created, completed: created + 5 },
+  snapshot: { files },
+})
+const idle = (created: number, outcome = "succeeded") => ({ type: "idle", outcome, time: { created } })
+
+describe("reconocer un /review", () => {
+  test("saca lo escrito detrás del comando; vacío si no se escribió nada", () => {
+    assert.equal(reviewInput(prompt()), "")
+    assert.equal(reviewInput(prompt("main")), "main")
+  })
+  test("un mensaje normal no lo es, aunque hable de reviews", () => {
+    assert.equal(reviewInput("Haz un code review. Input: x"), undefined)
+    assert.equal(reviewInput(undefined), undefined)
+  })
+  test("qué se revisó, en corto", () => {
+    assert.equal(targetText(""), "cambios sin commit")
+    assert.equal(targetText("#12"), "PR #12")
+    assert.equal(targetText("https://github.com/a/b/pull/37"), "PR #37")
+    assert.equal(targetText("1a2b3c4d5e6f"), "commit 1a2b3c4")
+    assert.equal(targetText("devel"), "devel")
+  })
+})
+
+describe("último review", () => {
+  test("sin review no hay nada", () => {
+    assert.equal(lastReview([user("hola", 1), step(2), idle(9)], false), undefined)
+    assert.equal(lastReview([], false), undefined)
+  })
+  test("en marcha mientras la sesión trabaja", () => {
+    const r = lastReview([user(prompt(), 1), step(2)], true)
+    assert.equal(r?.state, "running")
+    assert.equal(r?.end, undefined)
+  })
+  test("hecho, fallido o cortado según cómo acabó el turno", () => {
+    for (const [outcome, state] of [["succeeded", "ok"], ["failed", "error"], ["interrupted", "cancelled"]])
+      assert.equal(lastReview([user(prompt(), 1), step(2), idle(9, outcome)], false)?.state, state)
+  })
+  test("otro turno trabajando después no lo vuelve a poner en marcha", () => {
+    const r = lastReview([user(prompt(), 1), step(2), idle(9), user("arréglalo", 20), step(21)], true)
+    assert.equal(r?.state, "ok")
+    assert.equal(r?.end, 9)
+  })
+  test("cuenta una vez cada archivo tocado después, no los de antes", () => {
+    const r = lastReview(
+      [step(0, ["viejo.js"]), user(prompt(), 1), step(2), idle(9), user("arréglalo", 20), step(21, ["a.js", { file: "b.js" }]), step(30, ["a.js"]), idle(40)],
+      false,
+    )
+    assert.deepEqual(r?.changedAfter, ["a.js", "b.js"])
+  })
+  test("con varios, manda el último", () => {
+    assert.equal(lastReview([user(prompt(), 1), idle(5), user(prompt("devel"), 10), idle(15)], false)?.target, "devel")
+  })
+})
+
+describe("cambios sin commit", () => {
+  const f = (file: string, additions: number, deletions: number, status = "modified") => ({ file, additions, deletions, status })
+  test("suma y ordena por líneas cambiadas", () => {
+    const c = changesOf([f("a", 1, 0), f("b", 6, 2)])
+    assert.deepEqual([c.additions, c.deletions, c.files[0].file], [7, 2, "b"])
+  })
+  test("líneas sin ceros", () => {
+    assert.equal(linesText(f("a", 6, 2)), "+6 −2")
+    assert.equal(linesText(f("a", 3, 0)), "+3")
+    assert.equal(linesText(f("a", 0, 0, "added")), "nuevo")
+  })
+  test("la ruta se recorta dejando el nombre", () => {
+    assert.equal(shortPath("src/a.js", 20), "src/a.js")
+    assert.equal(shortPath("src/ui/sections/Review.tsx", 16), "…/Review.tsx")
+    assert.equal(shortPath("src/un-nombre-larguisimo.tsx", 10).length, 10)
+  })
+  test("aviso en singular y plural", () => {
+    assert.equal(afterText(["a"]), "1 archivo cambiado después")
+    assert.equal(afterText(["a", "b"]), "2 archivos cambiados después")
+  })
+})

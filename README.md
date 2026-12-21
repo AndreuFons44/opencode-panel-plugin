@@ -11,6 +11,7 @@ Claude y qué está haciendo la IA ahora mismo, sin salir de [opencode](https://
 - ⏱️ **Límites de uso**: ventanas de 5 h y semanal, y cuándo se reinician (por ahora, de la suscripción de Claude).
 - 📊 **Consumo y velocidad**: tokens, acierto de caché, tok/s e historial de turnos.
 - 🔧 **Herramientas, MCP y skills** usados en la sesión.
+- 🔎 **Code review**: el último `/review` y los cambios sin commit.
 - 🔄 **En segundo plano y Tareas**: subagentes, comandos y la lista de tareas del modelo.
 - ▬ **Barra de conversación**: modelo, contexto y estado justo encima del cuadro de texto.
 
