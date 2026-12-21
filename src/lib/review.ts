@@ -101,13 +101,34 @@ function commandRuns(messages: readonly ReviewMsg[], running: boolean): Run[] {
 }
 
 /**
- * Los agentes revisores que ha lanzado el modelo. opencode da la llamada por terminada nada más
- * lanzarlos: cómo van se mira en los mensajes de su propia sesión (child).
+ * Cómo va un agente según su sesión. Está en marcha solo si opencode dice que su sesión trabaja: el «idle»
+ * del final puede no llegar nunca (opencode cerrado a medias). undefined si aún no se sabe nada de él.
  */
-function agentRuns(messages: readonly ReviewMsg[], child: (sessionID: string) => readonly ReviewMsg[]): Run[] {
+function agentState(own: readonly ReviewMsg[], working: boolean): Pick<Run, "state" | "end"> | undefined {
+  const last = own[own.length - 1]
+  if (last?.type === "idle") return { state: STATE[last.outcome ?? "succeeded"] ?? "ok", end: last.time.created }
+  if (working) return { state: "running" }
+  if (last?.type !== "assistant") return undefined
+  // Paró sin avisar: si dejó el último paso a medias, se cortó
+  return { state: last.time.completed ? "ok" : "cancelled", end: last.time.completed ?? last.time.created }
+}
+
+/**
+ * Los agentes revisores que ha lanzado el modelo. opencode da la llamada por terminada nada más
+ * lanzarlos: cómo van se mira en su propia sesión (child: sus mensajes; working: si trabaja).
+ */
+function agentRuns(
+  messages: readonly ReviewMsg[],
+  running: boolean,
+  child: (sessionID: string) => readonly ReviewMsg[],
+  working: (sessionID: string) => boolean,
+): Run[] {
   const runs = new Map<string, Run>()
-  for (const m of messages) {
+  const lastIdle = messages.map((m) => m.type).lastIndexOf("idle")
+  for (const [i, m] of messages.entries()) {
     if (m.type !== "assistant") continue
+    // Lanzado en el turno en curso: si aún no se sabe nada de él, es que está arrancando
+    const starting = running && i > lastIdle
     for (const p of m.content ?? []) {
       const agent = p.state?.input?.agent
       if (p.type !== "tool" || p.name !== "subagent" || !isReviewer(agent)) continue
@@ -116,21 +137,15 @@ function agentRuns(messages: readonly ReviewMsg[], child: (sessionID: string) =>
       const run = { who: agent, agent: true, target: typeof task === "string" ? task : "", start }
       const id = p.state?.metadata?.sessionID
       if (typeof id !== "string") {
-        // Aún no ha arrancado, o no ha podido
+        // Aún no ha arrancado, o no ha podido (o se cortó antes: entonces no hay nada que enseñar)
         const failed = p.state?.status === "error"
-        runs.set(`${start}`, { ...run, state: failed ? "error" : "running", end: failed ? p.time?.completed : undefined })
+        if (failed || starting) runs.set(`${start}`, { ...run, state: failed ? "error" : "running", end: failed ? p.time?.completed : undefined })
         continue
       }
       const own = child(id).filter((x) => x.time.created >= start)
-      const last = own[own.length - 1]
-      const idle = last?.type === "idle" ? last : undefined
+      const state = agentState(own, working(id)) ?? (starting ? { state: "running" as const } : undefined)
       // Al mismo agente se le puede encargar otra cosa: cuenta el último encargo
-      runs.set(id, {
-        ...run,
-        state: idle ? (STATE[idle.outcome ?? "succeeded"] ?? "ok") : "running",
-        end: idle?.time.created,
-        activity: activityOf(own as never),
-      })
+      if (state) runs.set(id, { ...run, ...state, activity: activityOf(own as never) })
     }
   }
   return [...runs.values()]
@@ -152,14 +167,16 @@ function lastBatch(runs: readonly Run[]): Run[] {
 
 /**
  * La última tanda de revisiones: una sola, o todas las que han trabajado a la vez, también las que ya
- * han acabado. running: si la sesión está trabajando; child: los mensajes de la sesión de un agente.
+ * han acabado. running: si la sesión está trabajando; child y working: los mensajes de la sesión de un
+ * agente y si trabaja.
  */
 export function reviewsOf(
   messages: readonly ReviewMsg[],
   running: boolean,
   child: (sessionID: string) => readonly ReviewMsg[] = () => [],
+  working: (sessionID: string) => boolean = () => false,
 ): Review[] {
-  const batch = lastBatch([...commandRuns(messages, running), ...agentRuns(messages, child)])
+  const batch = lastBatch([...commandRuns(messages, running), ...agentRuns(messages, running, child, working)])
   const end = Math.max(...batch.map(endOf))
   const changedAfter = batch.length && end !== Infinity ? changedSince(messages, end) : []
   return batch.map((r) => ({ ...r, changedAfter }))

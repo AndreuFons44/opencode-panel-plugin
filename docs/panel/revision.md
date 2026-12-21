@@ -40,7 +40,7 @@ Los fallos que encuentra los cuenta el modelo en la conversación; la sección n
 
 | Campo | Qué es |
 | --- | --- |
-| Título | «en marcha», «hecha», «falló» o «cortada». Con varios a la vez, cuántos: «2 en marcha», «3 hechas»… Si alguno falla, al acabar lo dice: «1 falló». |
+| Título | «en marcha», «hecha», «falló» o «cortada». Con varios a la vez, cuántos: «2 en marcha», «3 hechas»… Si alguno falla, al acabar lo dice: «1 falló». «Cortada» es que se paró antes de terminar: la interrumpiste o se cerró opencode. |
 | Revisor | El nombre del agente, o `/review`. A la derecha, las herramientas que lleva y el tiempo; al acabar, hace cuánto. |
 | └ | Qué se revisa: el encargo del agente o, con `/review`, los cambios sin commit, un commit, una rama o una PR. |
 | ⟳ | Qué está haciendo: «pensando…», «escribiendo…» o la herramienta que usa. |

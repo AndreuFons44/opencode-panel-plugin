@@ -79,7 +79,7 @@ describe("agentes revisores", () => {
   })
   test("sigue en marcha mientras su sesión no acabe, y dice qué hace", () => {
     const child = [user("x", 11), { type: "assistant", time: { created: 12 }, content: [{ type: "tool", name: "read", state: { status: "running", input: { path: "src/a.js" } } }] }]
-    const [r] = reviewsOf([user("revisa", 1), launch(10, "revisor", "s1"), idle(16)], false, () => child)
+    const [r] = reviewsOf([user("revisa", 1), launch(10, "revisor", "s1"), idle(16)], false, () => child, () => true)
     assert.deepEqual([r.who, r.agent, r.state, r.target, r.activity?.doing], ["revisor", true, "running", "Revisar src/", "read · a.js"])
   })
   test("acaba como acabe su sesión", () => {
@@ -87,6 +87,29 @@ describe("agentes revisores", () => {
       const [r] = reviewsOf([launch(10, "revisor", "s1")], false, () => [step(12), idle(30, outcome)])
       assert.deepEqual([r.state, r.end], [state, 30])
     }
+  })
+  test("sin mensaje de fin y sin trabajar, no se queda en marcha", () => {
+    const l = [launch(10, "revisor", "s1")]
+    const open = { type: "assistant", time: { created: 12 } }
+    const of = (own: object[], working: boolean) => reviewsOf(l, false, () => own as never, () => working).map((r) => [r.state, r.end])
+    assert.deepEqual(of([step(12)], false), [["ok", 17]])
+    assert.deepEqual(of([step(11), open], false), [["cancelled", 12]])
+    assert.deepEqual(of([step(11), open], true), [["running", undefined]])
+  })
+  test("sin saber nada de él: sale solo si está trabajando o arrancando", () => {
+    const l = [launch(10, "revisor", "s1")]
+    assert.equal(reviewsOf(l, false).length, 0)
+    assert.equal(reviewsOf(l, false, () => [], () => true)[0].state, "running")
+    // Recién lanzado: aún sin mensajes ni marcado como activo; uno de un turno anterior no vuelve
+    assert.equal(reviewsOf(l, true)[0].state, "running")
+    assert.equal(reviewsOf([...l, idle(20), user("sigue", 30)], true).length, 0)
+    assert.equal(reviewsOf([launch(10, "revisor", undefined, "running")], false).length, 0)
+    assert.equal(reviewsOf([launch(10, "revisor", undefined, "running")], true)[0].state, "running")
+  })
+  test("uno cortado no arrastra a las revisiones siguientes", () => {
+    const l = [launch(10, "revisor", "s1"), launch(900, "code-reviewer", "s2")]
+    const child = (id: string) => (id === "s1" ? [{ type: "assistant", time: { created: 12 } }] : [step(901), idle(950)])
+    assert.deepEqual(reviewsOf(l, false, child).map((r) => r.who), ["code-reviewer"])
   })
   test("si no ha podido arrancar, falló", () => {
     assert.equal(reviewsOf([launch(10, "revisor", undefined, "error")], false)[0].state, "error")
@@ -96,10 +119,10 @@ describe("agentes revisores", () => {
   })
   test("los que coinciden salen todos, en marcha o acabados, en el orden en que empezaron", () => {
     const two = [launch(10, "revisor", "s1"), launch(20, "code-reviewer", "s2")]
-    assert.deepEqual(reviewsOf(two, false, () => [step(21)]).map((r) => r.who), ["revisor", "code-reviewer"])
+    assert.deepEqual(reviewsOf(two, false, () => [step(21)], () => true).map((r) => r.who), ["revisor", "code-reviewer"])
     const done = reviewsOf(two, false, (id) => [step(21), idle(id === "s1" ? 50 : 40)])
     assert.deepEqual(done.map((r) => r.who), ["revisor", "code-reviewer"])
-    const mixed = reviewsOf(two, false, (id) => [step(21), ...(id === "s1" ? [idle(30)] : [])])
+    const mixed = reviewsOf(two, false, (id) => [step(21), ...(id === "s1" ? [idle(30)] : [])], () => true)
     assert.deepEqual(mixed.map((r) => r.state), ["ok", "running"])
   })
   test("si no coinciden, solo la última", () => {
@@ -116,7 +139,7 @@ describe("agentes revisores", () => {
   })
   test("con «no se queda», las acabadas se van aunque otra siga en marcha; si no, esperan", () => {
     const two = [launch(10, "revisor", "s1"), launch(20, "code-reviewer", "s2")]
-    const mixed = reviewsOf(two, false, (id) => [step(21), ...(id === "s1" ? [idle(30)] : [])])
+    const mixed = reviewsOf(two, false, (id) => [step(21), ...(id === "s1" ? [idle(30)] : [])], () => true)
     assert.deepEqual(reviewsVisible(mixed, 10 ** 9, "none").map((r) => r.who), ["code-reviewer"])
     assert.equal(reviewsVisible(mixed, 10 ** 9, "1m").length, 2)
   })

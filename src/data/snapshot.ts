@@ -245,7 +245,12 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
             safe(() => (ctx.data.session.get(sessionID) as { revert?: { messageID?: string } } | undefined)?.revert?.messageID, undefined),
           )
         : undefined,
-      reviews: reviewsOf(list as never, running, (id) => messages(id) as never),
+      reviews: reviewsOf(
+        list as never,
+        running,
+        (id) => messages(id) as never,
+        (id) => safe(() => ctx.data.session.status(id), "idle") === "running",
+      ),
       changes: (directory ? changesStore.get(directory) : undefined) ?? undefined,
       totals: session?.tokens,
       cost: Number((session as { cost?: number } | undefined)?.cost) || 0,
