@@ -4,16 +4,16 @@
 
 import { For, Show } from "solid-js"
 import { ago, clip, duration, fit } from "../../lib/format"
-import { afterText, reviewsTitle, reviewsVisible, type Review as ReviewData } from "../../lib/review"
+import { afterText, reviewsBar, reviewsTitle, reviewsVisible, type Review as ReviewData } from "../../lib/review"
 import type { Snapshot } from "../../data/snapshot"
-import { Title, ink, now, settings, theme } from "../parts"
+import { SegmentBar, Title, ink, now, settings, theme, type BarStyle } from "../parts"
 import { WIDTH } from "../style"
 
 const opts = () => settings().current().values.review
 
 /** Las que tocan según el ajuste «Agentes revisores» */
-const shownReviews = (s: Snapshot, at: number) =>
-  reviewsVisible(opts().agents === "hidden" ? s.reviews.filter((r) => !r.agent) : s.reviews, at, opts().keep)
+const wanted = (s: Snapshot) => (opts().agents === "hidden" ? s.reviews.filter((r) => !r.agent) : s.reviews)
+const shownReviews = (s: Snapshot, at: number) => reviewsVisible(wanted(s), at, opts().keep)
 
 /** Hay una revisión en marcha, o acabada hace poco (opción «Al acabar») */
 export const hasReview = (s: Snapshot) => shownReviews(s, Date.now()).length > 0
@@ -69,11 +69,17 @@ export const Review = (props: { s: Snapshot }) => {
   const title = () => reviewsTitle(reviews())
   // El mismo en toda la tanda
   const changed = () => reviews()[0]?.changedAfter ?? []
+  // De la tanda entera, también las acabadas que ya no salen (con «Al acabar» en «no se queda»)
+  const bar = () =>
+    opts().bar === "hidden" ? [] : reviewsBar(wanted(props.s), WIDTH).map((p) => ({ cells: p.cells, color: colorOf(p.state) }))
 
   return (
     <Show when={reviews().length}>
       <box flexDirection="column">
         <Title label="Revisión de código" right={title()?.text} rightColor={title() ? colorOf(title()!.state) : undefined} />
+        <Show when={bar().length}>
+          <SegmentBar parts={bar()} free={0} style={opts().bar as BarStyle} />
+        </Show>
         <For each={reviews()}>{(r) => <Reviewer r={r} />}</For>
         <Show when={changed().length}>
           <text fg={ink(theme().text.feedback.warning.base)}>{`▲ ${afterText(changed())}`}</text>

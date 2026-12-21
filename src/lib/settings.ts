@@ -185,6 +185,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         KEEP_CHOICES,
         "5m",
       ),
+      opt("Barra", "bar", "Barra", "Con varios revisores a la vez, cuántos han acabado; con uno solo no sale", BAR_VALUES, "hidden"),
     ],
   },
   {

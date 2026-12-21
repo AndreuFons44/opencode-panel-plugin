@@ -43,6 +43,7 @@ test("Cambios sin commit viene apagada de serie y se puede encender; Revisión d
   assert.equal(resolve([]).on.changes, false)
   assert.equal(resolve([{ on: { changes: true } }]).on.changes, true)
   assert.equal(resolve([]).on.review, true)
+  assert.equal(resolve([]).values.review.bar, "hidden")
 })
 
 describe("clean: lo leído de fuera", () => {
