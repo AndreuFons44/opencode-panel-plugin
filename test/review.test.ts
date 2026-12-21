@@ -1,7 +1,8 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { afterText, changesOf, lastReview, linesText, reviewInput, shortPath, targetText } from "../src/lib/review.ts"
+import { afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, shortPath, targetText } from "../src/lib/review.ts"
 
+const lastReview = (m: Parameters<typeof reviewsOf>[0], running: boolean) => reviewsOf(m, running)[0]
 const prompt = (input = "") => `You are a code reviewer. Your job is to review code changes.\n\n---\n\nInput: ${input}\n\n---\n\n## Determining`
 const user = (text: string, created: number) => ({ type: "user", text, time: { created } })
 const step = (created: number, files: (string | { file: string })[] = []) => ({
@@ -57,6 +58,47 @@ describe("último review", () => {
   })
   test("con varios, manda el último", () => {
     assert.equal(lastReview([user(prompt(), 1), idle(5), user(prompt("devel"), 10), idle(15)], false)?.target, "devel")
+  })
+})
+
+describe("agentes revisores", () => {
+  const launch = (created: number, agent: string, id: string | undefined, status = "completed") => ({
+    type: "assistant",
+    time: { created, completed: created + 5 },
+    content: [
+      {
+        type: "tool",
+        name: "subagent",
+        state: { status, input: { agent, description: "Revisar src/" }, metadata: id ? { sessionID: id } : undefined },
+        time: { created, completed: created + 1 },
+      },
+    ],
+  })
+  test("por el nombre: revisor, code-reviewer… pero no otros", () => {
+    assert.deepEqual(["revisor", "code-reviewer", "Security-Review", "explorador", undefined].map(isReviewer), [true, true, true, false, false])
+  })
+  test("sigue en marcha mientras su sesión no acabe, y dice qué hace", () => {
+    const child = [user("x", 11), { type: "assistant", time: { created: 12 }, content: [{ type: "tool", name: "read", state: { status: "running", input: { path: "src/a.js" } } }] }]
+    const [r] = reviewsOf([user("revisa", 1), launch(10, "revisor", "s1"), idle(16)], false, () => child)
+    assert.deepEqual([r.who, r.agent, r.state, r.target, r.activity?.doing], ["revisor", true, "running", "Revisar src/", "read · a.js"])
+  })
+  test("acaba como acabe su sesión", () => {
+    for (const [outcome, state] of [["succeeded", "ok"], ["failed", "error"], ["interrupted", "cancelled"]]) {
+      const [r] = reviewsOf([launch(10, "revisor", "s1")], false, () => [step(12), idle(30, outcome)])
+      assert.deepEqual([r.state, r.end], [state, 30])
+    }
+  })
+  test("si no ha podido arrancar, falló", () => {
+    assert.equal(reviewsOf([launch(10, "revisor", undefined, "error")], false)[0].state, "error")
+  })
+  test("otros agentes no cuentan", () => {
+    assert.deepEqual(reviewsOf([launch(10, "explorador", "s1")], false), [])
+  })
+  test("varios en marcha salen todos; acabados, solo el último", () => {
+    const two = [launch(10, "revisor", "s1"), launch(20, "code-reviewer", "s2")]
+    assert.deepEqual(reviewsOf(two, false, () => [step(21)]).map((r) => r.who), ["revisor", "code-reviewer"])
+    const done = reviewsOf(two, false, (id) => [step(21), idle(id === "s1" ? 50 : 40)])
+    assert.deepEqual(done.map((r) => r.who), ["revisor"])
   })
 })
 

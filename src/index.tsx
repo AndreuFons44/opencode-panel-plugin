@@ -56,7 +56,7 @@ const plugin: Plugin.Definition = {
       const limits = createLimitsStore(ctx)
       const contextUsage = createContextUsage(ctx)
       const jobs = createJobsStore(ctx)
-      const changes = createChangesStore(ctx)
+      const changes = createChangesStore(ctx, () => settings().current().on.review && settings().current().values.review.files !== "hidden")
       const snapshot = createSnapshot(ctx, limits, contextUsage, jobs, changes)
 
       const disposeSlot = ctx.ui.slot({

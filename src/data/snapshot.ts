@@ -21,7 +21,7 @@ import { skillsUsed, toolUsage, type SkillUse, type ToolMsg, type ToolUsage } fr
 import { todoList, type TodoList } from "../lib/todos"
 import { activityOf, type JobLike } from "../lib/jobs"
 import { mcpRows, type McpRow } from "../lib/mcp"
-import { lastReview, type Changes, type Review } from "../lib/review"
+import { reviewsOf, type Changes, type Review } from "../lib/review"
 import type { ChangesStore } from "./changes-store"
 import type { ContextUsageStore } from "./context-usage"
 import type { JobsStore } from "./jobs-store"
@@ -57,8 +57,8 @@ export type Snapshot = {
   skills: SkillUse[]
   /** Lista de tareas del modelo (todowrite); undefined si no hay */
   todos?: TodoList
-  /** Último /review de la sesión; undefined si no hay */
-  review?: Review
+  /** Revisiones en marcha o, si no hay, la última acabada */
+  reviews: Review[]
   /** Cambios sin commit de la carpeta de la sesión; undefined si no hay git */
   changes?: Changes
   totals?: Tokens
@@ -241,7 +241,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
             safe(() => (ctx.data.session.get(sessionID) as { revert?: { messageID?: string } } | undefined)?.revert?.messageID, undefined),
           )
         : undefined,
-      review: lastReview(list as never, running),
+      reviews: reviewsOf(list as never, running, (id) => messages(id) as never),
       changes: (directory ? changesStore.get(directory) : undefined) ?? undefined,
       totals: session?.tokens,
       cost: Number((session as { cost?: number } | undefined)?.cost) || 0,

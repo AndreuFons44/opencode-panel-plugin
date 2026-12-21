@@ -13,7 +13,7 @@ src/
 │  ├─ tools.ts          herramientas usadas (MCP agrupado por servidor) y skills activadas
 │  ├─ todos.ts          lista de tareas del modelo (todowrite), recorte de listas largas
 │  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
-│  ├─ review.ts         último /review de la sesión y cambios sin commit
+│  ├─ review.ts         quién revisa (/review o un agente) y cambios sin commit
 │  ├─ mcp.ts            estado y uso de cada servidor MCP
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
 │  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios

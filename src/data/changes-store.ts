@@ -10,7 +10,8 @@ type Ctx = Plugin.Context
 const DELAY = 600
 const EVERY = 30_000
 
-export function createChangesStore(ctx: Ctx) {
+/** wanted: si la sección se ve y enseña los cambios; si no, no se pregunta a git */
+export function createChangesStore(ctx: Ctx, wanted: () => boolean) {
   const [state, setState] = ctx.storage.memory<Record<string, Changes | null>>("changes", { initial: {} })
   /** La carpeta que se está viendo: solo se repasa esa */
   let current: string | undefined
@@ -46,6 +47,10 @@ export function createChangesStore(ctx: Ctx) {
   return {
     /** Cambios de la carpeta; undefined hasta que llegan, null si no hay git */
     get(directory: string): Changes | null | undefined {
+      if (!wanted()) {
+        current = undefined
+        return undefined
+      }
       if (directory !== current) {
         current = directory
         refresh()
