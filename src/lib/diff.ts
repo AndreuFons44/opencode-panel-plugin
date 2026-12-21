@@ -80,6 +80,8 @@ export function fileRows<F extends { file: string }>(files: readonly F[], query 
 /** Ancho de la ventana más grande de opencode («xlarge»), y hasta dónde crece el inspector si hay sitio */
 export const DIALOG = 116
 export const MAX_DIALOG = 180
+/** Columnas de la lista: no crece, lo que sobra es para el código. Los nombres largos siguen debajo */
+const LIST = 38
 /** Ancho de ventana desde el que la lista cabe al lado del diff */
 export const WIDE = 100
 
@@ -91,8 +93,7 @@ export function inspectorWidths(cols: number, grows: boolean) {
   const dialog = grows && cols - 8 > DIALOG ? Math.min(MAX_DIALOG, cols - 8) : Math.min(DIALOG, cols - 2)
   const inner = Math.max(20, dialog - 5)
   if (cols < WIDE) return { dialog, inner, list: inner, diff: inner }
-  const list = Math.max(44, Math.min(64, Math.round(inner * 0.37)))
-  return { dialog, inner, list, diff: inner - list - 4 }
+  return { dialog, inner, list: LIST, diff: inner - LIST - 4 }
 }
 
 /** Archivos que escribe una herramienta: su diff no se lee, así que sale plegado */
