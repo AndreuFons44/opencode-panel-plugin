@@ -77,6 +77,24 @@ export function fileRows<F extends { file: string }>(files: readonly F[], query 
     .flatMap(([dir, list]) => [{ dir: dir || "raíz" }, ...list.sort((a, b) => a.name.localeCompare(b.name))])
 }
 
+/** Ancho de la ventana más grande de opencode («xlarge»), y hasta dónde crece el inspector si hay sitio */
+export const DIALOG = 116
+export const MAX_DIALOG = 180
+/** Ancho de ventana desde el que la lista cabe al lado del diff */
+export const WIDE = 100
+
+/**
+ * Columnas del inspector en una terminal de `cols`: la ventana, lo que queda entre sus márgenes, la lista
+ * y el diff. `grows`: si se ha podido ensanchar la ventana de opencode.
+ */
+export function inspectorWidths(cols: number, grows: boolean) {
+  const dialog = grows && cols - 8 > DIALOG ? Math.min(MAX_DIALOG, cols - 8) : Math.min(DIALOG, cols - 2)
+  const inner = Math.max(20, dialog - 5)
+  if (cols < WIDE) return { dialog, inner, list: inner, diff: inner }
+  const list = Math.max(44, Math.min(64, Math.round(inner * 0.37)))
+  return { dialog, inner, list, diff: inner - list - 4 }
+}
+
 /** Archivos que escribe una herramienta: su diff no se lee, así que sale plegado */
 export const isGenerated = (path: string) =>
   /(^|[\\/])(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|bun\.lockb?|go\.sum|[^\\/]+\.lock|[^\\/]+\.min\.(js|css)|[^\\/]+\.map)$/i.test(path)

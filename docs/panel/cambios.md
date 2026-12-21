@@ -40,7 +40,8 @@ lo que cambia, con tres líneas alrededor; lo que se salta sale como «··· 24
 | enter | Abrir un archivo generado, como `package-lock.json`, que sale plegado. |
 | esc | Cerrar. |
 
-Solo sirve para mirar: no cambia archivos ni hace commits. En ventanas estrechas (menos de 100 columnas) sale
+Solo sirve para mirar: no cambia archivos ni hace commits. La ventana crece con la terminal, hasta 180
+columnas. En ventanas estrechas (menos de 100 columnas) sale
 primero la lista; `enter` abre los cambios y `esc` vuelve. De un archivo con muchos cambios enseña las primeras
 1500 líneas.
 

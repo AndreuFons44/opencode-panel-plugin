@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { changeStarts, fileRows, isGenerated, parsePatch } from "../src/lib/diff.ts"
+import { changeStarts, fileRows, inspectorWidths, isGenerated, parsePatch } from "../src/lib/diff.ts"
 
 const short = (patch: string) => parsePatch(patch).map((l) => [l.kind, l.n, l.text])
 
@@ -43,4 +43,16 @@ describe("lista de archivos", () => {
     assert.ok(["package-lock.json", "web/yarn.lock", "dist/app.min.js", "a/b.js.map"].every(isGenerated))
     assert.ok(!["package.json", "src/lock.ts", "mapa.ts"].some(isGenerated))
   })
+})
+
+test("el inspector crece con la terminal, hasta un máximo", () => {
+  const at = (cols: number, grows = true) => inspectorWidths(cols, grows).dialog
+  assert.deepEqual([80, 110, 124, 150, 188, 400].map((c) => at(c)), [78, 108, 116, 142, 180, 180])
+  assert.equal(at(400, false), 116)
+  for (let cols = 40; cols < 400; cols++) {
+    const w = inspectorWidths(cols, true)
+    assert.ok(w.dialog < cols && w.diff >= 20)
+    if (cols >= 100) assert.equal(w.list + w.diff + 4, w.inner)
+    else assert.equal(w.diff, w.inner)
+  }
 })

@@ -6,17 +6,12 @@ import type { BoxRenderable, InputRenderable, ScrollBoxRenderable } from "@opent
 import { useTerminalDimensions } from "@opentui/solid"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
 import { mixHex } from "../lib/contrast"
-import { changeStarts, fileRows, isGenerated, parsePatch, type DiffLine } from "../lib/diff"
+import { changeStarts, DIALOG, fileRows, inspectorWidths, WIDE, isGenerated, parsePatch, type DiffLine } from "../lib/diff"
 import { plural } from "../lib/format"
-import { changesOf, linesText, shortPath, type ChangedFile } from "../lib/review"
+import { changesOf, type ChangedFile } from "../lib/review"
 import { ink, pluginContext, surface, theme } from "./parts"
 import { Lines } from "./sections/Changes"
 
-/** Columnas de la lista de archivos y ancho de ventana desde el que cabe al lado del diff */
-const LIST = 44
-/** Ancho de la ventana más grande de opencode («xlarge») */
-const DIALOG = 116
-const WIDE = 100
 /** Filas del cuerpo como poco, y lo que ocupan título, pie y márgenes */
 const MIN_ROWS = 12
 const MAX_ROWS = 40
@@ -59,6 +54,8 @@ const Inspector = (props: { directory: string }) => {
   const [picked, setPicked] = createSignal<string>()
   /** Solo en ventanas estrechas: si se ve el diff en vez de la lista */
   const [inside, setInside] = createSignal(false)
+  /** Si la caja de opencode se ha dejado ensanchar */
+  const [grows, setGrows] = createSignal(false)
   const [query, setQuery] = createSignal("")
   /** Archivos generados que se han abierto (salen plegados) */
   const [opened, setOpened] = createSignal<string[]>([])
@@ -176,9 +173,31 @@ const Inspector = (props: { directory: string }) => {
   }))
 
   // Lo que hay entre los márgenes de la ventana, y lo que le queda al diff con la lista y la raya al lado
-  const inner = () => Math.max(20, Math.min(DIALOG, dims().width - 2) - 5)
-  const listWidth = () => (wide() ? LIST : inner())
-  const diffWidth = () => (wide() ? inner() - LIST - 4 : inner())
+  const widths = () => inspectorWidths(dims().width, grows())
+  const listWidth = () => widths().list
+  const diffWidth = () => widths().diff
+
+  // Opencode no deja pasar de «xlarge»: se ensancha su caja, la que envuelve a esta (se centra sola), y al
+  // cerrar se deja como estaba. Se repasa a menudo porque al cambiar el tamaño de la terminal cambia también
+  let self: BoxRenderable | undefined
+  const widen = () => {
+    const box = self?.parent
+    if (!box || box.isDestroyed) return
+    const want = inspectorWidths(dims().width, true).dialog
+    if (box.width === want) {
+      tries = 0
+      if (!grows()) setGrows(true)
+    } else if (tries++ < 10) box.width = want
+    // No obedece (opencode habrá cambiado por dentro): se queda con el ancho de serie
+    else if (grows()) setGrows(false)
+  }
+  let tries = 0
+  const watch = setInterval(widen, 60)
+  onCleanup(() => {
+    clearInterval(watch)
+    const box = self?.parent
+    if (box && !box.isDestroyed) box.width = DIALOG
+  })
   const digits = () => String(Math.max(1, ...lines().map((l) => l.n ?? 0))).length + 1
   const tint = (l: DiffLine) =>
     l.kind === "add"
@@ -253,11 +272,14 @@ const Inspector = (props: { directory: string }) => {
 
   const Diff = () => (
     <box flexDirection="column" width={diffWidth()} flexShrink={0} height={rows()}>
-      <box flexDirection="row" height={1} flexShrink={0} paddingLeft={wide() ? 0 : 1}>
-        <text fg={theme().text.base}>
-          <b>{`${shortPath(file()?.file ?? "", diffWidth() - 16)} `}</b>
+      {/* La ruta entera: si no cabe, sigue en la línea de abajo */}
+      <box flexDirection="row" flexShrink={0} paddingLeft={wide() ? 0 : 1}>
+        <text flexShrink={1} minWidth={0} wrapMode="word" fg={theme().text.base}>
+          <b>{file()?.file ?? ""}</b>
         </text>
-        <Show when={file()}>{(f) => <Lines f={f()} />}</Show>
+        <box flexShrink={0} marginLeft={1}>
+          <Show when={file()}>{(f) => <Lines f={f()} />}</Show>
+        </box>
       </box>
       {/* keyed: una caja nueva por archivo, para que cada uno empiece por arriba */}
       <Show when={file()?.file} keyed>
@@ -304,7 +326,7 @@ const Inspector = (props: { directory: string }) => {
           : "↑↓ archivo · enter ver el diff · esc cerrar"
 
   return (
-    <box flexDirection="column" paddingLeft={2} paddingRight={3} paddingTop={1} paddingBottom={1}>
+    <box ref={(r: BoxRenderable) => (self = r)} flexDirection="column" paddingLeft={2} paddingRight={3} paddingTop={1} paddingBottom={1}>
       <box flexDirection="row" justifyContent="space-between" paddingLeft={1}>
         <box flexDirection="row">
           <text fg={theme().text.base}>
