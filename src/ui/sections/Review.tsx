@@ -4,7 +4,7 @@
 
 import { For, Show } from "solid-js"
 import { ago, clip, duration, fit } from "../../lib/format"
-import { afterText, type Review as ReviewData } from "../../lib/review"
+import { afterText, reviewsVisible, type Review as ReviewData } from "../../lib/review"
 import type { Snapshot } from "../../data/snapshot"
 import { Title, ink, now, settings, theme } from "../parts"
 import { WIDTH } from "../style"
@@ -12,10 +12,11 @@ import { WIDTH } from "../style"
 const opts = () => settings().current().values.review
 
 /** Las que tocan según el ajuste «Agentes revisores» */
-const shownReviews = (s: Snapshot) => (opts().agents === "hidden" ? s.reviews.filter((r) => !r.agent) : s.reviews)
+const shownReviews = (s: Snapshot, at: number) =>
+  reviewsVisible(opts().agents === "hidden" ? s.reviews.filter((r) => !r.agent) : s.reviews, at, opts().keep)
 
-/** Hay una revisión en marcha o ya acabada en la sesión */
-export const hasReview = (s: Snapshot) => shownReviews(s).length > 0
+/** Hay una revisión en marcha, o acabada hace poco (opción «Al acabar») */
+export const hasReview = (s: Snapshot) => shownReviews(s, Date.now()).length > 0
 
 const ICON: Record<ReviewData["state"], string> = { running: "◉", ok: "✓", error: "✗", cancelled: "■" }
 const colorOf = (state: ReviewData["state"]) =>
@@ -63,7 +64,8 @@ const Reviewer = (props: { r: ReviewData }) => {
 }
 
 export const Review = (props: { s: Snapshot }) => {
-  const reviews = () => shownReviews(props.s)
+  // Con el reloj: en reposo el panel no se vuelve a pintar solo, y la acabada tiene que quitarse a su hora
+  const reviews = () => shownReviews(props.s, now())
   const last = () => reviews()[0]
   const title = () => {
     const state = last()?.state
@@ -72,12 +74,14 @@ export const Review = (props: { s: Snapshot }) => {
   }
 
   return (
-    <box flexDirection="column">
-      <Title label="Revisión de código" right={title()} rightColor={last() ? colorOf(last()!.state) : undefined} />
-      <For each={reviews()}>{(r) => <Reviewer r={r} />}</For>
-      <Show when={last()?.changedAfter.length}>
-        <text fg={ink(theme().text.feedback.warning.base)}>{`▲ ${afterText(last()!.changedAfter)}`}</text>
-      </Show>
-    </box>
+    <Show when={reviews().length}>
+      <box flexDirection="column">
+        <Title label="Revisión de código" right={title()} rightColor={last() ? colorOf(last()!.state) : undefined} />
+        <For each={reviews()}>{(r) => <Reviewer r={r} />}</For>
+        <Show when={last()?.changedAfter.length}>
+          <text fg={ink(theme().text.feedback.warning.base)}>{`▲ ${afterText(last()!.changedAfter)}`}</text>
+        </Show>
+      </box>
+    </Show>
   )
 }

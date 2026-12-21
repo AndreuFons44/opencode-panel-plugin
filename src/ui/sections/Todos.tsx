@@ -3,7 +3,7 @@
 // canceladas, pendientes), la tarea en curso resaltada, las hechas y canceladas tachadas.
 // Las listas largas se recortan sin perder de vista la que está en curso (o se despliegan, o van
 // enteras: Panel settings › Tareas › Lista larga); las hechas siguen a la vista de serie. Al terminar todas
-// queda una línea de resumen durante unos minutos y luego la sección se quita.
+// queda una línea de resumen un rato (Panel settings › Tareas › Al acabar) y luego la sección se quita.
 
 import { createSignal, For, onCleanup } from "solid-js"
 import {
@@ -20,8 +20,8 @@ import type { Snapshot } from "../../data/snapshot"
 import { SegmentBar, Title, settings, theme, type BarStyle, ink } from "../parts"
 import { WIDTH } from "../style"
 
-/** Hay lista que enseñar (las terminadas solo unos minutos) */
-export const hasTodos = (s: Snapshot) => todosVisible(s.todos, Date.now())
+/** Hay lista que enseñar (las terminadas, solo un rato) */
+export const hasTodos = (s: Snapshot) => todosVisible(s.todos, Date.now(), settings().current().values.todos.keep)
 
 /** Barra en cuatro tramos: hechas · en curso · canceladas · pendientes */
 const TodoBar = (props: { todos: readonly Todo[]; style: BarStyle }) => {
@@ -89,7 +89,7 @@ export const Todos = (props: { s: Snapshot }) => {
   onCleanup(() => clearInterval(timer))
 
   const l = () => props.s.todos
-  const visible = () => todosVisible(l(), now())
+  const visible = () => todosVisible(l(), now(), settings().current().values.todos.keep)
   const all = () => l()?.todos ?? []
   // Desplegable: se abre con un clic en «más» y se cierra con «▾ menos»
   const toggle = () => opts().long === "toggle"

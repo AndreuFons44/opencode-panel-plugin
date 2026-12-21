@@ -10,6 +10,7 @@
 // Lo que no se reconoce (secciones, opciones o valores que ya no existen) se ignora sin romper nada.
 
 import { plural } from "./format.ts"
+import { KEEP_CHOICES } from "./keep.ts"
 
 export type OptionDef = {
   key: string
@@ -176,6 +177,14 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         [["shown", "visible"], ["hidden", "oculto"]],
         "shown",
       ),
+      opt(
+        "Revisor",
+        "keep",
+        "Al acabar",
+        "Cuánto se queda a la vista la revisión acabada, con su resultado",
+        KEEP_CHOICES,
+        "5m",
+      ),
     ],
   },
   {
@@ -239,6 +248,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         [["shown", "visibles"], ["hidden", "se resumen"]],
         "shown",
       ),
+      opt("Lista", "keep", "Al acabar", "Cuánto se queda a la vista la lista terminada, con su resumen", KEEP_CHOICES, "5m"),
     ],
   },
   {

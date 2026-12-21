@@ -5,6 +5,7 @@
 
 import { clip, plural } from "./format.ts"
 import { activityOf, type Activity } from "./jobs.ts"
+import { stillKept } from "./keep.ts"
 
 type Part = {
   type: string
@@ -150,6 +151,10 @@ export function reviewsOf(
   const last = runs.sort((a, b) => (b.end ?? 0) - (a.end ?? 0))[0]
   return last ? [{ ...last, changedAfter: changedSince(messages, last.end ?? last.start) }] : []
 }
+
+/** Las que se enseñan ahora: las que están en marcha, y la acabada mientras dure su tiempo (opción «Al acabar») */
+export const reviewsVisible = (reviews: readonly Review[], now: number, keep: string | undefined): Review[] =>
+  reviews.filter((r) => r.state === "running" || stillKept(r.end ?? r.start, now, keep))
 
 /** Suma los cambios y pone primero los archivos con más líneas cambiadas */
 export function changesOf(files: readonly ChangedFile[]): Changes {

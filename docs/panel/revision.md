@@ -3,11 +3,11 @@
 [Documentación](../README.md) › [El panel](README.md)
 
 Quién está revisando el código y qué está haciendo. Recoge el comando `/review` y tus agentes
-revisores. Solo sale cuando hay una revisión en la sesión.
+revisores. Solo sale cuando hay una revisión en marcha, y se queda 5 minutos al acabar (se puede cambiar).
 
 | En marcha | Hecha |
 | --- | --- |
-| <img src="../img/seccion-revision-en-marcha.png" alt="el agente revisor en marcha desde hace 3 segundos, con su encargo y pensando" width="332"> | <img src="../img/seccion-revision.png" alt="la revisión del agente revisor, hecha hace 24 minutos" width="332"> |
+| <img src="../img/seccion-revision-en-marcha.png" alt="el agente revisor en marcha desde hace 3 segundos, con su encargo y pensando" width="332"> | <img src="../img/seccion-revision.png" alt="la revisión del agente revisor, hecha hace 2 minutos" width="332"> |
 
 Los archivos con cambios tienen su propia sección: [Cambios sin commit](cambios.md).
 
@@ -48,3 +48,4 @@ Un agente revisor sale también en [En segundo plano](segundo-plano.md), como lo
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
 | Agentes revisores | visibles · ocultos | visibles | Si salen tus agentes además de `/review`. |
 | Qué está haciendo | visible · oculto | visible | La línea ⟳ mientras revisa. |
+| Al acabar | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos | Cuánto se queda a la vista la revisión acabada. Con *toda la sesión* sigues viendo si el modelo ha cambiado archivos después; con *no se queda*, solo sale mientras revisa. |

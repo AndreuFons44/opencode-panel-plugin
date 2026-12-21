@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, shortPath, targetText } from "../src/lib/review.ts"
+import { afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, reviewsVisible, shortPath, targetText } from "../src/lib/review.ts"
 
 const lastReview = (m: Parameters<typeof reviewsOf>[0], running: boolean) => reviewsOf(m, running)[0]
 const prompt = (input = "") => `You are a code reviewer. Your job is to review code changes.\n\n---\n\nInput: ${input}\n\n---\n\n## Determining`
@@ -121,5 +121,23 @@ describe("cambios sin commit", () => {
   test("aviso en singular y plural", () => {
     assert.equal(afterText(["a"]), "1 archivo cambiado después")
     assert.equal(afterText(["a", "b"]), "2 archivos cambiados después")
+  })
+})
+
+describe("cuánto se queda una revisión acabada", () => {
+  const done = reviewsOf([user(prompt(), 1000), step(1100), idle(2000)], false)
+  const shown = (keep: string | undefined, now: number) => reviewsVisible(done, now, keep).length
+  test("5 minutos de serie, también si la opción no se conoce", () => {
+    for (const keep of ["5m", undefined, "otra"]) assert.deepEqual([shown(keep, 2000 + 299_999), shown(keep, 2000 + 300_000)], [1, 0])
+  })
+  test("1 minuto, 15 minutos, toda la sesión o nada", () => {
+    assert.deepEqual([shown("1m", 61_999), shown("1m", 62_000)], [1, 0])
+    assert.deepEqual([shown("15m", 901_999), shown("15m", 902_000)], [1, 0])
+    assert.equal(shown("session", 10 ** 12), 1)
+    assert.equal(shown("none", 2000), 0)
+  })
+  test("la que está en marcha se ve siempre", () => {
+    const active = reviewsOf([user(prompt(), 1000), step(1100)], true)
+    assert.equal(reviewsVisible(active, 10 ** 12, "none").length, 1)
   })
 })

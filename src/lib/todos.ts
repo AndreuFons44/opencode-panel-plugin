@@ -4,6 +4,7 @@
 // está en curso la tarea actual y cuándo se empezó y acabó la lista.
 
 import { ago, duration, plural } from "./format.ts"
+import { stillKept } from "./keep.ts"
 export type TodoStatus = "pending" | "in_progress" | "completed" | "cancelled"
 export type Todo = { content: string; status: TodoStatus }
 
@@ -114,13 +115,11 @@ export function visibleTodos(todos: readonly Todo[], max = MAX_TODOS, keepDone =
   }
 }
 
-/** Cuánto se sigue enseñando una lista terminada */
-export const TODOS_DONE_MS = 5 * 60_000
-
 // ---------- lo que pinta la sección Tareas ----------
 
-/** Si la sección se enseña: hay lista y no está terminada, o terminó hace menos de TODOS_DONE_MS */
-export const todosVisible = (l: TodoList | undefined, now: number) => !!l && (!l.finished || now - l.updated < TODOS_DONE_MS)
+/** Si la sección se enseña: hay lista y no está terminada, o terminó hace poco (opción «Al acabar») */
+export const todosVisible = (l: TodoList | undefined, now: number, keep?: string) =>
+  !!l && (!l.finished || stillKept(l.updated, now, keep))
 
 /**
  * Celdas de la barra en cuatro tramos: hechas · en curso · canceladas · pendientes (suman `width`).
