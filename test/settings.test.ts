@@ -52,6 +52,7 @@ test("git solo se mira si los cambios se enseñan en el panel o en la barra", ()
   assert.equal(wantsChanges(resolve([])), false)
   assert.equal(wantsChanges(resolve([{ on: { changes: true } }])), true)
   assert.equal(wantsChanges(resolve([bar])), true)
+  assert.equal(wantsChanges(resolve([{ values: { topbar: { changes: "line" } } }])), true)
   assert.equal(wantsChanges(resolve([{ ...bar, on: { topbar: false } }])), false)
 })
 

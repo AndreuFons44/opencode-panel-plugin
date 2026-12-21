@@ -82,6 +82,16 @@ describe("recorte por ancho", () => {
     assert.equal(text(narrow.left), "● Sonnet 5")
     assert.doesNotMatch(text(narrow.right), /5h/)
   })
+  test("los cambios sin commit van delante del consumo, y se quitan antes que el 5 h", () => {
+    const l = leftPieces(idle, all, "idle", 0)
+    const r = rightPieces({ ...idle, changes: { additions: 6, deletions: 2 } }, all)
+    assert.equal(text(r), "+6 −2  " + text(rightPieces(idle, all)))
+    assert.deepEqual(r.slice(0, 2).map((p) => p.tone), ["added", "removed"])
+    const narrow = text(fitPieces(l, r, 38).right)
+    assert.doesNotMatch(narrow, /\+6/)
+    assert.match(narrow, /5h/)
+    assert.match(text(rightPieces({ ...idle, limit: 0, changes: { additions: 6, deletions: 0 } }, all)), /^\+6  /)
+  })
   test("muy estrecho: se recorta el nombre con …", () => {
     const { left } = fitPieces(leftPieces(idle, all, "idle", 0), rightPieces(idle, all), 20)
     assert.match(text(left), /…$/)

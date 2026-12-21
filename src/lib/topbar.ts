@@ -8,6 +8,7 @@ import { textOn } from "./brands.ts"
 import { mixHex, readable } from "./contrast.ts"
 import { contextTitle } from "./context-buckets.ts"
 import { duration, speed, tokens } from "./format.ts"
+import { linesText } from "./review.ts"
 
 export type TopbarState = "idle" | "running" | "done"
 
@@ -23,6 +24,8 @@ export type TopbarInput = {
   limit: number
   /** % de la ventana de 5 h de Claude, si aplica */
   five?: number
+  /** Líneas cambiadas sin commit, si van dentro de la barra */
+  changes?: { additions: number; deletions: number }
   /** Herramienta que se está ejecutando */
   tool?: string
   /** Último turno (el que está en marcha, si trabaja) */
@@ -86,7 +89,7 @@ export function topbarState(i: TopbarInput, now: number, opts: Pick<TopbarOption
 }
 
 /** Un trozo de texto. tone: cómo se pinta. drop: orden en que se quita si no cabe (menor = antes) */
-export type Piece = { text: string; tone: "icon" | "mode" | "name" | "muted" | "accent" | "ok" | "level"; drop?: number }
+export type Piece = { text: string; tone: "icon" | "mode" | "name" | "muted" | "accent" | "ok" | "level" | "added" | "removed"; drop?: number }
 
 export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarState, now: number): Piece[] {
   const icon = state === "running" ? "◉" : state === "done" ? "✓" : "●"
@@ -119,7 +122,14 @@ export function leftPieces(i: TopbarInput, opts: TopbarOptions, state: TopbarSta
 
 export function rightPieces(i: TopbarInput, opts: TopbarOptions): Piece[] {
   const out: Piece[] = []
-  if (!i.limit) return [{ text: i.used ? tokens(i.used) : "", tone: "muted" }]
+  // Delante del consumo, para que este no se mueva cuando salen o se van
+  if (i.changes) {
+    const parts = linesText(i.changes).split(" ")
+    parts.forEach((t, n) =>
+      out.push({ text: t + (n < parts.length - 1 ? " " : "  "), tone: t.startsWith("+") ? "added" : t.startsWith("−") ? "removed" : "muted", drop: 4 }),
+    )
+  }
+  if (!i.limit) return [...out, { text: i.used ? tokens(i.used) : "", tone: "muted" }]
   // El mismo texto que el título de la sección Contexto ("25.3k/1M · 3%")
   out.push({ text: contextTitle(i.used, i.limit), tone: "level" })
   if (opts.limit && i.five !== undefined) {
