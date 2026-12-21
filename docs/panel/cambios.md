@@ -21,6 +21,22 @@ hay cambios, o la carpeta no usa git, no sale.
 
 Para saber si alguien los está revisando, mira [Revisión de código](revision.md).
 
+## Ver los cambios de cada archivo
+
+Escribe **`/panel-changes`**, o haz clic en el «+6 −2» de la [barra de conversación](../barra/opciones.md) si lo
+tienes puesto. Funciona aunque la sección esté apagada.
+
+![el inspector: los archivos a la izquierda y las líneas cambiadas del elegido a la derecha](../img/inspector-cambios.png)
+
+| Tecla | Qué hace |
+| --- | --- |
+| ↑ ↓ | Pasar de un archivo a otro. También con un clic. |
+| re pág · av pág | Mover el diff. |
+| esc | Cerrar. |
+
+Solo sirve para mirar: no cambia archivos ni hace commits. En ventanas estrechas (menos de 100 columnas) sale
+primero la lista; `enter` abre el diff y `esc` vuelve. De un diff muy largo enseña las primeras 1500 líneas.
+
 ## Opciones
 
 ![las opciones de Cambios sin commit en /panel-settings](../img/menu-cambios.png)
