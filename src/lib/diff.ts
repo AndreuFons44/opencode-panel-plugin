@@ -81,7 +81,7 @@ export function fileRows<F extends { file: string }>(files: readonly F[], query 
 export const DIALOG = 116
 export const MAX_DIALOG = 180
 /** Columnas de la lista: no crece, lo que sobra es para el código. Los nombres largos siguen debajo */
-const LIST = 38
+const LIST = 45
 /** Ancho de ventana desde el que la lista cabe al lado del diff */
 export const WIDE = 100
 

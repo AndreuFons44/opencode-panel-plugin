@@ -49,7 +49,7 @@ test("el inspector crece con la terminal, hasta un máximo", () => {
   const at = (cols: number, grows = true) => inspectorWidths(cols, grows).dialog
   assert.deepEqual([80, 110, 124, 150, 188, 400].map((c) => at(c)), [78, 108, 116, 142, 180, 180])
   assert.equal(at(400, false), 116)
-  assert.deepEqual([100, 188, 400].map((c) => inspectorWidths(c, true).list), [38, 38, 38])
+  assert.deepEqual([100, 188, 400].map((c) => inspectorWidths(c, true).list), [45, 45, 45])
   for (let cols = 40; cols < 400; cols++) {
     const w = inspectorWidths(cols, true)
     assert.ok(w.dialog < cols && w.diff >= 20)
