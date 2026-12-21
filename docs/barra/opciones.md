@@ -16,7 +16,7 @@ En `/panel-settings` › Barra de conversación.
 | Proveedor | visible · oculto | visible | Con qué se conecta el modelo. |
 | Esfuerzo | visible · oculto | visible | El nivel de razonamiento. |
 | Límite de 5 h | visible · oculto | visible | El % de la ventana de 5 h de Claude (solo con suscripción). |
-| Cambios sin commit | visibles · ocultos | ocultos | Las líneas añadidas y quitadas sin commit, encima de la barra (ver abajo). |
+| Cambios sin commit | encima de la barra · en la barra · ocultos | ocultos | Las líneas añadidas y quitadas sin commit (ver abajo). |
 | Aviso al cambiar de modo | pestaña de color · etiqueta encima · barra de color · no | pestaña de color | Ver [Aviso al cambiar de modo](avisos-de-modo.md). |
 | Al acabar | solo el tiempo · con tok/s · con tokens · no | solo el tiempo | Qué enseña unos segundos al terminar: «✓ listo en 34s», con los tok/s o con los tokens escritos en el turno. |
 
@@ -29,12 +29,17 @@ límite de 5 h ocultos.
 
 ## Cambios sin commit
 
-Con esta opción, encima de la barra y a la derecha del todo salen las líneas añadidas (en verde) y quitadas
-(en rojo) que hay sin commit en la carpeta de la conversación, las haya cambiado la IA o tú.
+Con esta opción salen las líneas añadidas (en verde) y quitadas (en rojo) que hay sin commit en la carpeta de
+la conversación, las haya cambiado la IA o tú. Con «encima de la barra» van en una etiqueta, a la derecha del todo:
 
 ![«+6 −2» encima de la barra, a la derecha](../img/barra-cambios.png)
 
-Un clic abre los archivos con [sus cambios](../panel/cambios.md#ver-los-cambios-de-cada-archivo).
+Con «en la barra» van en la misma línea que el consumo. Si la barra está pintada con el color del proveedor,
+salen del color del texto, para que se lean; y si no caben, se quitan.
+
+![«+4844 −1633» dentro de la barra, delante del contexto](../img/barra-cambios-linea.png)
+
+Un clic en los números abre los archivos con [sus cambios](../panel/cambios.md#ver-los-cambios-de-cada-archivo).
 
 Sin cambios, o si la carpeta no usa git, no sale. En la pantalla de inicio tampoco, porque aún no hay
 conversación. Si haces el commit fuera de opencode, tarda hasta medio minuto en quitarse. Los archivos

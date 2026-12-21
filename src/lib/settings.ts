@@ -288,7 +288,14 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
-      opt("Datos", "changes", "Cambios sin commit", "Las líneas añadidas y quitadas sin commit, encima de la barra a la derecha. Sin cambios no sale", [["shown", "visibles"], ["hidden", "ocultos"]], "hidden"),
+      opt(
+        "Datos",
+        "changes",
+        "Cambios sin commit",
+        "Las líneas añadidas y quitadas sin commit: en una etiqueta encima de la barra o dentro de ella, junto al consumo. Sin cambios no sale",
+        [["shown", "encima de la barra"], ["line", "en la barra"], ["hidden", "ocultos"]],
+        "hidden",
+      ),
       opt(
         "Avisos",
         "modeNotice",
@@ -329,7 +336,7 @@ export type Resolved = {
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
 
 /** Si hay que preguntar a git por los cambios sin commit: los enseñan su sección y la barra de conversación */
-export const wantsChanges = (r: Resolved) => r.on.changes || (r.on.topbar && r.values.topbar.changes === "shown")
+export const wantsChanges = (r: Resolved) => r.on.changes || (r.on.topbar && r.values.topbar.changes !== "hidden")
 
 /** Limpia algo leído de fuera (archivo o disco): se queda solo con lo que existe y es válido */
 export function clean(raw: unknown, defs: readonly SectionDef[] = SECTION_DEFS): Saved {

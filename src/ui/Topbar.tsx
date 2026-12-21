@@ -215,6 +215,7 @@ export const Topbar = (props: {
       used: used(),
       limit: limit(),
       five: s().limits.applies ? fresh(s().limits.five, now())?.pct : undefined,
+      changes: v().changes === "line" && hasChanges(s()) ? s().changes : undefined,
       tool: s().tools.running?.name,
       turn,
     }
@@ -263,6 +264,10 @@ export const Topbar = (props: {
       case "level":
         // Sobre el color de marca, el verde/ámbar/rojo del nivel no se lee: va en el color del texto
         return c.solid ? (c.name ?? theme().text.base) : levelColor(theme(), usedPct(used(), limit()))
+      case "added":
+        return c.solid ? (c.name ?? theme().text.base) : ink(theme().text.feedback.success.base)
+      case "removed":
+        return c.solid ? (c.name ?? theme().text.base) : ink(theme().text.feedback.error.base)
       default:
         return c.muted ?? theme().text.muted
     }
@@ -306,7 +311,7 @@ export const Topbar = (props: {
           </box>
         )}
       </Show>
-      {/* Cambios sin commit: también flota encima, en la otra punta. Un clic abre el inspector */}
+      {/* Cambios sin commit: en su etiqueta, que también flota encima, en la otra punta. Un clic abre el inspector */}
       <Show when={v().changes === "shown" && hasChanges(s())}>
         <box
           position="absolute"
@@ -370,7 +375,12 @@ export const Topbar = (props: {
         )}
       </Show>
       <box flexDirection="row">
-        <For each={pieces().right}>{(p) => <text fg={flash() ? onMode() : color(p)}>{p.text}</text>}</For>
+        <For each={pieces().right}>{(p) => (
+          // Los cambios sin commit, como en la etiqueta: un clic abre el inspector
+          <text fg={flash() ? onMode() : color(p)} onMouseUp={p.tone === "added" || p.tone === "removed" ? () => openInspector() : undefined}>
+            {p.text}
+          </text>
+        )}</For>
       </box>
     </box>
     </box>
