@@ -39,6 +39,7 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | | Proveedor | visible · oculto | visible |
 | | Esfuerzo | visible · oculto | visible |
 | | Límite de 5 h | visible · oculto | visible |
+| | Cambios sin commit | visibles · ocultos | ocultos |
 | | Aviso al cambiar de modo | pestaña de color · etiqueta encima · barra de color · no | pestaña de color |
 | | Al acabar | solo el tiempo · con tok/s · con tokens · no | solo el tiempo |
 

@@ -15,6 +15,7 @@ import { createJobsStore } from "./data/jobs-store"
 import { createLimitsStore } from "./data/limits-store"
 import { createSettings } from "./data/settings-store"
 import { createSnapshot } from "./data/snapshot"
+import { wantsChanges } from "./lib/settings"
 import { Panel } from "./ui/Panel"
 import { openMenu } from "./ui/menu/Menu"
 import { bindContext, settings, startClock } from "./ui/parts"
@@ -56,7 +57,7 @@ const plugin: Plugin.Definition = {
       const limits = createLimitsStore(ctx)
       const contextUsage = createContextUsage(ctx)
       const jobs = createJobsStore(ctx)
-      const changes = createChangesStore(ctx, () => settings().current().on.changes)
+      const changes = createChangesStore(ctx, () => wantsChanges(settings().current()))
       const snapshot = createSnapshot(ctx, limits, contextUsage, jobs, changes)
 
       const disposeSlot = ctx.ui.slot({

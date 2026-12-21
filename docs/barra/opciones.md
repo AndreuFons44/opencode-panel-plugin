@@ -16,6 +16,7 @@ En `/panel-settings` › Barra de conversación.
 | Proveedor | visible · oculto | visible | Con qué se conecta el modelo. |
 | Esfuerzo | visible · oculto | visible | El nivel de razonamiento. |
 | Límite de 5 h | visible · oculto | visible | El % de la ventana de 5 h de Claude (solo con suscripción). |
+| Cambios sin commit | visibles · ocultos | ocultos | Las líneas añadidas y quitadas sin commit, encima de la barra (ver abajo). |
 | Aviso al cambiar de modo | pestaña de color · etiqueta encima · barra de color · no | pestaña de color | Ver [Aviso al cambiar de modo](avisos-de-modo.md). |
 | Al acabar | solo el tiempo · con tok/s · con tokens · no | solo el tiempo | Qué enseña unos segundos al terminar: «✓ listo en 34s», con los tok/s o con los tokens escritos en el turno. |
 
@@ -25,6 +26,17 @@ En `/panel-settings` › Barra de conversación.
 
 De arriba abajo: de serie; con *Fondo › siempre*; con *Modo › visible*; y con proveedor, esfuerzo y
 límite de 5 h ocultos.
+
+## Cambios sin commit
+
+Con esta opción, encima de la barra y a la derecha del todo salen las líneas añadidas (en verde) y quitadas
+(en rojo) que hay sin commit en la carpeta de la conversación, las haya cambiado la IA o tú.
+
+![«+6 −2» encima de la barra, a la derecha](../img/barra-cambios.png)
+
+Sin cambios, o si la carpeta no usa git, no sale. En la pantalla de inicio tampoco, porque aún no hay
+conversación. Si haces el commit fuera de opencode, tarda hasta medio minuto en quitarse. Los archivos
+uno a uno están en la sección [Cambios sin commit](../panel/cambios.md) del panel.
 
 ## Repetidos de opencode
 

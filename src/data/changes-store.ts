@@ -10,7 +10,7 @@ type Ctx = Plugin.Context
 const DELAY = 600
 const EVERY = 30_000
 
-/** wanted: si la sección se ve; si no, no se pregunta a git */
+/** wanted: si se enseñan en algún sitio; si no, no se pregunta a git */
 export function createChangesStore(ctx: Ctx, wanted: () => boolean) {
   const [state, setState] = ctx.storage.memory<Record<string, Changes | null>>("changes", { initial: {} })
   /** La carpeta que se está viendo: solo se repasa esa */

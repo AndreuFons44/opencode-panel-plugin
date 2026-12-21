@@ -19,7 +19,7 @@ const mode = () => settings().current().values.changes.files
 export const hasChanges = (s: Snapshot) => !!s.changes?.files.length
 
 /** "+6 −2" en verde y rojo */
-const Lines = (props: { f: { additions: number; deletions: number; status?: string } }) => {
+export const Lines = (props: { f: { additions: number; deletions: number; status?: string } }) => {
   const f = () => props.f
   return (
     <text>
