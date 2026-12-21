@@ -26,6 +26,7 @@ import {
 import type { Snapshot } from "../data/snapshot"
 import { textOn } from "../lib/brands"
 import { ink, pluginContext, settings, surface, theme } from "./parts"
+import { hasChanges, Lines } from "./sections/Changes"
 import { levelColor } from "./style"
 
 export const Topbar = (props: {
@@ -303,6 +304,21 @@ export const Topbar = (props: {
             </box>
           </box>
         )}
+      </Show>
+      {/* Cambios sin commit: también flota encima, en la otra punta */}
+      <Show when={v().changes === "shown" && hasChanges(s())}>
+        <box
+          position="absolute"
+          top={-1}
+          right={0}
+          height={1}
+          zIndex={10}
+          paddingLeft={1}
+          paddingRight={1}
+          backgroundColor={theme().background.raised.high}
+        >
+          <Lines f={s().changes!} />
+        </box>
       </Show>
       <Show when={line()}>
         {(l) => (
