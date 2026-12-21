@@ -25,6 +25,7 @@ import {
 } from "../lib/topbar"
 import type { Snapshot } from "../data/snapshot"
 import { textOn } from "../lib/brands"
+import { openInspector } from "./Inspector"
 import { ink, pluginContext, settings, surface, theme } from "./parts"
 import { hasChanges, Lines } from "./sections/Changes"
 import { levelColor } from "./style"
@@ -305,7 +306,7 @@ export const Topbar = (props: {
           </box>
         )}
       </Show>
-      {/* Cambios sin commit: también flota encima, en la otra punta */}
+      {/* Cambios sin commit: también flota encima, en la otra punta. Un clic abre el inspector */}
       <Show when={v().changes === "shown" && hasChanges(s())}>
         <box
           position="absolute"
@@ -316,6 +317,7 @@ export const Topbar = (props: {
           paddingLeft={1}
           paddingRight={1}
           backgroundColor={theme().background.raised.high}
+          onMouseUp={() => openInspector()}
         >
           <Lines f={s().changes!} />
         </box>

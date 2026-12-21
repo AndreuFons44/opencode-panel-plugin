@@ -17,6 +17,7 @@ import { createSettings } from "./data/settings-store"
 import { createSnapshot } from "./data/snapshot"
 import { wantsChanges } from "./lib/settings"
 import { Panel } from "./ui/Panel"
+import { openInspector } from "./ui/Inspector"
 import { openMenu } from "./ui/menu/Menu"
 import { bindContext, settings, startClock } from "./ui/parts"
 import { HomeTopbar, Topbar } from "./ui/Topbar"
@@ -43,13 +44,23 @@ const plugin: Plugin.Definition = {
             slash: { name: "panel-settings" },
             run: () => openMenu(),
           },
+          {
+            id: "opencode-panel.changes",
+            title: "Cambios sin commit",
+            description: "Los archivos cambiados sin commit, con el diff de cada uno",
+            group: "opencode-panel",
+            palette: true,
+            slash: { name: "panel-changes" },
+            run: () => openInspector(),
+          },
         ],
       }))
       // Solo para las capturas de la documentación (docs/desarrollo/capturas.md): con
       // OPENCODE_PANEL_CAPTURA=menu abre el menú al arrancar; menu:texto, buscando ese texto;
-      // menu>orden, en Secciones y orden; menu>context (id de sección), en esa sección
+      // menu>orden, en Secciones y orden; menu>context (id de sección), en esa sección; cambios, el inspector
       const captura: string | undefined = (globalThis as any).process?.env?.OPENCODE_PANEL_CAPTURA
-      if (captura?.startsWith("menu>")) {
+      if (captura === "cambios") setTimeout(() => openInspector(), 2500)
+      else if (captura?.startsWith("menu>")) {
         const id = captura.slice(5)
         setTimeout(() => openMenu("", id === "orden" ? { kind: "order" } : { kind: "section", section: id }), 1500)
       } else if (captura?.startsWith("menu")) setTimeout(() => openMenu(captura.slice(5)), 1500)

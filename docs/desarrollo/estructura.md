@@ -32,6 +32,7 @@ src/
    ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
    ├─ menu/             menú /panel-settings y diálogo de detalle del contexto
    ├─ Topbar.tsx        barra de conversación (hueco "session.composer.top")
+   ├─ Inspector.tsx     ventana con los cambios sin commit y el diff de cada archivo
    ├─ parts.tsx         Title, Row, Note, Bar
    ├─ style.ts          ancho, colores y umbrales
    └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)

@@ -34,6 +34,8 @@ Con esta opción, encima de la barra y a la derecha del todo salen las líneas a
 
 ![«+6 −2» encima de la barra, a la derecha](../img/barra-cambios.png)
 
+Un clic abre los archivos con [sus cambios](../panel/cambios.md#ver-los-cambios-de-cada-archivo).
+
 Sin cambios, o si la carpeta no usa git, no sale. En la pantalla de inicio tampoco, porque aún no hay
 conversación. Si haces el commit fuera de opencode, tarda hasta medio minuto en quitarse. Los archivos
 uno a uno están en la sección [Cambios sin commit](../panel/cambios.md) del panel.
