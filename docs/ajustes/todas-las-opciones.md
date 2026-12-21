@@ -3,7 +3,7 @@
 [Documentación](../README.md) › [Ajustes](README.md)
 
 Todas las opciones de `/panel-settings` en una tabla, con su valor de serie. Además, cada sección
-tiene *Mostrar sección* (sí · no, de serie sí).
+tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 
 | Sección | Opción | Valores | De serie |
 | --- | --- | --- | --- |
@@ -21,8 +21,8 @@ tiene *Mostrar sección* (sí · no, de serie sí).
 | [Historial](../panel/historial.md#opciones) | Filas | 3 · 6 · 10 | 6 |
 | [Revisión de código](../panel/revision.md#opciones) | Agentes revisores | visibles · ocultos | visibles |
 | | Qué está haciendo | visible · oculto | visible |
-| | Archivos con cambios | desplegable · entera · solo el total · ocultos | desplegable |
-| | Cuándo sale | con cambios · solo al revisar | con cambios |
+| [Cambios sin commit](../panel/cambios.md#opciones) | Mostrar sección | sí · no | no |
+| | Archivos | desplegable · entera · solo el total | desplegable |
 | [En segundo plano](../panel/segundo-plano.md#opciones) | Terminadas | 1 minuto · 5 minutos · no se quedan | 1 minuto |
 | | Textos largos | recortados · enteros | recortados |
 | [Tareas](../panel/tareas.md#opciones) | Barra | normal · mediana · fina · sin barra | normal |

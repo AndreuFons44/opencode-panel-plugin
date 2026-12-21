@@ -8,7 +8,8 @@
 | No sale el panel | Que uses `opencode2` (2.x) y no `opencode` 1.x. |
 | No sale **Límites de uso** | Por ahora solo sale con modelos de la suscripción de Claude (Claude Agent). Con otros proveedores o modelos locales se oculta sola. |
 | No sale **Tareas** | Activa `todowrite` (ver [Primeros pasos](primeros-pasos.md#la-lista-de-tareas-opcional)) y pide al modelo que se haga una lista. |
-| No sale **Revisión de código** | Solo sale con cambios sin commit (en una carpeta con git) o tras una revisión en la sesión. |
+| No sale **Revisión de código** | Solo sale si hay una revisión en la sesión. |
+| No sale **Cambios sin commit** | Viene apagada: enciéndela en `/panel-settings`. Además, solo sale con cambios y en una carpeta con git. |
 | No sale mi agente revisor | Su nombre tiene que llevar «revis» o «review». |
 | No sale **MCP** o **En segundo plano** | Solo salen cuando hay algo: servidores MCP configurados, o subagentes y comandos lanzados. |
 | Ha desaparecido una sección | Puede estar apagada: `/panel-settings` › [Secciones y orden](../ajustes/secciones-y-orden.md). Con `ctrl+r` en la primera pantalla del menú se restablece todo. |

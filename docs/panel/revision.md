@@ -2,19 +2,14 @@
 
 [Documentación](../README.md) › [El panel](README.md)
 
-Quién está revisando el código y qué está haciendo, y los cambios que aún no tienen commit. Recoge el
-comando `/review` y tus agentes revisores.
+Quién está revisando el código y qué está haciendo. Recoge el comando `/review` y tus agentes
+revisores. Solo sale cuando hay una revisión en la sesión.
 
 | En marcha | Hecha |
 | --- | --- |
-| <img src="../img/seccion-revision-en-marcha.png" alt="el agente revisor en marcha desde hace 4 segundos, pensando, y dos archivos sin commit" width="332"> | <img src="../img/seccion-revision.png" alt="la revisión hecha hace 2 segundos y dos archivos sin commit" width="332"> |
+| <img src="../img/seccion-revision-en-marcha.png" alt="el agente revisor en marcha desde hace 3 segundos, con su encargo y pensando" width="332"> | <img src="../img/seccion-revision.png" alt="la revisión del agente revisor, hecha hace 24 minutos" width="332"> |
 
-## Ver solo el revisor
-
-Si no te interesan los archivos, pon **Archivos con cambios** en *ocultos*. Queda solo el revisor, y la
-sección no sale hasta que haya una revisión:
-
-<img src="../img/seccion-revision-solo-revisor.png" alt="la sección solo con el revisor, su encargo y lo que está haciendo" width="332">
+Los archivos con cambios tienen su propia sección: [Cambios sin commit](cambios.md).
 
 ## Lanzar una revisión
 
@@ -36,16 +31,11 @@ Los fallos que encuentra los cuenta el modelo en la conversación; la sección n
 
 | Campo | Qué es |
 | --- | --- |
-| Título | «en marcha», «hecha», «falló» o «cortada». «sin revisar» si hay cambios y ninguna revisión en la sesión. |
+| Título | «en marcha», «hecha», «falló» o «cortada». Con varios a la vez, cuántos hay en marcha. |
 | Revisor | El nombre del agente, o `/review`. A la derecha, las herramientas que lleva y el tiempo; al acabar, hace cuánto. Si hay varios en marcha, salen todos. |
 | └ | Qué se revisa: el encargo del agente o, con `/review`, los cambios sin commit, un commit, una rama o una PR. |
 | ⟳ | Qué está haciendo: «pensando…», «escribiendo…» o la herramienta que usa. |
 | ▲ N archivos cambiados después | Archivos que el modelo ha tocado en esta sesión desde que acabó la revisión: puede que toque repetirla. Lo que cambies tú en tu editor no cuenta aquí. |
-| Sin commit | Cuántos archivos tienen cambios según git, con las líneas añadidas en verde y las quitadas en rojo. |
-| Archivos | Cada archivo con sus líneas, primero los que más cambian. |
-
-Los cambios sin commit se ponen al día solos. Un commit hecho fuera de opencode puede tardar hasta
-medio minuto en notarse. Si la carpeta no usa git, solo sale el revisor.
 
 Un agente revisor sale también en [En segundo plano](segundo-plano.md), como los demás agentes.
 
@@ -58,5 +48,3 @@ Un agente revisor sale también en [En segundo plano](segundo-plano.md), como lo
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
 | Agentes revisores | visibles · ocultos | visibles | Si salen tus agentes además de `/review`. |
 | Qué está haciendo | visible · oculto | visible | La línea ⟳ mientras revisa. |
-| Archivos con cambios | desplegable · entera · solo el total · ocultos | desplegable | Con más de 5 archivos: la lista se recorta con «▸ … más», o sale siempre entera. *Solo el total* deja la línea «Sin commit»; *ocultos* deja solo el revisor. |
-| Cuándo sale | con cambios · solo al revisar | con cambios | Si aparece en cuanto hay cambios sin commit, o solo cuando hay una revisión. |

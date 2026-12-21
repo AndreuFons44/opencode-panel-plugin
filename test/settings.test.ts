@@ -39,6 +39,12 @@ describe("capas", () => {
   })
 })
 
+test("Cambios sin commit viene apagada de serie y se puede encender; Revisión de código, encendida", () => {
+  assert.equal(resolve([]).on.changes, false)
+  assert.equal(resolve([{ on: { changes: true } }]).on.changes, true)
+  assert.equal(resolve([]).on.review, true)
+})
+
 describe("clean: lo leído de fuera", () => {
   test("se queda solo con secciones, opciones y valores que existen", () => {
     const c = clean({

@@ -176,21 +176,21 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         [["shown", "visible"], ["hidden", "oculto"]],
         "shown",
       ),
+    ],
+  },
+  {
+    id: "changes",
+    title: "Cambios sin commit",
+    // Apagada de serie: no a todo el mundo le interesa ver los archivos
+    on: false,
+    options: [
       opt(
-        "Cambios sin commit",
+        "Lista",
         "files",
-        "Archivos con cambios",
-        "La lista, con más de 5 desplegable o siempre entera; solo cuántos son; o nada, para ver solo el revisor",
-        [["toggle", "desplegable"], ["full", "entera"], ["total", "solo el total"], ["hidden", "ocultos"]],
+        "Archivos",
+        "La lista de archivos con cambios: con más de 5, desplegable (clic en «más»); siempre entera; o solo cuántos son",
+        [["toggle", "desplegable"], ["full", "entera"], ["total", "solo el total"]],
         "toggle",
-      ),
-      opt(
-        "Cambios sin commit",
-        "when",
-        "Cuándo sale",
-        "En cuanto hay cambios sin commit, o solo cuando hay una revisión. Con los archivos ocultos, siempre lo segundo",
-        [["changes", "con cambios"], ["review", "solo al revisar"]],
-        "changes",
       ),
     ],
   },

@@ -10,7 +10,7 @@ type Ctx = Plugin.Context
 const DELAY = 600
 const EVERY = 30_000
 
-/** wanted: si la sección se ve y enseña los cambios; si no, no se pregunta a git */
+/** wanted: si la sección se ve; si no, no se pregunta a git */
 export function createChangesStore(ctx: Ctx, wanted: () => boolean) {
   const [state, setState] = ctx.storage.memory<Record<string, Changes | null>>("changes", { initial: {} })
   /** La carpeta que se está viendo: solo se repasa esa */
@@ -23,7 +23,7 @@ export function createChangesStore(ctx: Ctx, wanted: () => boolean) {
       const res = await ctx.client.vcs.status({ location: { directory } })
       next = changesOf(res.data as ChangedFile[])
     } catch {
-      // Sin git o sin esta API: la sección se queda solo con el review
+      // Sin git o sin esta API: la sección no sale
     }
     // Sin cambios no se toca, para no volver a pintar el panel porque sí
     if (JSON.stringify(state[directory]) !== JSON.stringify(next))
