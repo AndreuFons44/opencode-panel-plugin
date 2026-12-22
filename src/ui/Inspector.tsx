@@ -6,11 +6,12 @@ import type { BoxRenderable, InputRenderable, ScrollBoxRenderable } from "@opent
 import { useTerminalDimensions } from "@opentui/solid"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
 import { mixHex } from "../lib/contrast"
-import { changeStarts, DIALOG, fileRows, inspectorWidths, WIDE, isGenerated, parsePatch, type DiffLine } from "../lib/diff"
+import { changeStops, DIALOG, fileRows, inspectorWidths, WIDE, isGenerated, parsePatch, type DiffLine } from "../lib/diff"
 import { plural } from "../lib/format"
 import { changesOf, type ChangedFile } from "../lib/review"
 import { ink, pluginContext, surface, theme } from "./parts"
 import { Lines } from "./sections/Changes"
+import { inkOn } from "./style"
 
 /** Filas del cuerpo como poco, y lo que ocupan título, pie y márgenes */
 const MIN_ROWS = 12
@@ -21,6 +22,8 @@ const AIR = 9
 /** Líneas de un diff como mucho: pintar miles a la vez deja la ventana parada */
 const MAX_LINES = 1500
 const DELAY = 600
+/** Cada cuánto se vuelve a mirar mientras está abierto: opencode no siempre avisa de lo que cambia fuera de él */
+const POLL = 3000
 /** Líneas sin cambios que se enseñan alrededor de cada cambio */
 const AROUND = 3
 
@@ -66,7 +69,11 @@ const Inspector = (props: { directory: string }) => {
   let drawn: BoxRenderable[] = []
   let closed = false
 
+  let loading = false
+  let last = ""
   const load = async () => {
+    if (loading) return
+    loading = true
     try {
       const read = () => ctx.client.vcs.diff({ mode: "working", context: AROUND, location: { directory: props.directory } })
       let res = await read()
@@ -76,10 +83,21 @@ const Inspector = (props: { directory: string }) => {
         res = await read()
       }
       if (closed) return
-      setFiles(changesOf(res.data as FileDiff[]).files as FileDiff[])
       setFailed(false)
+      // Sin novedades no se toca nada, para no volver a pintar la lista cada vez
+      const text = JSON.stringify(res.data)
+      if (text === last) return
+      last = text
+      // Al ponerse al día, se queda en el mismo archivo y a la vista, si lo estaba
+      const kept = file()
+      const seen = !!kept && inView(kept)
+      if (kept) setPicked(kept.file)
+      setFiles(changesOf(res.data as FileDiff[]).files as FileDiff[])
+      if (seen) setTimeout(() => !closed && follow(file()), 50)
     } catch {
       if (!closed && !files()) setFailed(true)
+    } finally {
+      loading = false
     }
   }
   void load()
@@ -90,8 +108,10 @@ const Inspector = (props: { directory: string }) => {
     timer = setTimeout(load, DELAY)
   }
   const offs = [ctx.data.on("filesystem.changed", refresh), ctx.data.on("session.step.ended", refresh)]
+  const poll = setInterval(load, POLL)
   onCleanup(() => {
     closed = true
+    clearInterval(poll)
     clearTimeout(timer)
     offs.forEach((off) => off())
   })
@@ -104,7 +124,17 @@ const Inspector = (props: { directory: string }) => {
   const sel = () => Math.max(0, order().findIndex((f) => f.file === picked()))
   const file = () => order()[sel()] as FileDiff | undefined
   const folded = () => !!file() && isGenerated(file()!.file) && !opened().includes(file()!.file)
-  const parsed = createMemo(() => new Map(list().map((f) => [f.file, parsePatch(f.patch)])))
+  // Si el diff de un archivo no ha cambiado, valen sus mismas líneas: así no se vuelve a pintar ni pierde el sitio
+  let before = new Map<string, { patch: string; lines: DiffLine[] }>()
+  const parsed = createMemo(() => {
+    before = new Map(
+      list().map((f) => {
+        const old = before.get(f.file)
+        return [f.file, old?.patch === f.patch ? old : { patch: f.patch, lines: parsePatch(f.patch) }]
+      }),
+    )
+    return new Map([...before].map(([name, d]) => [name, d.lines]))
+  })
   const lines = () => (folded() ? [] : (parsed().get(file()?.file ?? "") ?? []))
   const pick = (f: FileDiff | undefined) => f && setPicked(f.file)
   /** Mueve la lista lo justo para que se vea un archivo (con el primero, también su carpeta) */
@@ -112,6 +142,12 @@ const Inspector = (props: { directory: string }) => {
     if (!f) return
     if (f.file === order()[0]?.file) listBox?.scrollTo(0)
     else listBox?.scrollChildIntoView(rowID(f.file))
+  }
+  /** Si la fila de un archivo se ve en la lista */
+  const inView = (f: FileDiff) => {
+    const row = listBox?.content.findDescendantById(rowID(f.file))
+    const view = listBox?.viewport
+    return !!row && !!view && row.y >= view.y && row.y < view.y + view.height
   }
   const step = (way: 1 | -1) => {
     const next = order()[sel() + way]
@@ -139,7 +175,7 @@ const Inspector = (props: { directory: string }) => {
   const jump = (way: 1 | -1) => {
     if (!scroll || !drawn[0]) return
     const at = scroll.scrollTop
-    const tops = changeStarts(lines().slice(0, MAX_LINES)).map((i) => drawn[i]!.y - drawn[0]!.y)
+    const tops = changeStops(lines().slice(0, MAX_LINES), (i) => drawn[i]!.y - drawn[0]!.y, scroll.viewport.height)
     const to = way > 0 ? tops.find((y) => y > at) : tops.filter((y) => y < at).pop()
     if (to !== undefined) scroll.scrollTo(to)
   }
@@ -199,14 +235,22 @@ const Inspector = (props: { directory: string }) => {
     if (box && !box.isDestroyed) box.width = DIALOG
   })
   const digits = () => String(Math.max(1, ...lines().map((l) => l.n ?? 0))).length + 1
-  const tint = (l: DiffLine) =>
-    l.kind === "add"
-      ? mixHex(surface().bg, ink(theme().text.feedback.success.base), 0.2)
-      : l.kind === "del"
-        ? mixHex(surface().bg, ink(theme().text.feedback.error.base), 0.2)
-        : undefined
-  const color = (l: DiffLine) =>
-    l.kind === "add" ? ink(theme().text.feedback.success.base) : l.kind === "del" ? ink(theme().text.feedback.error.base) : theme().text.base
+  /** El color de lo añadido o lo quitado, y el fondo suave de su línea */
+  const base = (l: DiffLine) =>
+    l.kind === "add" ? ink(theme().text.feedback.success.base) : l.kind === "del" ? ink(theme().text.feedback.error.base) : undefined
+  const tint = (l: DiffLine) => {
+    const c = base(l)
+    return c && mixHex(surface().bg, c, 0.2)
+  }
+  // El código se lee seguido, así que se le pide más contraste, y sobre el fondo de su línea: con un tema
+  // claro, el verde del tema encima de verde claro casi no se ve
+  const color = (l: DiffLine) => {
+    const c = base(l)
+    return c ? inkOn(theme(), c, 4.5, tint(l)) : theme().text.base
+  }
+  const numberColor = (l: DiffLine) => (base(l) ? inkOn(theme(), theme().text.muted, 3, tint(l)) : theme().text.muted)
+  // De serie, OpenTUI pinta la barra de desplazamiento para fondo oscuro
+  const scrollbar = () => ({ trackOptions: { backgroundColor: theme().background.raised.high, foregroundColor: theme().text.faint } })
 
   const letterColor = (f: FileDiff) =>
     ink(f.status === "added" ? theme().text.feedback.success.base : f.status === "deleted" ? theme().text.feedback.error.base : theme().text.feedback.warning.base)
@@ -231,7 +275,7 @@ const Inspector = (props: { directory: string }) => {
       <Show when={!order().length}>
         <text fg={theme().text.muted} paddingLeft={1}>Ningún archivo</text>
       </Show>
-      <scrollbox ref={(r: ScrollBoxRenderable) => (listBox = r)} flexGrow={1} flexShrink={1} minHeight={0} scrollY>
+      <scrollbox ref={(r: ScrollBoxRenderable) => (listBox = r)} flexGrow={1} flexShrink={1} minHeight={0} scrollY scrollbarOptions={scrollbar()}>
         <For each={visible()}>
           {(row, i) => {
             if (!row.file)
@@ -283,7 +327,7 @@ const Inspector = (props: { directory: string }) => {
       </box>
       {/* keyed: una caja nueva por archivo, para que cada uno empiece por arriba */}
       <Show when={file()?.file} keyed>
-      <scrollbox ref={(r: ScrollBoxRenderable) => (scroll = r)} marginTop={1} flexGrow={1} flexShrink={1} minHeight={0} scrollY>
+      <scrollbox ref={(r: ScrollBoxRenderable) => (scroll = r)} marginTop={1} flexGrow={1} flexShrink={1} minHeight={0} scrollY scrollbarOptions={scrollbar()}>
         <For each={lines().slice(0, MAX_LINES)}>
           {(l, i) => l.kind === "gap" ? (
             <box ref={(r: BoxRenderable) => (drawn[i()] = r)} paddingLeft={1} backgroundColor={theme().background.raised.high}>
@@ -291,7 +335,7 @@ const Inspector = (props: { directory: string }) => {
             </box>
           ) : (
             <box ref={(r: BoxRenderable) => (drawn[i()] = r)} flexDirection="row" paddingLeft={1} paddingRight={1} backgroundColor={tint(l)}>
-              <text flexShrink={0} fg={theme().text.muted}>{`${l.n}`.padEnd(digits() + 1)}</text>
+              <text flexShrink={0} fg={numberColor(l)}>{`${l.n}`.padEnd(digits() + 1)}</text>
               <text flexShrink={0} fg={color(l)}>{l.kind === "add" ? "+ " : l.kind === "del" ? "- " : "  "}</text>
               <text flexGrow={1} flexShrink={1} minWidth={0} wrapMode="word" fg={color(l)}>
                 {l.text || " "}

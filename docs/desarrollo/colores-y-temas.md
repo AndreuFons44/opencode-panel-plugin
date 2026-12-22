@@ -15,4 +15,9 @@ Para probar un tema claro sin tocar la terminal, cambia su fondo antes de abrir 
 [Console]::Write("$([char]27)]11;#fafafa$([char]7)$([char]27)]10;#1e1e1e$([char]7)"); opencode
 ```
 
-y el tema en `~/.config/opencode/cli.json` (`"theme": { "name": "catppuccin" }`).
+y el tema en `~/.config/opencode/cli.json` (`"theme": { "name": "catppuccin" }`), o solo para esa ventana, sin
+tocar el archivo, con la variable `OPENCODE_CLI_CONFIG_CONTENT`:
+
+```powershell
+$env:OPENCODE_CLI_CONFIG_CONTENT = '{"theme":{"name":"catppuccin"}}'
+```
