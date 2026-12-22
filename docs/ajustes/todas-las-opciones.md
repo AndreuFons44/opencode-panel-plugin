@@ -16,7 +16,7 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | [MCP](../panel/mcp.md#opciones) | Uso en la sesión | veces y funciones · solo veces · oculto | veces y funciones |
 | | Errores | una línea · enteros | una línea |
 | [Límites de uso](../panel/limites.md#opciones) | Barra | normal · mediana · fina · sin barra | normal |
-| | Reinicio | lo que falta · a la hora | lo que falta |
+| | Reinicio | lo que falta · la hora | lo que falta |
 | [Consumo de la sesión](../panel/consumo.md#opciones) | Coste | visible · oculto | visible |
 | [Historial](../panel/historial.md#opciones) | Filas | 3 · 6 · 10 | 6 |
 | [Revisión de código](../panel/revision.md#opciones) | Agentes revisores | visibles · ocultos | visibles |
