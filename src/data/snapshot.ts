@@ -11,16 +11,20 @@ import {
   lastUsage,
   turnSpeed,
   turnsOf,
+  workOf,
   type Context,
   type Msg,
   type Tokens,
   type Turn,
+  type Work,
 } from "../lib/session"
 import { categoriesOf, reserveOf, type Category } from "../lib/context-buckets"
 import { skillsUsed, toolUsage, type SkillUse, type ToolMsg, type ToolUsage } from "../lib/tools"
 import { todoList, type TodoList } from "../lib/todos"
 import { activityOf, type JobLike } from "../lib/jobs"
 import { mcpRows, type McpRow } from "../lib/mcp"
+import { reviewsOf, type Changes, type Review } from "../lib/review"
+import type { ChangesStore } from "./changes-store"
 import type { ContextUsageStore } from "./context-usage"
 import type { JobsStore } from "./jobs-store"
 import type { LimitsStore } from "./limits-store"
@@ -55,11 +59,17 @@ export type Snapshot = {
   skills: SkillUse[]
   /** Lista de tareas del modelo (todowrite); undefined si no hay */
   todos?: TodoList
+  /** Revisiones en marcha o, si no hay, la última acabada */
+  reviews: Review[]
+  /** Cambios sin commit de la carpeta de la sesión; undefined si no hay git */
+  changes?: Changes
   totals?: Tokens
   /** Lo que lleva costada la sesión en dólares, según opencode (0 con suscripción o modelos locales) */
   cost: number
   cacheHit: number
   turns: Turn[]
+  /** El trabajo en curso (solo vale si running) */
+  work?: Work
   lastSpeed: number
   avgSpeed: number
   limits: {
@@ -91,7 +101,7 @@ const EFFORT: Record<string, string> = {
   max: "máximo",
 }
 
-export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage: ContextUsageStore, jobsStore: JobsStore) {
+export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage: ContextUsageStore, jobsStore: JobsStore, changesStore: ChangesStore) {
   // Pide al servidor los mensajes de una sesión la primera vez que se ven vacíos
   const synced = new Set<string>()
   // opencode da por "completed" un comando en segundo plano aunque falle: el código de salida
@@ -187,8 +197,11 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
         }
       : undefined
 
+    const running = sessionID ? ctx.data.session.status(sessionID) === "running" : false
+    const directory = session?.location?.directory
+
     return {
-      running: sessionID ? ctx.data.session.status(sessionID) === "running" : false,
+      running,
       company,
       modelName: model?.name ?? ref?.modelID ?? "Sin modelo",
       providerName: provider?.name ?? ref?.providerID ?? "—",
@@ -232,10 +245,18 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
             safe(() => (ctx.data.session.get(sessionID) as { revert?: { messageID?: string } } | undefined)?.revert?.messageID, undefined),
           )
         : undefined,
+      reviews: reviewsOf(
+        list as never,
+        running,
+        (id) => messages(id) as never,
+        (id) => safe(() => ctx.data.session.status(id), "idle") === "running",
+      ),
+      changes: (directory ? changesStore.get(directory) : undefined) ?? undefined,
       totals: session?.tokens,
       cost: Number((session as { cost?: number } | undefined)?.cost) || 0,
       cacheHit: cacheHit(session?.tokens),
       turns,
+      work: workOf(list),
       lastSpeed: last ? turnSpeed(last) : 0,
       avgSpeed: averageSpeed(turns),
       limits: {

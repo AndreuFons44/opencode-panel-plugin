@@ -58,10 +58,11 @@ export const lightTheme = (theme: Theme) => isLight(surfaceOf(theme).bg)
 /**
  * Un color que se lea sobre el fondo del tema: tal cual si ya se lee y, si no (un verde pastel en un
  * tema claro), acercado al color del texto lo justo. min: contraste mínimo (3 = texto pequeño legible).
+ * bg: el fondo que tiene debajo, si no es el del tema.
  */
-export const inkOn = (theme: Theme, color: Color, min = 3) => {
+export const inkOn = (theme: Theme, color: Color, min = 3, bg?: string) => {
   const s = surfaceOf(theme)
-  return readable(hexOf(color), s.bg, s.fg, min)
+  return readable(hexOf(color), bg ?? s.bg, s.fg, min)
 }
 
 /** Color según el nivel de uso (umbrales en lib/format: LEVELS) */

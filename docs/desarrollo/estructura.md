@@ -13,6 +13,8 @@ src/
 │  ├─ tools.ts          herramientas usadas (MCP agrupado por servidor) y skills activadas
 │  ├─ todos.ts          lista de tareas del modelo (todowrite), recorte de listas largas
 │  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
+│  ├─ keep.ts           cuánto se queda lo que acaba (opción «Al acabar» de Revisión de código y Tareas)
+│  ├─ review.ts         quién revisa (/review o un agente) y cambios sin commit
 │  ├─ mcp.ts            estado y uso de cada servidor MCP
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
 │  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
@@ -23,12 +25,15 @@ src/
 │  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
 │  ├─ context-usage.ts  pide a opencode el desglose del contexto (API experimental)
 │  ├─ jobs-store.ts     recuerda media hora las tareas terminadas (para los resúmenes)
+│  ├─ changes-store.ts  cambios sin commit de la carpeta, según git
 │  ├─ settings-store.ts guarda los ajustes con opencode (en disco, entre sesiones)
 │  └─ limits-store.ts   guarda en disco el último dato de cada ventana de límites
 └─ ui/
    ├─ Panel.tsx         pinta las secciones en el orden de los ajustes
    ├─ menu/             menú /panel-settings y diálogo de detalle del contexto
    ├─ Topbar.tsx        barra de conversación (hueco "session.composer.top")
+   ├─ Inspector.tsx     ventana con los cambios sin commit y el diff de cada archivo
+   ├─ change-parts.tsx  letras y líneas de los cambios, para el panel, la barra y el inspector
    ├─ parts.tsx         Title, Row, Note, Bar
    ├─ style.ts          ancho, colores y umbrales
    └─ sections/         una por sección (Header, Context, Todos, Tools, Background, Mcp…)

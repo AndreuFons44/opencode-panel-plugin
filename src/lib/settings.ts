@@ -10,6 +10,7 @@
 // Lo que no se reconoce (secciones, opciones o valores que ya no existen) se ignora sin romper nada.
 
 import { plural } from "./format.ts"
+import { KEEP_CHOICES } from "./keep.ts"
 
 export type OptionDef = {
   key: string
@@ -128,7 +129,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "reset",
         "Reinicio",
         "Cuándo se reinicia cada límite: lo que falta («en 2h 10m») o la hora («a las 18:00»)",
-        [["in", "lo que falta"], ["at", "a la hora"]],
+        [["in", "lo que falta"], ["at", "la hora"]],
         "in",
       ),
     ],
@@ -142,7 +143,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "Coste",
         "cost",
         "Coste",
-        "Lo que lleva costada la sesión en dólares, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale",
+        "Lo que lleva gastado la sesión en dólares, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale",
         [["shown", "visible"], ["hidden", "oculto"]],
         "shown",
       ),
@@ -154,6 +155,54 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     title: "Historial",
     on: true,
     options: [opt("Lista", "rows", "Filas", "Cuántos turnos se ven en la lista", [["3", "3"], ["6", "6"], ["10", "10"]], "6")],
+  },
+  {
+    id: "review",
+    title: "Revisión de código",
+    on: true,
+    options: [
+      opt(
+        "Revisor",
+        "agents",
+        "Agentes revisores",
+        "Además de /review, los agentes con «revis» o «review» en el nombre",
+        [["shown", "visibles"], ["hidden", "ocultos"]],
+        "shown",
+      ),
+      opt(
+        "Revisor",
+        "doing",
+        "Qué está haciendo",
+        "Mientras revisa: si piensa, si escribe o qué herramienta usa",
+        [["shown", "visible"], ["hidden", "oculto"]],
+        "shown",
+      ),
+      opt(
+        "Revisor",
+        "keep",
+        "Al acabar",
+        "Cuánto se queda a la vista la revisión acabada, con su resultado",
+        KEEP_CHOICES,
+        "5m",
+      ),
+      opt("Barra", "bar", "Barra", "Con varios revisores a la vez, cuántos han acabado; con uno solo no sale", BAR_VALUES, "hidden"),
+    ],
+  },
+  {
+    id: "changes",
+    title: "Cambios sin commit",
+    // Apagada de serie: no a todo el mundo le interesa ver los archivos
+    on: false,
+    options: [
+      opt(
+        "Lista",
+        "files",
+        "Archivos",
+        "La lista de archivos con cambios: con más de 5, desplegable (clic en «más»); siempre entera; o solo cuántos son",
+        [["toggle", "desplegable"], ["full", "entera"], ["total", "solo el total"]],
+        "toggle",
+      ),
+    ],
   },
   {
     id: "background",
@@ -200,12 +249,12 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         [["shown", "visibles"], ["hidden", "se resumen"]],
         "shown",
       ),
+      opt("Lista", "keep", "Al acabar", "Cuánto se queda a la vista la lista terminada, con su resumen", KEEP_CHOICES, "5m"),
     ],
   },
   {
     id: "topbar",
     title: "Barra de conversación",
-    // De serie encendida mientras se prueba; se apagará antes de juntar con main
     on: true,
     extra: true,
     showDescription: "Si la barra sale encima del cuadro de texto",
@@ -238,6 +287,14 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt("Datos", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
+      opt(
+        "Datos",
+        "changes",
+        "Cambios sin commit",
+        "Las líneas añadidas y quitadas sin commit: en una etiqueta encima de la barra o dentro de ella, junto al consumo. Sin cambios no sale",
+        [["shown", "encima de la barra"], ["line", "en la barra"], ["hidden", "ocultos"]],
+        "hidden",
+      ),
       opt(
         "Avisos",
         "modeNotice",
@@ -276,6 +333,9 @@ export type Resolved = {
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
+
+/** Si hay que preguntar a git por los cambios sin commit: los enseñan su sección y la barra de conversación */
+export const wantsChanges = (r: Resolved) => r.on.changes || (r.on.topbar && r.values.topbar.changes !== "hidden")
 
 /** Limpia algo leído de fuera (archivo o disco): se queda solo con lo que existe y es válido */
 export function clean(raw: unknown, defs: readonly SectionDef[] = SECTION_DEFS): Saved {

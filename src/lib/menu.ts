@@ -127,8 +127,7 @@ export function rowsOf(s: Screen, cur: Resolved, base: Resolved): Row[] {
   if (s.kind === "order")
     return cur.order.map((id) => {
       const on = cur.on[id]
-      const tag =
-        on === base.on[id] ? (base.on[id] ? "" : "desactivada por defecto") : on ? "activada ●" : "desactivada ●"
+      const tag = on === base.on[id] ? "" : on ? "activada ●" : "desactivada ●"
       return { id, label: def(id)?.title ?? id, check: on, hint: tag, changed: on !== base.on[id], group: "Orden en el panel" }
     })
 

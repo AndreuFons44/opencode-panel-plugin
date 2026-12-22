@@ -14,6 +14,7 @@ import {
   panelIds,
   SECTION_DEFS,
   sectionHint,
+  wantsChanges,
   setOn,
   setValue,
   type SectionDef,
@@ -37,6 +38,22 @@ describe("capas", () => {
     assert.equal(r.values.context.legend, "hidden")
     assert.equal(r.on.mcp, false)
   })
+})
+
+test("Cambios sin commit viene apagada de serie y se puede encender; Revisión de código, encendida", () => {
+  assert.equal(resolve([]).on.changes, false)
+  assert.equal(resolve([{ on: { changes: true } }]).on.changes, true)
+  assert.equal(resolve([]).on.review, true)
+  assert.equal(resolve([]).values.review.bar, "hidden")
+})
+
+test("git solo se mira si los cambios se enseñan en el panel o en la barra", () => {
+  const bar = { values: { topbar: { changes: "shown" } } }
+  assert.equal(wantsChanges(resolve([])), false)
+  assert.equal(wantsChanges(resolve([{ on: { changes: true } }])), true)
+  assert.equal(wantsChanges(resolve([bar])), true)
+  assert.equal(wantsChanges(resolve([{ values: { topbar: { changes: "line" } } }])), true)
+  assert.equal(wantsChanges(resolve([{ ...bar, on: { topbar: false } }])), false)
 })
 
 describe("clean: lo leído de fuera", () => {
@@ -144,7 +161,7 @@ describe("la barra de conversación (no es una sección del panel)", () => {
   test("de serie encendida, fondo al trabajar y todo a la vista", () => {
     const r = resolve([])
     assert.equal(r.on.topbar, true)
-    assert.deepEqual(r.values.topbar, { home: "shown", background: "working", mode: "hidden", modeNotice: "tab", repeated: "hidden", provider: "shown", effort: "shown", limit: "shown", done: "time" })
+    assert.deepEqual(r.values.topbar, { home: "shown", background: "working", mode: "hidden", modeNotice: "tab", repeated: "hidden", provider: "shown", effort: "shown", limit: "shown", changes: "hidden", done: "time" })
     // Un valor de una versión anterior que ya no existe vuelve al de serie
     assert.equal(resolve([{ values: { topbar: { done: "shown" } } }]).values.topbar.done, "time")
   })

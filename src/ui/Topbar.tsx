@@ -25,7 +25,10 @@ import {
 } from "../lib/topbar"
 import type { Snapshot } from "../data/snapshot"
 import { textOn } from "../lib/brands"
+import { openInspector } from "./Inspector"
 import { ink, pluginContext, settings, surface, theme } from "./parts"
+import { Lines } from "./change-parts"
+import { hasChanges } from "./sections/Changes"
 import { levelColor } from "./style"
 
 export const Topbar = (props: {
@@ -179,7 +182,7 @@ export const Topbar = (props: {
   })
 
   // Cuándo empezó a trabajar: el turno nuevo tarda en aparecer en la lista de mensajes, así que se
-  // apunta aquí al pasar a "trabajando" (si el turno abierto ya está, manda su inicio)
+  // apunta aquí al pasar a "trabajando" (en cuanto está en la lista, manda su inicio)
   let wasRunning = false
   let started: number | undefined
   const since = createMemo(() => {
@@ -194,12 +197,13 @@ export const Topbar = (props: {
   const limit = () => s().breakdown?.limit || s().context.limit
   const input = () => {
     const last = s().turns[s().turns.length - 1]
-    const open = last && !last.end
-    // Trabajando: el turno abierto, o uno vacío desde que se vio empezar (nunca el anterior ya acabado)
+    // Trabajando: lo que lleva el turno en curso, o uno vacío mientras no haya pasos (nunca el anterior ya acabado)
+    const work = s().work
+    const start = work?.start ?? since() ?? now()
     const turn = s().running
-      ? open
-        ? { start: Math.min(last.start, since() ?? last.start), written: last.written, generated: last.generated, genSecs: last.genSecs }
-        : { start: since() ?? now(), written: 0, generated: 0, genSecs: 0 }
+      ? work?.stepped && last
+        ? { start, written: last.written, generated: last.generated, genSecs: last.genSecs }
+        : { start, written: 0, generated: 0, genSecs: 0 }
       : last
         ? { start: last.start, end: last.end, written: last.written, generated: last.generated, genSecs: last.genSecs }
         : undefined
@@ -212,6 +216,7 @@ export const Topbar = (props: {
       used: used(),
       limit: limit(),
       five: s().limits.applies ? fresh(s().limits.five, now())?.pct : undefined,
+      changes: v().changes === "line" && hasChanges(s()) ? s().changes : undefined,
       tool: s().tools.running?.name,
       turn,
     }
@@ -260,6 +265,10 @@ export const Topbar = (props: {
       case "level":
         // Sobre el color de marca, el verde/ámbar/rojo del nivel no se lee: va en el color del texto
         return c.solid ? (c.name ?? theme().text.base) : levelColor(theme(), usedPct(used(), limit()))
+      case "added":
+        return c.solid ? (c.name ?? theme().text.base) : ink(theme().text.feedback.success.base)
+      case "removed":
+        return c.solid ? (c.name ?? theme().text.base) : ink(theme().text.feedback.error.base)
       default:
         return c.muted ?? theme().text.muted
     }
@@ -302,6 +311,22 @@ export const Topbar = (props: {
             </box>
           </box>
         )}
+      </Show>
+      {/* Cambios sin commit: en su etiqueta, que también flota encima, en la otra punta. Un clic abre el inspector */}
+      <Show when={v().changes === "shown" && hasChanges(s())}>
+        <box
+          position="absolute"
+          top={-1}
+          right={0}
+          height={1}
+          zIndex={10}
+          paddingLeft={1}
+          paddingRight={1}
+          backgroundColor={theme().background.raised.high}
+          onMouseUp={() => openInspector()}
+        >
+          <Lines f={s().changes!} />
+        </box>
       </Show>
       <Show when={line()}>
         {(l) => (
@@ -351,7 +376,12 @@ export const Topbar = (props: {
         )}
       </Show>
       <box flexDirection="row">
-        <For each={pieces().right}>{(p) => <text fg={flash() ? onMode() : color(p)}>{p.text}</text>}</For>
+        <For each={pieces().right}>{(p) => (
+          // Los cambios sin commit, como en la etiqueta: un clic abre el inspector
+          <text fg={flash() ? onMode() : color(p)} onMouseUp={p.tone === "added" || p.tone === "removed" ? () => openInspector() : undefined}>
+            {p.text}
+          </text>
+        )}</For>
       </box>
     </box>
     </box>

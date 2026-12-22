@@ -23,6 +23,8 @@ ocultar y ordenar en [Secciones y orden](../ajustes/secciones-y-orden.md). De ar
 - [Historial](historial.md): los últimos turnos.
 
 **Qué está pasando ahora**
+- [Revisión de código](revision.md): quién revisa y qué está haciendo *(si hay)*.
+- [Cambios sin commit](cambios.md): los archivos cambiados y sus líneas *(apagada de serie)*.
 - [En segundo plano](segundo-plano.md): subagentes y comandos *(si hay)*.
 - [Tareas](tareas.md): la lista de tareas del modelo *(si hay)*.
 
