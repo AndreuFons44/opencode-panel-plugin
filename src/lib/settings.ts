@@ -129,7 +129,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "reset",
         "Reinicio",
         "Cuándo se reinicia cada límite: lo que falta («en 2h 10m») o la hora («a las 18:00»)",
-        [["in", "lo que falta"], ["at", "a la hora"]],
+        [["in", "lo que falta"], ["at", "la hora"]],
         "in",
       ),
     ],
@@ -143,7 +143,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "Coste",
         "cost",
         "Coste",
-        "Lo que lleva costada la sesión en dólares, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale",
+        "Lo que lleva gastado la sesión en dólares, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale",
         [["shown", "visible"], ["hidden", "oculto"]],
         "shown",
       ),
@@ -255,7 +255,6 @@ export const SECTION_DEFS: readonly SectionDef[] = [
   {
     id: "topbar",
     title: "Barra de conversación",
-    // De serie encendida mientras se prueba; se apagará antes de juntar con main
     on: true,
     extra: true,
     showDescription: "Si la barra sale encima del cuadro de texto",

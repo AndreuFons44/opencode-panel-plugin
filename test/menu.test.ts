@@ -37,10 +37,10 @@ describe("Secciones y orden", () => {
     assert.deepEqual([mcp.check, mcp.hint, mcp.changed], [false, "desactivada ●", true])
     assert.equal(rows.find((r) => r.id === "context")!.hint, "")
   })
-  test("una apagada de serie lo dice", () => {
+  test("una apagada de serie, sin tocar, no lleva nota", () => {
     const off = resolve([{ on: { speed: false } }])
     const rows = rowsOf({ kind: "order" }, off, off)
-    assert.equal(rows.find((r) => r.id === "speed")!.hint, "desactivada por defecto")
+    assert.equal(rows.find((r) => r.id === "speed")!.hint, "")
   })
 })
 

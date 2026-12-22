@@ -17,7 +17,7 @@ Cuántos tokens lleva la sesión, de qué tipo y cuánto ha ayudado la caché.
 | ⟳ Caché leída | Entrada que ha salido de la caché: más barata y más rápida. |
 | ⟳ Caché escrita | Entrada que se ha guardado en la caché para los turnos siguientes. |
 | Acierto de caché | Qué parte de la entrada ha salido de la caché, con su barra. Cuanto más alto, mejor. |
-| Coste | Lo que lleva costada la sesión en dólares, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale. |
+| Coste | Lo que lleva gastado la sesión en dólares, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale. |
 
 ## Opciones
 
