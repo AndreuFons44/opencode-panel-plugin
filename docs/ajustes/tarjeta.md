@@ -7,7 +7,7 @@ al título y se abre al lado una tarjeta con sus opciones. El cambio se ve en el
 
 ![la tarjeta de Límites de uso, al lado de su sección](../img/tarjeta.png)
 
-La barra de conversación también tiene su botón, **⛯ ajustes**: sale encima de ella, a la derecha.
+La barra de conversación también tiene su **⛯**: sale encima de ella, a la derecha.
 
 ![la tarjeta de la barra de conversación, encima de la barra](../img/tarjeta-barra.png)
 

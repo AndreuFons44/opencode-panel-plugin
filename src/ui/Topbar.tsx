@@ -323,7 +323,7 @@ export const Topbar = (props: {
       {/* Al pasar el ratón por la barra, el botón de sus ajustes, con el fondo de la conversación para tapar lo de debajo */}
       <Show when={over() || editing() === "topbar"}>
         <box backgroundColor={theme().background.base}>
-          <Gear section="topbar" label="ajustes" />
+          <Gear section="topbar" />
         </box>
       </Show>
       <Show when={v().changes === "shown" && hasChanges(s())}>

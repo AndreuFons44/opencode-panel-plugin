@@ -14,7 +14,7 @@ import { ink, pluginContext, settings, theme } from "./parts"
 
 const TOPBAR = "topbar"
 /** No es ⚙ porque muchas terminales lo pintan como un emoji, sin color y más ancho que su sitio */
-const GEAR = "⛯"
+const GEAR = " ⛯ "
 /** Columnas de la tarjeta y de sus filas (sin los márgenes) */
 const CARD = 50
 const ROW = CARD - 4
@@ -64,14 +64,13 @@ export const useHover = () => {
   }
 }
 
-/** El botón, con sitio de sobra a los lados para acertar; con `label`, el texto detrás del símbolo */
-export const Gear = (props: { section: string; label?: string }) => {
+/** El botón, con sitio de sobra a los lados para acertar */
+export const Gear = (props: { section: string }) => {
   const [over, setOver] = createSignal(false)
-  const text = () => ` ${GEAR} ${props.label ? ` ${props.label} ` : ""}`
   const lit = () => over() || editing() === props.section
   return (
     <box
-      width={text().length}
+      width={GEAR.length}
       height={1}
       flexShrink={0}
       onMouseOver={() => setOver(true)}
@@ -83,7 +82,7 @@ export const Gear = (props: { section: string; label?: string }) => {
     >
       {/* Sin fondo: un recuadro tan pequeño se ve como una mancha. Encima, se aclara y va en negrita */}
       <text>
-        <span style={{ fg: lit() ? theme().text.base : ink(theme().text.feedback.info.base), bold: lit() }}>{text()}</span>
+        <span style={{ fg: lit() ? theme().text.base : ink(theme().text.feedback.info.base), bold: lit() }}>{GEAR}</span>
       </text>
     </box>
   )
