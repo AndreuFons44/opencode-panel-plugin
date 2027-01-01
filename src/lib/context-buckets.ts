@@ -118,8 +118,9 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 /**
  * opencode apunta el resultado de cada "execute" a codemode con la etiqueta "execute (memoria.memory_search)".
  * Si es una llamada a un servidor MCP conocido, se pasa a la categoría MCP como "memoria · memory_search".
+ * titles: cómo se enseña cada servidor, si no es por su nombre.
  */
-export function moveMcpResults(buckets: readonly UsageBucket[], mcpServers: readonly string[]): UsageBucket[] {
+export function moveMcpResults(buckets: readonly UsageBucket[], mcpServers: readonly string[], titles: Record<string, string> = {}): UsageBucket[] {
   if (!mcpServers.length) return [...buckets]
   const re = new RegExp(`^execute \\((${mcpServers.map(escapeRe).join("|")})\\.([\\w$]+)\\)$`)
   const moved: UsageItem[] = []
@@ -128,7 +129,7 @@ export function moveMcpResults(buckets: readonly UsageBucket[], mcpServers: read
     const keep: UsageItem[] = []
     for (const i of b.items) {
       const m = re.exec(i.label)
-      if (m) moved.push({ label: `${m[1]} · ${m[2]}`, tokens: i.tokens })
+      if (m) moved.push({ label: `${titles[m[1]!] ?? m[1]} · ${m[2]}`, tokens: i.tokens })
       else keep.push(i)
     }
     const out = b.items.length - keep.length
@@ -143,14 +144,14 @@ export function moveMcpResults(buckets: readonly UsageBucket[], mcpServers: read
   return [...out, { id: "mcp", tokens: movedTokens, count: moved.length, items: moved }]
 }
 
-export function categoriesOf(usage: ContextUsage, mcpServers: readonly string[] = []): Category[] {
+export function categoriesOf(usage: ContextUsage, mcpServers: readonly string[] = [], titles: Record<string, string> = {}): Category[] {
   const known = new Set(CATEGORIES.flatMap((c) => c.ids))
-  const buckets = moveMcpResults(usage.buckets, mcpServers)
+  const buckets = moveMcpResults(usage.buckets, mcpServers, titles)
   const out: Category[] = CATEGORIES.map((c) => {
     const parts = buckets.filter((b) => c.ids.includes(b.id))
     const tokens = parts.reduce((s, b) => s + b.tokens, 0)
     const count = parts.reduce((s, b) => s + b.count, 0)
-    const all = detailsOf(c.key, parts.flatMap((b) => b.items), tokens, count, mcpServers, usage.skillsOffered)
+    const all = detailsOf(c.key, parts.flatMap((b) => b.items), tokens, count, mcpServers.map((s) => titles[s] ?? s), usage.skillsOffered)
     return { key: c.key, label: c.label, tokens, count, details: shortDetails(c.key, all, tokens, count), all }
   })
   // Lo que opencode añada en el futuro y no conozcamos va a "Otros", para que la suma cuadre

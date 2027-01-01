@@ -4,7 +4,8 @@
 // Arriba el título con "esc" a la derecha y un buscador; las filas van bajo su cabecera de grupo
 // y la frase de ayuda sale bajo la fila elegida. Los cambios se ven en el panel al momento y se guardan solos.
 
-import type { InputRenderable } from "@opentui/core"
+import type { InputRenderable, ScrollBoxRenderable } from "@opentui/core"
+import { useTerminalDimensions } from "@opentui/solid"
 import { createSignal, For } from "solid-js"
 import { cycle, footerOf, initialIndex, searchRows, SHOW, titleOf, type Screen } from "../../lib/menu"
 import { move, resetLayout, resetSection, setOn, setValue } from "../../lib/settings"
@@ -14,6 +15,10 @@ import { pluginContext, settings, theme, ink } from "../parts"
 /** Columnas de cada fila en el diálogo "medium" (sin los márgenes): la etiqueta se recorta para que
  *  quepa con el valor de la derecha y no baje de línea (p. ej. en el buscador, con la ruta entera) */
 const ROW_WIDTH = 54
+/** Filas que no son de la lista: título, buscador, pie y márgenes */
+const CHROME = 11
+/** El id de una fila, para llevar la lista hasta ella */
+const rowID = (i: number) => `ajuste:${i}`
 
 /** Abre el menú en la primera pantalla; con `search`, con eso ya escrito en el buscador, y con
  *  `start`, ya dentro de esa pantalla (Esc vuelve a la primera) */
@@ -35,18 +40,30 @@ const Menu = (props: { search: string; start?: Screen }) => {
   ])
   const [query, setQuery] = createSignal(props.search)
   let input: InputRenderable | undefined
+  // Lo que no cabe en la ventana se desplaza. opencode pone el diálogo a un cuarto de la altura
+  const dims = useTerminalDimensions()
+  let list: ScrollBoxRenderable | undefined
+  const [height, setHeight] = createSignal(1)
+  const room = () => Math.max(3, dims().height - Math.floor(dims().height / 4) - CHROME)
+  /** Lleva la lista a la fila elegida, cuando ya se ha pintado con su ayuda debajo */
+  const follow = () => {
+    setTimeout(() => list && !list.isDestroyed && (sel() ? list.scrollChildIntoView(rowID(sel())) : list.scrollTo(0)), 30)
+  }
 
   const top = () => stack()[stack().length - 1]
   const rowsFor = (screen: Screen, q = "") => searchRows(screen, q, cfg.current(), cfg.base())
   const rows = () => rowsFor(top().screen, query())
   const sel = () => Math.max(0, Math.min(top().sel, rows().length - 1))
-  const setSel = (i: number) =>
+  const setSel = (i: number) => {
     setStack((st) => [...st.slice(0, -1), { ...st[st.length - 1], sel: Math.max(0, Math.min(i, rows().length - 1)) }])
+    follow()
+  }
 
   // El buscador se vacía al cambiar de pantalla
   const clearQuery = () => {
     setQuery("")
     if (input) input.value = ""
+    follow()
   }
   const push = (screen: Screen) => {
     clearQuery()
@@ -56,6 +73,7 @@ const Menu = (props: { search: string; start?: Screen }) => {
     if (query()) return clearQuery()
     if (stack().length <= 1) return ctx.ui.dialog.clear()
     setStack((st) => st.slice(0, -1))
+    follow()
   }
 
   const enter = (i = sel()) => {
@@ -150,9 +168,25 @@ const Menu = (props: { search: string; start?: Screen }) => {
           }}
         />
       </box>
+      <scrollbox
+        ref={(r: ScrollBoxRenderable) => (list = r)}
+        height={Math.min(height(), room())}
+        marginRight={-1}
+        scrollY
+        scrollbarOptions={{ trackOptions: { backgroundColor: theme().background.raised.high, foregroundColor: theme().text.faint } }}
+      >
+      {/* El ancho, fijo: la barra de desplazamiento va en el margen y las filas no se mueven cuando sale */}
+      <box
+        flexDirection="column"
+        width={ROW_WIDTH + 2}
+        flexShrink={0}
+        onSizeChange={function (this: { height: number }) {
+          setHeight(this.height)
+        }}
+      >
       <For each={rows()}>
         {(row, i) => (
-          <box flexDirection="column">
+          <box id={rowID(i())} flexDirection="column">
             {row.group && row.group !== rows()[i() - 1]?.group ? (
               <text fg={ink(theme().text.feedback.info.base)} paddingTop={i() === 0 ? 0 : 1}>
                 <b>{row.group}</b>
@@ -186,6 +220,8 @@ const Menu = (props: { search: string; start?: Screen }) => {
         )}
       </For>
       {rows().length === 0 ? <text fg={theme().text.faint}>Nada coincide con «{query()}»</text> : null}
+      </box>
+      </scrollbox>
       <text> </text>
       <text fg={theme().text.faint}>{footerOf(top().screen)}</text>
     </box>

@@ -10,7 +10,7 @@ Los últimos turnos de la sesión, de un vistazo.
 
 | Campo | Qué es |
 | --- | --- |
-| Título | Cuántos turnos lleva la sesión. |
+| Título | Cuántos turnos lleva la sesión. Si la IA se reanuda sola, por ejemplo al acabar un subagente, cuenta como otro turno. |
 | Minigráfico | Lo que ha escrito cada turno, uno por barrita. |
 | Cada fila | El número de turno (#3), los tokens de entrada (↑) y de salida (↓), la velocidad y hace cuánto fue. El último, resaltado. |
 

@@ -46,7 +46,8 @@ export function activityOf(messages: readonly ActivityMsg[]): Activity {
       if (Array.isArray(list))
         todos = {
           done: list.filter((t) => (t as { status?: string })?.status === "completed").length,
-          total: list.length,
+          // Las canceladas ni están hechas ni quedan por hacer
+          total: list.filter((t) => (t as { status?: string })?.status !== "cancelled").length,
         }
     }
   }

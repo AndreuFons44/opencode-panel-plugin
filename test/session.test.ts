@@ -129,6 +129,14 @@ describe("el trabajo en curso", () => {
   test("reanudado por un subagente: cuenta desde ahí, no desde el turno entero", () => {
     assert.deepEqual(workOf([msg("user", 1), step(2, 3), msg("idle", 4), msg("synthetic", 50), step(51)]), { start: 50, stepped: true })
   })
+  test("reanudado, es otro turno: la espera no cuenta en lo que ha tardado", () => {
+    const turns = turnsOf([msg("user", 0), step(1000, 5000), msg("idle", 5000), msg("synthetic", 305_000), step(306_000, 310_000)])
+    assert.deepEqual(turns.map((t) => [t.index, t.start, t.end]), [[1, 1000, 5000], [2, 306_000, 310_000]])
+  })
+  test("un turno interrumpido o con fallo queda marcado; uno que acaba bien, no", () => {
+    const cut = (outcome?: string) => turnsOf([msg("user", 0), step(1, 2), { ...msg("idle", 3), outcome }])[0]!.cut
+    assert.deepEqual([cut("interrupted"), cut("failed"), cut("succeeded"), cut()], [true, true, undefined, undefined])
+  })
   test("otros avisos de opencode no cuentan como trabajo", () => {
     assert.deepEqual(workOf([msg("idle", 4), msg("model-switched", 5), msg("user", 10)]), { start: 10, stepped: false })
     assert.equal(workOf([msg("idle", 4), msg("model-switched", 5)]), undefined)
