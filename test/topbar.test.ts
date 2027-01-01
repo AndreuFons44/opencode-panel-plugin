@@ -10,13 +10,13 @@ import {
   modeNoticeText,
   MODE_SETTLE_MS,
   modeChanged,
-  mixHex,
   rightPieces,
   topbarState,
   type Piece,
   type TopbarInput,
   type TopbarOptions,
 } from "../src/lib/topbar.ts"
+import { mixHex } from "../src/lib/contrast.ts"
 
 const all: TopbarOptions = { provider: true, effort: true, limit: true, done: true }
 const idle: TopbarInput = {

@@ -10,10 +10,11 @@ Qué herramientas ha usado el modelo en la sesión y cuántas veces.
 
 | Campo | Qué es |
 | --- | --- |
-| Título | El total de llamadas de la sesión. |
+| Título | El total de llamadas a estas herramientas en la sesión. |
 | Cada fila | Una herramienta y cuántas veces se ha llamado (×3). Las que han fallado lo marcan, y la que se está ejecutando ahora se resalta. |
-| Servidores MCP | Las herramientas de un mismo servidor MCP van agrupadas en una fila. |
 | «▸ N más» | Con *Cuántas › las 5 más usadas*, el resto se resume aquí. Un clic las enseña todas y «▾ menos» vuelve. |
+
+Las de los servidores MCP no se cuentan aquí: salen en [MCP](mcp.md).
 
 ## Opciones
 

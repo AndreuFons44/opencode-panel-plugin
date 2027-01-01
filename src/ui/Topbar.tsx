@@ -1,7 +1,7 @@
 /** @jsxImportSource @opentui/solid */
-// Barra de la conversación: una línea encima del cuadro de texto con el modelo, el proveedor y el contexto.
+// Barra de conversación: una línea encima del cuadro de texto con el modelo, el proveedor y el contexto.
 // Mientras la IA trabaja se tiñe con el color del proveedor (el de la cabecera del panel) y dice qué hace; al acabar, "✓ listo en…".
-// Todo se ajusta en Panel settings › Barra de la conversación (lib/settings.ts); los textos, en lib/topbar.ts.
+// Todo se ajusta en Panel settings › Barra de conversación (lib/settings.ts); los textos, en lib/topbar.ts.
 
 import type { BoxRenderable, RGBA } from "@opentui/core"
 import { useTerminalDimensions } from "@opentui/solid"
@@ -26,7 +26,7 @@ import {
 import type { Snapshot } from "../data/snapshot"
 import { textOn } from "../lib/brands"
 import { openInspector } from "./Inspector"
-import { ink, pluginContext, settings, surface, theme } from "./parts"
+import { ink, settings, surface, theme } from "./parts"
 import { Lines } from "./change-parts"
 import { hasChanges } from "./sections/Changes"
 import { levelColor } from "./style"
@@ -37,7 +37,6 @@ export const Topbar = (props: {
   /** En la pantalla de inicio la barra no está pegada al cuadro de texto: quien la coloca dice cuál es */
   prompt?: () => BoxRenderable | undefined
 }) => {
-  const ctx = pluginContext()
   const dims = useTerminalDimensions()
 
   // Reloj de 1 s: el "trabajando 12s" y el "✓ listo" que se va solo
@@ -388,8 +387,6 @@ export const Topbar = (props: {
   )
 }
 
-
-/** ¿Tiene dentro el área de texto? */
 /** El primer fondo con color de una caja o de lo de dentro (el cuadro de texto pinta el fondo en un hijo) */
 const backgroundOf = (n: any, depth = 0): string | undefined => {
   const c = n?.backgroundColor
@@ -403,6 +400,7 @@ const backgroundOf = (n: any, depth = 0): string | undefined => {
   return undefined
 }
 
+/** ¿Tiene dentro el área de texto? */
 const hasTextarea = (n: any, depth = 0): boolean =>
   String(n.id).startsWith("textarea") || (depth < 8 && (n.getChildren?.() ?? []).some((c: any) => hasTextarea(c, depth + 1)))
 

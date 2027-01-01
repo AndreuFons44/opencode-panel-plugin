@@ -88,7 +88,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "Lista",
         "count",
         "Cuántas",
-        "Todas las usadas en la sesión o solo las 5 más usadas (el resto se resume en «… N más»)",
+        "Todas las usadas en la sesión o solo las 5 más usadas (el resto se resume en «▸ N más»)",
         [["all", "todas"], ["top", "las 5 más usadas"]],
         "all",
       ),

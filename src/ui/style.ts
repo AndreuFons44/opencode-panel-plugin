@@ -1,7 +1,7 @@
 // Medidas y colores del panel. Cambia aquí el aspecto general sin tocar las secciones.
 
 import type { Plugin } from "@opencode/plugin/tui"
-import { isLight, luminance, readable } from "../lib/contrast"
+import { luminance, readable } from "../lib/contrast"
 import { levelOf } from "../lib/format"
 import { hexOfInts, type Surface } from "../lib/topbar"
 
@@ -10,7 +10,6 @@ export const WIDTH = 34
 
 /** Historial: cuántos turnos se listan */
 export const HISTORY_ROWS = 6
-
 
 /** Un color por categoría del desglose de contexto de opencode (como /context de Claude Code) */
 export const CATEGORY_COLORS: Record<string, string> = {
@@ -51,9 +50,6 @@ export const surfaceOf = (theme: Theme): Surface => {
   const bg = (a ?? 255) >= 128 ? hexOfInts([r!, g!, b!]) : luminance(fg) > 0.4 ? "#000000" : "#FFFFFF"
   return { bg, fg }
 }
-
-/** Si el tema es claro */
-export const lightTheme = (theme: Theme) => isLight(surfaceOf(theme).bg)
 
 /**
  * Un color que se lea sobre el fondo del tema: tal cual si ya se lee y, si no (un verde pastel en un

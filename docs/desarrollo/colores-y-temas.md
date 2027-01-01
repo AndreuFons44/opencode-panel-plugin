@@ -12,7 +12,7 @@ blanco con `textOn(color)`, de `src/lib/brands.ts`.
 Para probar un tema claro sin tocar la terminal, cambia su fondo antes de abrir opencode:
 
 ```powershell
-[Console]::Write("$([char]27)]11;#fafafa$([char]7)$([char]27)]10;#1e1e1e$([char]7)"); opencode
+[Console]::Write("$([char]27)]11;#fafafa$([char]7)$([char]27)]10;#1e1e1e$([char]7)"); opencode2
 ```
 
 y el tema en `~/.config/opencode/cli.json` (`"theme": { "name": "catppuccin" }`), o solo para esa ventana, sin

@@ -1,4 +1,4 @@
-// Barra de la conversación: una línea arriba de la pantalla con el modelo y el contexto.
+// Barra de conversación: una línea encima del cuadro de texto con el modelo y el contexto.
 //   reposo:     ● Sonnet 5 · Claude Agent · alto            ━━━━━━  25k/1M · 3%  5h 30%
 //   trabajando: ◉ Sonnet 5 trabajando 12s · shell · 84 tok/s  ━━━━━━  27k/1M · 3%  5h 31%
 //   al acabar:  ✓ Sonnet 5 listo en 34s · 2.1k tokens          (unos segundos, luego reposo)
@@ -175,8 +175,6 @@ export function fitPieces(left: readonly Piece[], right: readonly Piece[], width
   }
   return { left: l, right: r }
 }
-
-export { mixHex }
 
 /** Fondo y texto del tema, para que la barra se adapte a temas claros y oscuros */
 export type Surface = { bg: string; fg: string }

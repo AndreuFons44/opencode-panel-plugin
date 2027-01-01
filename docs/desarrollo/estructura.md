@@ -8,6 +8,7 @@ src/
 ├─ index.tsx            entrada: registra el panel en sidebar.content
 ├─ lib/                 funciones puras, sin opencode (se pueden probar solas)
 │  ├─ format.ts         números, tiempos, barras, minigráficos y recortes (fit, clip)
+│  ├─ contrast.ts       que un color se lea sobre su fondo, en temas claros y oscuros
 │  ├─ brands.ts         empresa y color del modelo, detección de modelos locales
 │  ├─ limits.ts         límites de Claude a partir del rate_limit_info
 │  ├─ tools.ts          herramientas usadas (MCP agrupado por servidor) y skills activadas
@@ -15,6 +16,7 @@ src/
 │  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
 │  ├─ keep.ts           cuánto se queda lo que acaba (opción «Al acabar» de Revisión de código y Tareas)
 │  ├─ review.ts         quién revisa (/review o un agente) y cambios sin commit
+│  ├─ diff.ts           lo que enseña el inspector: diff en líneas, archivos por carpetas y anchos
 │  ├─ mcp.ts            estado y uso de cada servidor MCP
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
 │  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios

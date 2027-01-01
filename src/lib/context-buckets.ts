@@ -46,7 +46,6 @@ function detailsOf(
   key: string,
   items: UsageItem[],
   tokens: number,
-  count: number,
   mcpServers: readonly string[],
   skillsOffered?: number,
 ): Detail[] {
@@ -151,7 +150,7 @@ export function categoriesOf(usage: ContextUsage, mcpServers: readonly string[] 
     const parts = buckets.filter((b) => c.ids.includes(b.id))
     const tokens = parts.reduce((s, b) => s + b.tokens, 0)
     const count = parts.reduce((s, b) => s + b.count, 0)
-    const all = detailsOf(c.key, parts.flatMap((b) => b.items), tokens, count, mcpServers.map((s) => titles[s] ?? s), usage.skillsOffered)
+    const all = detailsOf(c.key, parts.flatMap((b) => b.items), tokens, mcpServers.map((s) => titles[s] ?? s), usage.skillsOffered)
     return { key: c.key, label: c.label, tokens, count, details: shortDetails(c.key, all, tokens, count), all }
   })
   // Lo que opencode añada en el futuro y no conozcamos va a "Otros", para que la suma cuadre
