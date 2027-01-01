@@ -25,5 +25,5 @@ El último dato se guarda: al abrir opencode se ve el de la última vez hasta la
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
-| Barra | normal · mediana · fina · sin barra | normal | El grosor de la barra de cada límite. |
-| Reinicio | lo que falta · la hora | lo que falta | «se reinicia en 2h 10m», o la hora: «a las 18:00», «mañana a las 09:00», «el jue a las 09:00» (a una semana, con el número: «el mar 22 a las 09:00»). |
+| Barra de uso | gruesa · mediana · fina · oculta | gruesa | Cuánto has gastado de cada límite: el grosor de la barra, o sin ella. |
+| Cuándo se reinicia | lo que falta · la hora | lo que falta | «se reinicia en 2h 10m», o la hora: «a las 18:00», «mañana a las 09:00», «el jue a las 09:00» (a una semana, con el número: «el mar 22 a las 09:00»). |

@@ -26,7 +26,7 @@ Más rápido: pasa el ratón por una sección del panel, o por la barra, y pulsa
 | Quiero… | Dónde |
 | --- | --- |
 | Quitar secciones que no uso | `/panel-settings` › Secciones y orden: espacio para ocultar ([más](../ajustes/secciones-y-orden.md)) |
-| Una barra de contexto más fina | `/panel-settings` › Contexto › Barra ([más](../panel/contexto.md#opciones)) |
+| Una barra de contexto más fina | `/panel-settings` › Contexto › Barra de uso ([más](../panel/contexto.md#opciones)) |
 | Ver qué ocupa el contexto | Un clic en una categoría de Contexto, o `/panel-context` ([más](../panel/contexto.md#la-ventana-del-contexto)) |
 | Quitar la barra de encima del cuadro | `/panel-settings` › Barra de conversación › Mostrar ([más](../barra/opciones.md)) |
 

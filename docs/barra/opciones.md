@@ -18,8 +18,8 @@ En `/panel-settings` › Barra de conversación, o con el ⛯ que sale al pasar 
 | Esfuerzo | visible · oculto | visible | El nivel de razonamiento. |
 | Límite de 5 h | visible · oculto | visible | El % de la ventana de 5 h de Claude (solo con suscripción). |
 | Cambios sin commit | encima de la barra · en la barra · ocultos | ocultos | Las líneas añadidas y quitadas sin commit (ver abajo). |
-| Aviso al cambiar de modo | pestaña de color · etiqueta encima · barra de color · no | pestaña de color | Ver [Aviso al cambiar de modo](avisos-de-modo.md). |
-| Al acabar | solo el tiempo · con tok/s · con tokens · no | solo el tiempo | Qué enseña unos segundos al terminar: «✓ listo en 34s», con los tok/s o con los tokens escritos en el turno. |
+| Aviso al cambiar de modo | pestaña de color · etiqueta encima · barra de color · oculto | pestaña de color | Ver [Aviso al cambiar de modo](avisos-de-modo.md). |
+| Aviso al acabar | solo el tiempo · con tok/s · con tokens · oculto | solo el tiempo | Qué enseña unos segundos al terminar: «✓ listo en 34s», con los tok/s o con los tokens escritos en el turno. |
 
 ## Cómo queda
 

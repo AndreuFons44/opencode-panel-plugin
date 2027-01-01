@@ -21,4 +21,4 @@ Los últimos turnos de la sesión, de un vistazo.
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
-| Filas | 3 · 6 · 10 | 6 | Cuántos turnos se ven en la lista. |
+| Cuántos turnos se ven | 3 · 6 · 10 | 6 | Cuántos turnos se ven en la lista. |

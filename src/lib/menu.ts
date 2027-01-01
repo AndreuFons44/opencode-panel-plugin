@@ -1,8 +1,8 @@
 // Lo que enseña cada pantalla del menú /panel-settings, a partir de los ajustes. Sin opencode: se puede probar.
 //
 //   Panel settings                     → Panel: Secciones y orden y la barra · Secciones: una por sección
-//   Panel settings › Contexto          → Sección: Mostrar sección · y cada opción, bajo su cabecera
-//   Contexto › Barra                 → los valores posibles
+//   Panel settings › Contexto          → Sección: Mostrar sección · y cada opción (bajo su cabecera, si son muchas)
+//   Contexto › Barra de uso            → los valores posibles
 //   Panel settings › Secciones y orden → [✓]/[ ] cada sección, para encender, apagar y mover
 //
 // El buscador filtra la pantalla actual; en la primera busca en todo (secciones y opciones).
@@ -52,6 +52,9 @@ const def = (id: string) => SECTION_DEFS.find((d) => d.id === id)
 /** «Mostrar sección» en las del panel; «Mostrar» en lo que va fuera (la barra no es una sección) */
 const showLabel = (id: string) => (def(id)?.extra ? "Mostrar" : "Mostrar sección")
 const optionOf = (section: string, key: string) => def(section)?.options.find((o) => o.key === key)
+/** Con pocas opciones las cabeceras estorban: saldría una por opción */
+const GROUPED_FROM = 4
+const grouped = (id: string) => (def(id)?.options.length ?? 0) >= GROUPED_FROM
 const yesNo = (on: boolean) => (on ? "sí" : "no")
 
 export function titleOf(s: Screen): string {
@@ -93,7 +96,7 @@ function sectionRow(id: string, cur: Resolved, base: Resolved, group: string): R
 function optionRow(section: string, o: OptionDef, cur: Resolved, base: Resolved): Row {
   const v = cur.values[section][o.key]
   const changed = v !== base.values[section][o.key]
-  return { id: o.key, label: o.title, hint: `${labelOf(o, v)}${changed ? " ●" : ""}`, changed, description: o.description, group: o.group }
+  return { id: o.key, label: o.title, hint: `${labelOf(o, v)}${changed ? " ●" : ""}`, changed, description: o.description, group: grouped(section) ? o.group : undefined }
 }
 
 function showRow(section: string, cur: Resolved, base: Resolved): Row {
@@ -105,7 +108,7 @@ function showRow(section: string, cur: Resolved, base: Resolved): Row {
     hint: `${yesNo(on)}${changed ? " ●" : ""}`,
     changed,
     description: def(section)?.showDescription ?? "Si la sección sale en el panel",
-    group: def(section)?.extra ? "General" : "Sección",
+    group: !grouped(section) ? undefined : def(section)?.extra ? "General" : "Sección",
   }
 }
 
@@ -165,7 +168,7 @@ const matches = (query: string, ...texts: (string | undefined)[]) => {
 
 /**
  * Las filas con el buscador aplicado. Sin texto, las de la pantalla.
- * En la primera pantalla busca en todo: secciones y cada opción ("Contexto › Barra"), que abren su pantalla.
+ * En la primera pantalla busca en todo: secciones y cada opción ("Contexto › Barra de uso"), que abren su pantalla.
  * En las demás filtra sus filas.
  */
 export function searchRows(s: Screen, query: string, cur: Resolved, base: Resolved): Row[] {

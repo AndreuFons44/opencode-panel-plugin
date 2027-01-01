@@ -49,7 +49,7 @@ O pasa el ratón por una sección del panel (o por la barra) y pulsa el **⛯**:
 
 | Quiero… | Dónde |
 | --- | --- |
-| una barra de contexto más fina | Contexto › Barra › fina |
+| una barra de contexto más fina | Contexto › Barra de uso › fina |
 | ver qué hay dentro de cada categoría del contexto | Un clic en la categoría, o `/panel-context` |
 | ocultar o reordenar secciones | Secciones y orden (espacio para ocultar, shift+↑↓ para mover) |
 | quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar |

@@ -63,17 +63,17 @@ Los tokens de cada pieza son aproximados: opencode mide el total de cada tipo, y
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
-| Barra | normal · mediana · fina · sin barra | normal | El grosor de la barra. |
-| Desglose | visible · oculto | visible | La lista de categorías con sus tokens. |
-| Detalle | en una ventana · desplegable · siempre abierto · oculto | en una ventana | Cómo se ve lo que hay dentro de cada categoría: qué archivos, qué herramientas… |
-| Libre y reserva | visibles · ocultas | visibles | Las filas de espacio libre y reserva de compactación. |
+| Barra de uso | gruesa · mediana · fina · oculta | gruesa | Cuánto del contexto está ocupado: el grosor de la barra, o sin ella. |
+| Lista de categorías | visible · oculto | visible | La lista de categorías con sus tokens. |
+| Detalle de cada categoría | en una ventana · desplegable · siempre abierto · oculto | en una ventana | Cómo se ve lo que hay dentro de cada categoría: qué archivos, qué herramientas… |
+| Espacio libre y reserva | visible · oculto | visible | Las filas de espacio libre y reserva de compactación. |
 | Nota de compactación | visible · oculta | visible | La línea «compacta al llegar a…». |
 
-### Barra
+### Barra de uso
 
-![las cuatro barras: normal, mediana, fina y sin barra](../img/contexto-barras.png)
+![la barra gruesa, mediana, fina y oculta](../img/contexto-barras.png)
 
-### Detalle
+### Detalle de cada categoría
 
 Con **en una ventana**, un clic en una categoría abre [su ventana](#la-ventana-del-contexto). Con **desplegable**,
 un clic en ▸ la abre en el propio panel y otro en ▾ la cierra; la fila «y N más» lleva a la ventana. Con **siempre

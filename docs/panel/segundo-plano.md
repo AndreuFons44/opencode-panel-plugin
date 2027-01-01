@@ -25,5 +25,5 @@ hay alguno.
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
-| Terminadas | 1 minuto · 5 minutos · no se quedan | 1 minuto | Cuánto se quedan a la vista las tareas que acaban, con ✓ o ✗. |
+| Tareas terminadas | 1 minuto · 5 minutos · no se quedan | 1 minuto | Cuánto se quedan a la vista las tareas que acaban, con ✓ o ✗. |
 | Textos largos | recortados · enteros | recortados | Nombre, encargo y lo que está haciendo, en una línea recortada; o enteros, siguiendo en las líneas de abajo (lo que está haciendo, hasta 2). |

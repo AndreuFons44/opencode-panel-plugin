@@ -3,7 +3,7 @@
 // canceladas, pendientes), la tarea en curso resaltada, las hechas y canceladas tachadas.
 // Las listas largas se recortan sin perder de vista la que está en curso (o se despliegan, o van
 // enteras: Panel settings › Tareas › Lista larga); las hechas siguen a la vista de serie. Al terminar todas
-// queda una línea de resumen un rato (Panel settings › Tareas › Al acabar) y luego la sección se quita.
+// queda una línea de resumen un rato (Panel settings › Tareas › Cuánto se queda a la vista) y luego la sección se quita.
 
 import { createSignal, For, onCleanup } from "solid-js"
 import {

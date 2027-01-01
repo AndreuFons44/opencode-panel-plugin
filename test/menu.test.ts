@@ -52,13 +52,13 @@ describe("Opciones de una sección y sus valores", () => {
     assert.equal(rows[0].hint, "sí")
     const det = rows.find((r) => r.id === "details")!
     assert.deepEqual([det.hint, det.changed], ["desplegable ●", true])
-    assert.equal(rows.find((r) => r.id === "bar")!.hint, "normal")
+    assert.equal(rows.find((r) => r.id === "bar")!.hint, "gruesa")
   })
   test("valores: el actual con ✓ y el de serie lo indica; la selección empieza en el actual", () => {
     const cur = resolve([{ values: { context: { bar: "thin" } } }])
     const screen = { kind: "value" as const, section: "context", key: "bar" }
     const rows = rowsOf(screen, cur, base)
-    assert.deepEqual(rows.map((r) => [r.label, r.hint]), [["normal", "por defecto"], ["mediana", ""], ["fina", "✓"], ["sin barra", ""]])
+    assert.deepEqual(rows.map((r) => [r.label, r.hint]), [["gruesa", "por defecto"], ["mediana", ""], ["fina", "✓"], ["oculta", ""]])
     assert.equal(initialIndex(screen, rows), 2)
   })
   test("mostrar sección: sí / no", () => {
@@ -70,15 +70,28 @@ describe("Opciones de una sección y sus valores", () => {
 test("títulos y pies de cada pantalla", () => {
   assert.equal(titleOf({ kind: "root" }), "Panel settings")
   assert.equal(titleOf({ kind: "section", section: "context" }), "Panel settings › Contexto")
-  assert.equal(titleOf({ kind: "value", section: "context", key: "bar" }), "Contexto › Barra")
+  assert.equal(titleOf({ kind: "value", section: "context", key: "bar" }), "Contexto › Barra de uso")
   assert.equal(titleOf({ kind: "value", section: "context", key: SHOW }), "Contexto › Mostrar sección")
   assert.match(footerOf({ kind: "order" }), /shift\+↑↓ mover/)
 })
 
 describe("Cabeceras de grupo", () => {
-  test("Contexto: Sección, Barra y desglose, Extras", () => {
+  test("Contexto: Sección, Aspecto, Contenido", () => {
     const rows = rowsOf({ kind: "section", section: "context" }, base, base)
-    assert.deepEqual([...new Set(rows.map((r) => r.group))], ["Sección", "Barra y desglose", "Extras"])
+    assert.deepEqual([...new Set(rows.map((r) => r.group))], ["Sección", "Aspecto", "Contenido"])
+  })
+  test("con pocas opciones no hay cabeceras", () => {
+    const rows = rowsOf({ kind: "section", section: "limits" }, base, base)
+    assert.ok(rows.length > 1 && rows.every((r) => r.group === undefined))
+  })
+  test("cada cabecera sale una sola vez, con sus opciones juntas", () => {
+    for (const d of SECTION_DEFS) {
+      const heads = d.options.map((o) => o.group).filter((g, i, all) => g !== all[i - 1])
+      assert.equal(new Set(heads).size, heads.length, d.id)
+    }
+  })
+  test("ninguna opción se llama como su cabecera", () => {
+    for (const d of SECTION_DEFS) for (const o of d.options) assert.notEqual(o.title, o.group, `${d.id}/${o.key}`)
   })
 })
 
@@ -89,7 +102,7 @@ describe("Buscador", () => {
   test("en la primera pantalla busca opciones de todas las secciones y abre su pantalla", () => {
     const rows = searchRows({ kind: "root" }, "barra", base, base)
     const bar = rows.find((r) => r.id === "context/bar")!
-    assert.equal(bar.label, "Contexto › Barra")
+    assert.equal(bar.label, "Contexto › Barra de uso")
     assert.deepEqual(bar.target, { kind: "value", section: "context", key: "bar" })
     assert.ok(rows.every((r) => r.group === "Resultados"))
   })
@@ -133,10 +146,10 @@ test("←/→ cambia al valor siguiente o anterior, dando la vuelta", () => {
 })
 
 describe("Opciones de barra y de MCP", () => {
-  test("Contexto, Límites y Tareas: normal, mediana, fina o sin barra; de serie normal", () => {
+  test("Contexto, Límites y Tareas: gruesa, mediana, fina u oculta; de serie gruesa", () => {
     for (const id of ["context", "limits", "todos"]) {
       const rows = rowsOf({ kind: "value", section: id, key: "bar" }, base, base)
-      assert.deepEqual(rows.map((r) => r.label), ["normal", "mediana", "fina", "sin barra"])
+      assert.deepEqual(rows.map((r) => r.label), ["gruesa", "mediana", "fina", "oculta"])
       assert.equal(base.values[id].bar, "normal")
     }
   })

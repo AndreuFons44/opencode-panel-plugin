@@ -117,7 +117,7 @@ export function visibleTodos(todos: readonly Todo[], max = MAX_TODOS, keepDone =
 
 // ---------- lo que pinta la sección Tareas ----------
 
-/** Si la sección se enseña: hay lista y no está terminada, o terminó hace poco (opción «Al acabar») */
+/** Si la sección se enseña: hay lista y no está terminada, o terminó hace poco (opción «Cuánto se queda a la vista») */
 export const todosVisible = (l: TodoList | undefined, now: number, keep?: string) =>
   !!l && (!l.finished || stillKept(l.updated, now, keep))
 

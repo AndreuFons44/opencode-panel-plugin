@@ -14,7 +14,7 @@ src/
 │  ├─ tools.ts          herramientas usadas (MCP agrupado por servidor) y skills activadas
 │  ├─ todos.ts          lista de tareas del modelo (todowrite), recorte de listas largas
 │  ├─ jobs.ts           tareas en segundo plano en árbol (cada subagente con lo que lanza)
-│  ├─ keep.ts           cuánto se queda lo que acaba (opción «Al acabar» de Revisión de código y Tareas)
+│  ├─ keep.ts           cuánto se queda lo que acaba (opción «Cuánto se queda a la vista» de Revisión de código y Tareas)
 │  ├─ review.ts         quién revisa (/review o un agente) y cambios sin commit
 │  ├─ diff.ts           lo que enseña el inspector: diff en líneas, archivos por carpetas y anchos
 │  ├─ mcp.ts            estado y uso de cada servidor MCP

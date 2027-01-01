@@ -23,4 +23,4 @@ Las de los servidores MCP no se cuentan aquí: salen en [MCP](mcp.md).
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
-| Cuántas | todas · las 5 más usadas | todas | Si la lista enseña todas o solo las 5 más usadas. |
+| Cuántas se ven | todas · las 5 más usadas | todas | Si la lista enseña todas o solo las 5 más usadas. |
