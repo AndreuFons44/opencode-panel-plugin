@@ -10,18 +10,18 @@ import { For } from "solid-js"
 import { fit, share, tokens } from "../../lib/format"
 import { compactionNote, contextBar, contextTitle, usedPct, type Detail } from "../../lib/context-buckets"
 import type { Snapshot } from "../../data/snapshot"
-import { openDetails } from "../menu/DetailsDialog"
-import { SegmentBar, Title, settings, theme, type BarStyle, ink } from "../parts"
+import { openContext } from "../ContextWindow"
+import { Clickable, SegmentBar, Title, settings, theme, type BarStyle, ink } from "../parts"
 import { CATEGORY_COLORS, CONTEXT_COLORS, WIDTH, levelColor } from "../style"
 
-type Item = { key: string; label: string; value: number; color: string; details?: Detail[]; all?: Detail[]; count?: number }
+type Item = { key: string; label: string; value: number; color: string; details?: Detail[] }
 
 /** Opciones de la sección (menú /panel-settings → Contexto) */
 const opts = () => settings().current().values.context
 
 /**
  * Una fila de la leyenda: ■ etiqueta ........ tokens  %
- * arrow: ▸/▾ si se puede desplegar (clic para abrir o cerrar). onMore: clic en "y N más".
+ * arrow: ▸/▾ si se puede desplegar. onClick: clic en la fila. onMore: clic en "y N más".
  */
 const Legend = (props: {
   color: any
@@ -30,13 +30,12 @@ const Legend = (props: {
   limit: number
   details?: Detail[]
   arrow?: string
-  onToggle?: () => void
+  onClick?: () => void
   onMore?: () => void
 }) => {
   const right = () => `${tokens(props.value).padStart(5)} ${share(props.value, props.limit).padStart(5)}`
-  return (
-  <box flexDirection="column">
-    <box flexDirection="row" justifyContent="space-between" onMouseUp={() => props.onToggle?.()}>
+  const row = () => (
+    <>
       <text>
         <span style={{ fg: props.color }}>■ </span>
         {props.arrow ? (
@@ -47,7 +46,17 @@ const Legend = (props: {
         <span style={{ fg: theme().text.muted }}>{fit(props.label, WIDTH + 1, "■ ", props.arrow ? "▸ " : "", right())}</span>
       </text>
       <text fg={theme().text.muted}>{right()}</text>
-    </box>
+    </>
+  )
+  return (
+  <box flexDirection="column">
+    {props.onClick ? (
+      <Clickable onClick={props.onClick}>{row()}</Clickable>
+    ) : (
+      <box flexDirection="row" justifyContent="space-between">
+        {row()}
+      </box>
+    )}
     <For each={props.details ?? []}>
       {(d) => (
         <box flexDirection="row" justifyContent="space-between" onMouseUp={() => (d.more ? props.onMore?.() : undefined)}>
@@ -77,8 +86,6 @@ export const Context = (props: { s: Snapshot }) => {
           value: c.tokens,
           color: ink(CATEGORY_COLORS[c.key] ?? CATEGORY_COLORS.other),
           details: c.details,
-          all: c.all,
-          count: c.count,
         }))
       : props.s.context.parts
           .filter((p) => p.value > 0)
@@ -87,7 +94,9 @@ export const Context = (props: { s: Snapshot }) => {
   // La barra cubre todo el límite: categorías, luego libre y, al final, la reserva de autocompactación
   const bar = () => contextBar(items(), used(), limit(), reserve(), WIDTH)
 
-  // Detalle de cada categoría: oculto, desplegable (clic en la fila) o siempre abierto
+  // Detalle de cada categoría: un clic abre la ventana o despliega la fila, según la opción. Sin el desglose de
+  // opencode no hay piezas que enseñar
+  const inWindow = () => !!b() && (opts().details === "window" || opts().details === "open")
   const openKey = (item: Item) => `context.${item.key}`
   const canOpen = (item: Item) => opts().details === "toggle" && !!item.details?.length
   const isOpen = (item: Item) =>
@@ -117,8 +126,8 @@ export const Context = (props: { s: Snapshot }) => {
                 limit={limit()}
                 details={isOpen(item) ? item.details : undefined}
                 arrow={canOpen(item) ? (isOpen(item) ? "▾" : "▸") : undefined}
-                onToggle={canOpen(item) ? () => settings().toggleOpen(openKey(item)) : undefined}
-                onMore={opts().details !== "hidden" ? () => openDetails(item.label, item.all ?? [], item.count ?? 0) : undefined}
+                onClick={canOpen(item) ? () => settings().toggleOpen(openKey(item)) : inWindow() ? () => openContext(item.key) : undefined}
+                onMore={opts().details !== "hidden" ? () => openContext(item.key) : undefined}
               />
             )}
           </For>

@@ -144,3 +144,21 @@ export const Fold = (props: { open: boolean; text: string; onToggle: () => void;
     {`${props.lead ?? ""}${props.open ? "▾ menos" : `▸ ${props.text}`}`}
   </text>
 )
+
+/** Lo que se puede pulsar para abrir una ventana: se marca al pasar el ratón */
+export const Clickable = (props: { onClick: () => void; top?: number; children: any }) => {
+  const [over, setOver] = createSignal(false)
+  return (
+    <box
+      flexDirection="row"
+      justifyContent="space-between"
+      marginTop={props.top ?? 0}
+      backgroundColor={over() ? theme().background.raised.high : undefined}
+      onMouseOver={() => setOver(true)}
+      onMouseOut={() => setOver(false)}
+      onMouseUp={props.onClick}
+    >
+      {props.children}
+    </box>
+  )
+}

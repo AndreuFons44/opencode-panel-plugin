@@ -2,13 +2,13 @@
 // Cambios sin commit de la carpeta de la sesión, según git: archivos con sus líneas añadidas y quitadas.
 // Apagada de serie; sin cambios, no se pinta. Un clic en un archivo lo abre en el inspector.
 
-import { createSignal, For } from "solid-js"
+import { For } from "solid-js"
 import { plural } from "../../lib/format"
 import { linesText, shortPath, type ChangedFile } from "../../lib/review"
 import type { Snapshot } from "../../data/snapshot"
 import { Lines, statusColor, statusLetter } from "../change-parts"
 import { openInspector } from "../Inspector"
-import { Fold, settings, theme } from "../parts"
+import { Clickable, Fold, settings, theme } from "../parts"
 import { WIDTH } from "../style"
 
 /** Archivos a la vista con la lista recortada */
@@ -19,24 +19,6 @@ const OPEN_KEY = "changes.files"
 const mode = () => settings().current().values.changes.files
 
 export const hasChanges = (s: Snapshot) => !!s.changes?.files.length
-
-/** Lo que se puede pulsar para abrir el inspector: se marca al pasar el ratón */
-const Clickable = (props: { onClick: () => void; top?: number; children: any }) => {
-  const [over, setOver] = createSignal(false)
-  return (
-    <box
-      flexDirection="row"
-      justifyContent="space-between"
-      marginTop={props.top ?? 0}
-      backgroundColor={over() ? theme().background.raised.high : undefined}
-      onMouseOver={() => setOver(true)}
-      onMouseOut={() => setOver(false)}
-      onMouseUp={props.onClick}
-    >
-      {props.children}
-    </box>
-  )
-}
 
 const FileRow = (props: { f: ChangedFile }) => (
   <Clickable onClick={() => openInspector(props.f.file)}>

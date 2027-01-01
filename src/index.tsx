@@ -17,6 +17,7 @@ import { createSettings } from "./data/settings-store"
 import { createSnapshot } from "./data/snapshot"
 import { wantsChanges } from "./lib/settings"
 import { Panel } from "./ui/Panel"
+import { openContext } from "./ui/ContextWindow"
 import { openInspector } from "./ui/Inspector"
 import { openMenu } from "./ui/menu/Menu"
 import { bindContext, settings, startClock } from "./ui/parts"
@@ -53,13 +54,24 @@ const plugin: Plugin.Definition = {
             slash: { name: "panel-changes" },
             run: () => openInspector(),
           },
+          {
+            id: "opencode-panel.context",
+            title: "Contexto de la conversación",
+            description: "Todo lo que ocupa el contexto, con el contenido de cada parte",
+            group: "opencode-panel",
+            palette: true,
+            slash: { name: "panel-context" },
+            run: () => openContext(),
+          },
         ],
       }))
       // Solo para las capturas de la documentación (docs/desarrollo/capturas.md): con
       // OPENCODE_PANEL_CAPTURA=menu abre el menú al arrancar; menu:texto, buscando ese texto;
-      // menu>orden, en Secciones y orden; menu>context (id de sección), en esa sección; cambios, el inspector
+      // menu>orden, en Secciones y orden; menu>context (id de sección), en esa sección; cambios, el inspector;
+      // contexto, la ventana del contexto; contexto>files (id del tipo), en ese tipo
       const captura: string | undefined = (globalThis as any).process?.env?.OPENCODE_PANEL_CAPTURA
       if (captura === "cambios") setTimeout(() => openInspector(), 2500)
+      else if (captura?.startsWith("contexto")) setTimeout(() => openContext(captura.slice(9) || undefined), 2500)
       else if (captura?.startsWith("menu>")) {
         const id = captura.slice(5)
         setTimeout(() => openMenu("", id === "orden" ? { kind: "order" } : { kind: "section", section: id }), 1500)

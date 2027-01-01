@@ -28,7 +28,7 @@ describe("capas", () => {
     assert.deepEqual(r.order, ids)
     assert.equal(r.on.context, true)
     assert.equal(r.values.context.bar, "normal")
-    assert.equal(r.values.context.details, "hidden")
+    assert.equal(r.values.context.details, "window")
   })
   test("lo guardado manda sobre el archivo, y el archivo sobre lo de serie", () => {
     const file = { values: { context: { bar: "thin", legend: "hidden" } }, on: { mcp: false } }

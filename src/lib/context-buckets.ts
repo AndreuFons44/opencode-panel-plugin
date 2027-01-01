@@ -17,13 +17,13 @@ export type ContextUsage = {
   buckets: UsageBucket[]
 }
 
-/** Una fila de detalle. `more`: es el resumen "y N más" (lo demás está en Category.all) */
+/** Una fila de detalle. `more`: es el resumen "y N más" */
 export type Detail = { label: string; tokens?: number; more?: boolean }
-/** details: lo que se enseña en el panel (recortado); all: todo lo que ha mandado opencode */
-export type Category = { key: string; label: string; tokens: number; count: number; details: Detail[]; all: Detail[] }
+/** details: lo que se enseña en el panel, recortado */
+export type Category = { key: string; label: string; tokens: number; count: number; details: Detail[] }
 
 /** Categoría que se enseña → ids de opencode que la forman. El orden es el de la barra (como Claude Code). */
-const CATEGORIES: { key: string; label: string; ids: string[] }[] = [
+export const CATEGORIES: { key: string; label: string; ids: string[] }[] = [
   { key: "system", label: "Prompt del sistema", ids: ["baseline"] },
   { key: "tools", label: "Herram. del sistema", ids: ["cm_catalog", "codemode"] },
   { key: "mcp", label: "Herramientas MCP", ids: ["mcp"] },
@@ -39,7 +39,7 @@ const CATEGORIES: { key: string; label: string; ids: string[] }[] = [
 /** Cuántos elementos de detalle se enseñan como mucho por categoría */
 export const MAX_DETAILS = 4
 
-const fileName = (path: string) => path.split(/[\\/]/).pop() || path
+export const fileName = (path: string) => path.split(/[\\/]/).pop() || path
 
 /** Las filas └ de cada categoría */
 function detailsOf(
@@ -102,10 +102,10 @@ function detailsOf(
   return out
 }
 
-/** En las de archivos, opencode manda solo los más grandes: en el panel el resto se resume en "y N más" */
+/** En el panel, las más grandes; el resto se resume en "y N más" */
 function shortDetails(key: string, all: Detail[], tokens: number, count: number): Detail[] {
-  if (key !== "memory" && key !== "files" && key !== "agents") return all
-  const total = Math.max(count, all.length)
+  // En las demás, varias llamadas iguales van en una fila («execute ×2»): se cuentan las filas
+  const total = key === "memory" || key === "files" || key === "agents" ? Math.max(count, all.length) : all.length
   if (total <= MAX_DETAILS) return all
   const shown = all.slice(0, MAX_DETAILS - 1)
   const rest = tokens - shown.reduce((s, d) => s + (d.tokens ?? 0), 0)
@@ -151,7 +151,7 @@ export function categoriesOf(usage: ContextUsage, mcpServers: readonly string[] 
     const tokens = parts.reduce((s, b) => s + b.tokens, 0)
     const count = parts.reduce((s, b) => s + b.count, 0)
     const all = detailsOf(c.key, parts.flatMap((b) => b.items), tokens, mcpServers.map((s) => titles[s] ?? s), usage.skillsOffered)
-    return { key: c.key, label: c.label, tokens, count, details: shortDetails(c.key, all, tokens, count), all }
+    return { key: c.key, label: c.label, tokens, count, details: shortDetails(c.key, all, tokens, count) }
   })
   // Lo que opencode añada en el futuro y no conozcamos va a "Otros", para que la suma cuadre
   const other = buckets.filter((b) => !known.has(b.id))
@@ -162,7 +162,6 @@ export function categoriesOf(usage: ContextUsage, mcpServers: readonly string[] 
       tokens: other.reduce((s, b) => s + b.tokens, 0),
       count: other.reduce((s, b) => s + b.count, 0),
       details: [],
-      all: [],
     })
   return out.filter((c) => c.tokens > 0)
 }

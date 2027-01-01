@@ -9,7 +9,7 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | --- | --- | --- | --- |
 | [Contexto](../panel/contexto.md#opciones) | Barra | normal · mediana · fina · sin barra | normal |
 | | Desglose | visible · oculto | visible |
-| | Detalle | oculto · desplegable · siempre abierto | oculto |
+| | Detalle | en una ventana · desplegable · siempre abierto · oculto | en una ventana |
 | | Libre y reserva | visibles · ocultas | visibles |
 | | Nota de compactación | visible · oculta | visible |
 | [Herramientas](../panel/herramientas.md#opciones) | Cuántas | todas · las 5 más usadas | todas |

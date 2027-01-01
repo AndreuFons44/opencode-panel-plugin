@@ -60,7 +60,7 @@ Todos los ajustes están en **`/panel-settings`** (o «Panel settings» con `ctr
 | --- | --- |
 | ocultar o reordenar secciones | [Secciones y orden](ajustes/secciones-y-orden.md) |
 | una barra de contexto más fina | Contexto › Barra · [más](panel/contexto.md#opciones) |
-| ver qué hay dentro de cada categoría del contexto | Contexto › Detalle · [más](panel/contexto.md#detalle) |
+| ver qué hay dentro de cada categoría del contexto | Un clic en la categoría, o `/panel-context` · [más](panel/contexto.md#la-ventana-del-contexto) |
 | solo las 5 herramientas más usadas | Herramientas › Cuántas · [más](panel/herramientas.md#opciones) |
 | la hora del reinicio en vez de lo que falta | Límites de uso › Reinicio · [más](panel/limites.md#opciones) |
 | ver u ocultar el coste en dólares | Consumo de la sesión › Coste · [más](panel/consumo.md#opciones) |

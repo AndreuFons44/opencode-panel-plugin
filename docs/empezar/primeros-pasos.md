@@ -24,7 +24,7 @@ cambios se ven al momento y se guardan solos. Todo el menú está en [Ajustes](.
 | --- | --- |
 | Quitar secciones que no uso | `/panel-settings` › Secciones y orden: espacio para ocultar ([más](../ajustes/secciones-y-orden.md)) |
 | Una barra de contexto más fina | `/panel-settings` › Contexto › Barra ([más](../panel/contexto.md#opciones)) |
-| Ver qué ocupa el contexto | `/panel-settings` › Contexto › Detalle › desplegable ([más](../panel/contexto.md#opciones)) |
+| Ver qué ocupa el contexto | Un clic en una categoría de Contexto, o `/panel-context` ([más](../panel/contexto.md#la-ventana-del-contexto)) |
 | Quitar la barra de encima del cuadro | `/panel-settings` › Barra de conversación › Mostrar ([más](../barra/opciones.md)) |
 
 ## La lista de tareas (opcional)

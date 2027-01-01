@@ -47,7 +47,7 @@ Escribe **`/panel-settings`** en opencode. Los cambios se ven al momento y se gu
 | Quiero… | Dónde |
 | --- | --- |
 | una barra de contexto más fina | Contexto › Barra › fina |
-| ver qué hay dentro de cada categoría del contexto | Contexto › Detalle › desplegable |
+| ver qué hay dentro de cada categoría del contexto | Un clic en la categoría, o `/panel-context` |
 | ocultar o reordenar secciones | Secciones y orden (espacio para ocultar, shift+↑↓ para mover) |
 | quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar |
 | ver el modo (Build, Plan…) en la barra | Barra de conversación › Modo › visible |
