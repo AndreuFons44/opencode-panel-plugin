@@ -80,14 +80,15 @@ describe("Cabeceras de grupo", () => {
     const rows = rowsOf({ kind: "section", section: "context" }, base, base)
     assert.deepEqual([...new Set(rows.map((r) => r.group))], ["Sección", "Aspecto", "Contenido"])
   })
-  test("con pocas opciones no hay cabeceras", () => {
+  test("también con pocas opciones", () => {
     const rows = rowsOf({ kind: "section", section: "limits" }, base, base)
-    assert.ok(rows.length > 1 && rows.every((r) => r.group === undefined))
+    assert.deepEqual(rows.map((r) => r.group), ["Sección", "Aspecto", "Contenido"])
   })
-  test("cada cabecera sale una sola vez, con sus opciones juntas", () => {
+  test("las mismas en todas las secciones, cada una una vez y en el mismo orden", () => {
     for (const d of SECTION_DEFS) {
       const heads = d.options.map((o) => o.group).filter((g, i, all) => g !== all[i - 1])
-      assert.equal(new Set(heads).size, heads.length, d.id)
+      const known = d.extra ? ["General", "Aspecto", "Contenido", "Avisos"] : ["Aspecto", "Contenido", "Al acabar"]
+      assert.deepEqual(heads, known.filter((g) => heads.includes(g)), d.id)
     }
   })
   test("ninguna opción se llama como su cabecera", () => {

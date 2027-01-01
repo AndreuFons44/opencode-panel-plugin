@@ -25,8 +25,8 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | | Cuánto se queda a la vista | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos |
 | [Cambios sin commit](../panel/cambios.md#opciones) | Mostrar sección | sí · no | no |
 | | Lista de archivos | desplegable · entera · solo el total | desplegable |
-| [En segundo plano](../panel/segundo-plano.md#opciones) | Tareas terminadas | 1 minuto · 5 minutos · no se quedan | 1 minuto |
-| | Textos largos | recortados · enteros | recortados |
+| [En segundo plano](../panel/segundo-plano.md#opciones) | Textos largos | recortados · enteros | recortados |
+| | Tareas terminadas | 1 minuto · 5 minutos · no se quedan | 1 minuto |
 | [Tareas](../panel/tareas.md#opciones) | Barra de progreso | gruesa · mediana · fina · oculta | gruesa |
 | | Lista larga | recortada · desplegable · entera | desplegable |
 | | Tareas hechas | visibles · se resumen | visibles |

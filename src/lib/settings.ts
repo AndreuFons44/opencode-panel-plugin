@@ -21,10 +21,7 @@ export type OptionDef = {
   /** Nombre visible de cada valor (mismo orden que values) */
   labels: readonly string[]
   default: string
-  /**
-   * Cabecera bajo la que sale en el menú: Aspecto, Contenido, Al acabar… Solo se ve en las secciones con muchas
-   * opciones, así que el nombre de la opción tiene que entenderse sin ella
-   */
+  /** Cabecera bajo la que sale en el menú. Las mismas en todas las secciones y en este orden: Aspecto, Contenido, Al acabar */
   group: string
 }
 
@@ -213,20 +210,20 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: true,
     options: [
       opt(
-        "Al acabar",
-        "keep",
-        "Tareas terminadas",
-        "Cuánto se quedan a la vista las tareas que acaban, con ✓ / ✗ y su resumen",
-        [["1m", "1 minuto"], ["5m", "5 minutos"], ["none", "no se quedan"]],
-        "1m",
-      ),
-      opt(
         "Contenido",
         "text",
         "Textos largos",
         "Nombre, encargo y lo que está haciendo cada tarea: en una línea, recortados, o enteros (lo que está haciendo, hasta 2 líneas)",
         [["cut", "recortados"], ["full", "enteros"]],
         "cut",
+      ),
+      opt(
+        "Al acabar",
+        "keep",
+        "Tareas terminadas",
+        "Cuánto se quedan a la vista las tareas que acaban, con ✓ / ✗ y su resumen",
+        [["1m", "1 minuto"], ["5m", "5 minutos"], ["none", "no se quedan"]],
+        "1m",
       ),
     ],
   },
