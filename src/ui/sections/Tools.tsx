@@ -6,7 +6,7 @@ import { createSignal, For, onCleanup } from "solid-js"
 import { duration, fit } from "../../lib/format"
 import type { ToolCount } from "../../lib/tools"
 import type { Snapshot } from "../../data/snapshot"
-import { Fold, Note, Title, settings, theme, ink } from "../parts"
+import { Fold, Note, PartialNote, Title, settings, theme, ink } from "../parts"
 import { WIDTH } from "../style"
 
 /** "×3" y, si hubo errores, " ✗1" en rojo */
@@ -44,13 +44,14 @@ export const Tools = (props: { s: Snapshot }) => {
   return (
     <box flexDirection="column">
       <Title label="Herramientas" right={`${total()} ${total() === 1 ? "llamada" : "llamadas"}`} />
+      <PartialNote s={props.s} />
       {u().running ? (
         <box flexDirection="row" justifyContent="space-between">
           <text fg={accent()}>◉ {fit(u().running!.name, WIDTH, "◉ ", runningTime())}</text>
           <text fg={accent()}>{runningTime()}</text>
         </box>
       ) : null}
-      {total() === 0 && !u().running ? <Note>Ninguna usada en esta sesión</Note> : null}
+      {total() === 0 && !u().running ? <Note>{props.s.partial ? "Ninguna usada" : "Ninguna usada en esta sesión"}</Note> : null}
       <For each={shown()}>
         {(item) => (
           <box flexDirection="row" justifyContent="space-between">

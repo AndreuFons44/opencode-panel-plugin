@@ -10,7 +10,7 @@ Qué herramientas ha usado el modelo en la sesión y cuántas veces.
 
 | Campo | Qué es |
 | --- | --- |
-| Título | El total de llamadas a estas herramientas en la sesión. |
+| Título | El total de llamadas a estas herramientas en la sesión. En una conversación larga, solo de los [últimos mensajes](README.md#solo-de-los-últimos-mensajes). |
 | Cada fila | Una herramienta y cuántas veces se ha llamado (×3). Las que han fallado lo marcan, y la que se está ejecutando ahora se resalta. |
 | «▸ N más» | Con *Cuántas › las 5 más usadas*, el resto se resume aquí. Un clic las enseña todas y «▾ menos» vuelve. |
 

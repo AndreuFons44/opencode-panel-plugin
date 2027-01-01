@@ -10,7 +10,7 @@ Las skills que se han activado en la sesión.
 
 | Campo | Qué es |
 | --- | --- |
-| Título | Cuántas skills se han activado. |
+| Título | Cuántas skills se han activado. En una conversación larga, solo de los [últimos mensajes](README.md#solo-de-los-últimos-mensajes). |
 | Lista | Cada skill activada, o «Ninguna activada». |
 
 ## Opciones

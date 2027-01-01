@@ -5,7 +5,7 @@ import { For } from "solid-js"
 import { ago, plural, sparkline, tokens } from "../../lib/format"
 import { turnSpeed, type Turn } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
-import { Note, Title, now, settings, theme, ink } from "../parts"
+import { Note, PartialNote, Title, now, settings, theme, ink } from "../parts"
 import { HISTORY_ROWS, WIDTH } from "../style"
 
 export const History = (props: { s: Snapshot }) => {
@@ -27,6 +27,7 @@ export const History = (props: { s: Snapshot }) => {
   return (
     <box flexDirection="column">
       <Title label="Historial" right={plural(turns().length, "turno", "turnos")} />
+      <PartialNote s={props.s} />
       {turns().length === 0 ? (
         <Note>Aún no hay turnos en esta sesión</Note>
       ) : (

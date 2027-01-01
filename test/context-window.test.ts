@@ -87,6 +87,10 @@ describe("conversación", () => {
     const cat = one([...call("agents", "Revisar", "1", 9, 1), back], [msg([tool("1", "subagent", { prompt: "Mira esto" }, "lanzado")]), { id: "s", type: "synthetic", text: "Todo bien" }])
     assert.deepEqual(cat.pieces.map((p) => [p.label, p.blocks()[0]!.text]), [["Revisar", "Mira esto"], ["↳ Revisar", "Todo bien"]])
   })
+  test("el resumen de una compactación, con su texto", () => {
+    const cat = one([part("compaction", "Compaction checkpoint", 9, { role: "user", ref: { kind: "compaction", messageID: "c" } })], [{ id: "c", type: "compaction", summary: "Se hizo esto" }])
+    assert.deepEqual([cat.key, cat.pieces[0]!.label, cat.pieces[0]!.blocks()[0]!.text], ["compaction", "Resumen", "Se hizo esto"])
+  })
   test("sin el mensaje a mano no falla: se queda sin contenido", () => {
     assert.deepEqual(one(call("shell", "ls", "x", 1, 1)).pieces[0]!.blocks(), [])
   })

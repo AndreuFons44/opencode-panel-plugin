@@ -255,6 +255,10 @@ function messagePieces(parts: readonly RawPart[], messages: Map<string, WindowMs
   const thoughts = parts.filter((p) => p.category === "reasoning")
   parts.forEach((p, i) => {
     if (p.category === "reasoning") return
+    if (p.category === "compaction") {
+      out.push({ id: `msg:${i}`, label: "Resumen", title: "Resumen de lo anterior", tokens: p.tokens, blocks: () => [{ text: textOf(p) ?? "" }] })
+      return
+    }
     const who = p.category === "notices" ? "Aviso" : p.role === "user" ? "Tú" : "IA"
     out.push({ id: `msg:${i}`, label: `${who}: ${firstLine(p.title)}`, title: who, tokens: p.tokens, blocks: () => [{ text: textOf(p) ?? "" }] })
   })

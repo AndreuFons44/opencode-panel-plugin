@@ -14,6 +14,7 @@ import { createContextUsage } from "./data/context-usage"
 import { createJobsStore } from "./data/jobs-store"
 import { createLimitsStore } from "./data/limits-store"
 import { createSettings } from "./data/settings-store"
+import { createFirstMessage } from "./data/first-message"
 import { createSnapshot } from "./data/snapshot"
 import { wantsChanges } from "./lib/settings"
 import { Panel } from "./ui/Panel"
@@ -81,7 +82,7 @@ const plugin: Plugin.Definition = {
       const contextUsage = createContextUsage(ctx)
       const jobs = createJobsStore(ctx)
       const changes = createChangesStore(ctx, () => wantsChanges(settings().current()))
-      const snapshot = createSnapshot(ctx, limits, contextUsage, jobs, changes)
+      const snapshot = createSnapshot(ctx, limits, contextUsage, jobs, changes, createFirstMessage(ctx))
 
       const disposeSlot = ctx.ui.slot({
         prepend: "sidebar.content",

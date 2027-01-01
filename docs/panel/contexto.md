@@ -38,6 +38,7 @@ la pieza:
 | Shell | Cada comando y su salida. |
 | Subagentes | El encargo de cada uno y, con «↳», lo que devolvió. |
 | Mensajes | La conversación en orden y, al final, el razonamiento. |
+| Resumen compactado | El resumen que ha hecho opencode de lo anterior. |
 
 ![la ventana del contexto con una herramienta elegida](../img/contexto-ventana-herramientas.png)
 
@@ -49,6 +50,9 @@ la pieza:
 | Escribir | Buscar una pieza por su nombre, o un tipo. |
 | `enter` | En una terminal estrecha, ver el contenido de la pieza elegida. |
 | `esc` | Borrar lo buscado, volver a la lista o cerrar. |
+
+Cuando opencode compacta la conversación, los mensajes de antes salen del contexto y queda su resumen. La ventana lo
+avisa arriba, y esos mensajes ya no salen en ella.
 
 Los tokens de cada pieza son aproximados: opencode mide el total de cada tipo, y aquí se reparte entre sus piezas.
 

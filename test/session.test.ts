@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { averageSpeed, cacheHit, contextOf, lastUsage, sessionTotal, turnSpeed, turnsOf, usesCache, workOf, type Msg } from "../src/lib/session.ts"
+import { averageSpeed, cacheHit, contextOf, lastUsage, onlyLatest, sessionTotal, turnSpeed, turnsOf, usesCache, workOf, type Msg } from "../src/lib/session.ts"
 
 const tok = (input: number, output: number, read = 0, write = 0, reasoning = 0) => ({
   input,
@@ -107,6 +107,14 @@ test("consumo: total de la sesión y si hay caché", () => {
   assert.equal(usesCache(tok(100, 40, 1000)), true)
   assert.equal(usesCache(tok(100, 40)), false)
   assert.equal(usesCache(undefined), false)
+})
+
+test("solo los últimos mensajes: cuando falta el primero de la conversación", () => {
+  const list = [{ id: "b" }, { id: "c" }]
+  assert.equal(onlyLatest(list, "a"), true)
+  assert.equal(onlyLatest(list, "b"), false)
+  assert.equal(onlyLatest(list, undefined), false)
+  assert.equal(onlyLatest([], "a"), false)
 })
 
 describe("el trabajo en curso", () => {

@@ -27,6 +27,7 @@ src/
 ├─ data/
 │  ├─ snapshot.ts       junta todo lo que pinta el panel (una vez por cambio)
 │  ├─ context-usage.ts  pide a opencode el desglose del contexto (API experimental)
+│  ├─ first-message.ts  el primer mensaje de cada conversación, para saber si faltan por cargar
 │  ├─ jobs-store.ts     recuerda media hora las tareas terminadas (para los resúmenes)
 │  ├─ changes-store.ts  cambios sin commit de la carpeta, según git
 │  ├─ settings-store.ts guarda los ajustes con opencode (en disco, entre sesiones)

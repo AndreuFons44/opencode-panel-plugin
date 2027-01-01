@@ -35,7 +35,7 @@ export function openContext(key?: string) {
   ctx.ui.dialog.set({ size: "xlarge", centered: true })
 }
 
-type Loaded = { categories: WindowCategory[]; used: number; limit: number; estimated: boolean }
+type Loaded = { categories: WindowCategory[]; used: number; limit: number; estimated: boolean; compacted: boolean }
 type Row = { cat: WindowCategory; piece: Piece }
 
 const ContextWindow = (props: { sessionID: string; start?: string }) => {
@@ -80,6 +80,7 @@ const ContextWindow = (props: { sessionID: string; start?: string }) => {
         used: usage.window.measured,
         limit: usage.window.limit,
         estimated: usage.prompt.source === "estimated",
+        compacted: usage.compacted,
       })
       setFailed(false)
       if (first) follow()
@@ -165,7 +166,7 @@ const ContextWindow = (props: { sessionID: string; start?: string }) => {
     ],
   }))
 
-  const rows = () => Math.max(Math.min(MIN_ROWS, win.room()), Math.min(30, win.room()))
+  const rows = () => Math.max(Math.min(MIN_ROWS, win.room()), Math.min(30, win.room())) - (data()?.compacted ? 1 : 0)
   const blue = () => ink(theme().text.feedback.info.base)
   const size = (n: number) => tokens(Math.round(n))
 
@@ -352,6 +353,11 @@ const ContextWindow = (props: { sessionID: string; start?: string }) => {
           esc
         </text>
       </box>
+      <Show when={data()?.compacted}>
+        <text fg={theme().text.faint} paddingLeft={1}>
+          {fit("Conversación compactada: los mensajes de antes ya no están en el contexto, solo su resumen", win.widths().inner - 1)}
+        </text>
+      </Show>
       <Show
         when={data()?.categories.length}
         fallback={

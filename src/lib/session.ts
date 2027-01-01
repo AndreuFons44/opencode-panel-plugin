@@ -57,6 +57,10 @@ export function contextOf(last: Assistant | undefined, limit: number): Context {
   return { used, limit, pct: limit ? Math.min(100, (used / limit) * 100) : 0, parts }
 }
 
+/** Si solo están cargados los últimos mensajes: el primero de la lista no es el primero de la conversación */
+export const onlyLatest = (messages: readonly { id?: string }[], firstID: string | undefined): boolean =>
+  !!firstID && !!messages.length && !messages.some((m) => m.id === firstID)
+
 // ---------- turnos ----------
 
 /**

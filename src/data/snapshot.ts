@@ -1,6 +1,7 @@
 // Reúne en un solo objeto todo lo que pinta el panel. Se calcula UNA vez por cambio
 // (el panel lo envuelve en createMemo), no en cada fila como el plugin antiguo.
 
+import type { FirstMessageStore } from "./first-message"
 import type { Plugin } from "@opencode/plugin/tui"
 import { companyOf, isClaudeSubscription, type Company } from "../lib/brands"
 import { latestByWindow, rateLimitIn, toWindow, type LimitSample, type Window } from "../lib/limits"
@@ -16,8 +17,7 @@ import {
   type Msg,
   type Tokens,
   type Turn,
-  type Work,
-} from "../lib/session"
+  type Work, onlyLatest } from "../lib/session"
 import { categoriesOf, reserveOf, type Category } from "../lib/context-buckets"
 import { skillsUsed, toolUsage, type SkillUse, type ToolMsg, type ToolUsage } from "../lib/tools"
 import { todoList, type TodoList } from "../lib/todos"
@@ -68,6 +68,8 @@ export type Snapshot = {
   cost: number
   cacheHit: number
   turns: Turn[]
+  /** opencode solo tiene cargados los últimos mensajes: lo que se cuenta a partir de ellos no es de toda la sesión */
+  partial: boolean
   /** El trabajo en curso (solo vale si running) */
   work?: Work
   lastSpeed: number
@@ -104,7 +106,7 @@ const EFFORT: Record<string, string> = {
   max: "máximo",
 }
 
-export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage: ContextUsageStore, jobsStore: JobsStore, changesStore: ChangesStore) {
+export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage: ContextUsageStore, jobsStore: JobsStore, changesStore: ChangesStore, firstMessage: FirstMessageStore) {
   // Pide al servidor los mensajes de una sesión la primera vez que se ven vacíos
   const synced = new Set<string>()
   // opencode da por "completed" un comando en segundo plano aunque falle: el código de salida
@@ -261,6 +263,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       cost: Number((session as { cost?: number } | undefined)?.cost) || 0,
       cacheHit: cacheHit(session?.tokens),
       turns,
+      partial: !!sessionID && list.length > 0 && onlyLatest(list as readonly { id?: string }[], firstMessage.get(sessionID)),
       work: workOf(list),
       lastSpeed: last ? turnSpeed(last) : 0,
       avgSpeed: averageSpeed(turns),

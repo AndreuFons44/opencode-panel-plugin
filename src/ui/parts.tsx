@@ -58,6 +58,13 @@ export const Row = (props: { label: string; value: string; color?: Color }) => (
 /** Línea pequeña y apagada (notas, horas de reinicio…) */
 export const Note = (props: { children: string }) => <text fg={theme().text.faint}>{props.children}</text>
 
+/** Bajo el título de lo que se cuenta a partir de los mensajes, cuando opencode no los tiene todos cargados */
+export const PartialNote = (props: { s: { partial: boolean } }) => (
+  <Show when={props.s.partial}>
+    <Note>Solo de los últimos mensajes</Note>
+  </Show>
+)
+
 /** Barra de progreso estilo Claude Code: █████▌ sobre un carril de fondo */
 export const Bar = (props: { pct: number; color: Color; width?: number; style?: BarStyle }) => {
   const width = () => props.width ?? WIDTH

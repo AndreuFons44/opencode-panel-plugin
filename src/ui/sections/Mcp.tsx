@@ -7,7 +7,7 @@ import { For } from "solid-js"
 import { fit, wrapLines } from "../../lib/format"
 import { connectedText, toolsLine, toolsLineCut, usageText, type McpRow, type McpState } from "../../lib/mcp"
 import type { Snapshot } from "../../data/snapshot"
-import { Fold, Title, settings, theme, ink } from "../parts"
+import { Fold, PartialNote, Title, settings, theme, ink } from "../parts"
 import { WIDTH, type Theme, inkOn } from "../style"
 
 const LOOK: Record<McpState, { icon: string; label: string; color: (t: Theme) => any }> = {
@@ -91,6 +91,8 @@ export const Mcp = (props: { s: Snapshot }) => {
   return (
     <box flexDirection="column">
       <Title label="MCP" right={connectedText(props.s.mcp)} />
+      {/* Sin los usos no hay nada que contar */}
+      {usage() !== "hidden" ? <PartialNote s={props.s} /> : null}
       <For each={props.s.mcp}>{(row) => <Server row={row} />}</For>
     </box>
   )
