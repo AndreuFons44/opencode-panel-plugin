@@ -107,3 +107,10 @@ describe("fresh: la ventana vista ahora", () => {
     assert.deepEqual(fresh({ ...w, resetsAt: undefined }, 9_999), { ...w, resetsAt: undefined })
   })
 })
+
+test("con el límite semanal general y el de un modelo a la vez, vale el general", () => {
+  const unified = (w: Record<string, unknown>) => ({ at: 1, info: { unifiedWindows: w } })
+  const [all, opus] = [{ utilization: 0.8 }, { utilization: 0.1 }]
+  assert.equal(latestByWindow([unified({ seven_day: all, seven_day_opus: opus })]).seven_day!.info.utilization, 0.8)
+  assert.equal(latestByWindow([unified({ seven_day_opus: opus, seven_day: all })]).seven_day!.info.utilization, 0.8)
+})

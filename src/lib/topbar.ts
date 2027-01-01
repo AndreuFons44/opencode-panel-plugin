@@ -29,8 +29,8 @@ export type TopbarInput = {
   /** Herramienta que se está ejecutando */
   tool?: string
   /** Último turno (el que está en marcha, si trabaja) */
-  /** written: tokens de todo el turno; generated y genSecs: solo los pasos con tiempos, para los tok/s */
-  turn?: { start: number; end?: number; written: number; generated: number; genSecs: number }
+  /** cut: se paró antes de terminar, y entonces no está «listo»; written: tokens de todo el turno; generated y genSecs: solo los pasos con tiempos, para los tok/s */
+  turn?: { start: number; end?: number; written: number; generated: number; genSecs: number; cut?: boolean }
 }
 
 export type TopbarOptions = {
@@ -45,8 +45,11 @@ export type TopbarOptions = {
   doneShows?: "time" | "speed" | "tokens"
 }
 
-/** El consumo que opencode pinta debajo del cuadro de texto ("26.0K (3%)"), que la barra ya enseña */
-export const isOpencodeUsage = (text: string) => /^\s*[\d.,]+\s*[kKmM]?\s*\(\d+%\)\s*$/.test(text)
+/**
+ * El consumo que opencode pinta debajo del cuadro de texto, que la barra ya enseña: "26.0K (3%)" o, desde
+ * la 2.6, con la caché detrás: "14.4K (7%) · 94% cache"
+ */
+export const isOpencodeUsage = (text: string) => /^\s*[\d.,]+\s*[kKmM]?\s*\(\d+%\)(\s*·\s*\d+%\s*cache)?\s*$/.test(text)
 
 /** Cómo se avisa del cambio de modo: etiqueta encima, pestaña de color encima o la barra entera de color */
 export type ModeNoticeStyle = "label" | "tab" | "flash"
@@ -84,7 +87,7 @@ export const DONE_MS = 8000
 export function topbarState(i: TopbarInput, now: number, opts: Pick<TopbarOptions, "done">): TopbarState {
   if (i.running) return "running"
   const end = i.turn?.end
-  if (opts.done && end && now - end >= 0 && now - end < DONE_MS) return "done"
+  if (opts.done && end && !i.turn?.cut && now - end >= 0 && now - end < DONE_MS) return "done"
   return "idle"
 }
 

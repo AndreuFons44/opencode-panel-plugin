@@ -205,7 +205,7 @@ export const Topbar = (props: {
         ? { start, written: last.written, generated: last.generated, genSecs: last.genSecs }
         : { start, written: 0, generated: 0, genSecs: 0 }
       : last
-        ? { start: last.start, end: last.end, written: last.written, generated: last.generated, genSecs: last.genSecs }
+        ? { start: last.start, end: last.end, written: last.written, generated: last.generated, genSecs: last.genSecs, cut: last.cut }
         : undefined
     return {
       running: s().running,

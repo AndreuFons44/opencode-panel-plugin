@@ -96,14 +96,18 @@ export function splitWindows(sample: LimitSample): LimitSample[] {
   return out.length ? out : [sample]
 }
 
-/** Junta muestras (guardadas + de los mensajes) y se queda con la más reciente de cada ventana */
+/**
+ * Junta muestras (guardadas + de los mensajes) y se queda con la más reciente de cada ventana. Si en el
+ * mismo momento llegan el límite semanal general y el de un modelo (seven_day_opus…), vale el general.
+ */
 export function latestByWindow(samples: Iterable<LimitSample>) {
   const out: Partial<Record<WindowKey, LimitSample>> = {}
   for (const s of [...samples].flatMap(splitWindows)) {
     const key = windowKeyOf(s.info)
     if (!key) continue
     const prev = out[key]
-    if (!prev || s.at >= prev.at) out[key] = s
+    const general = prev?.info.rateLimitType === key && s.info.rateLimitType !== key
+    if (!prev || s.at > prev.at || (s.at === prev.at && !general)) out[key] = s
   }
   return out
 }

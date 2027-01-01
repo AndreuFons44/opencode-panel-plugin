@@ -91,6 +91,9 @@ const safe = <T,>(fn: () => T, fallback: T): T => {
   }
 }
 
+/** Cuánto se espera para volver a pedir los mensajes de una sesión si falla */
+const RETRY = 5000
+
 const EFFORT: Record<string, string> = {
   none: "sin razonar",
   minimal: "mínimo",
@@ -120,7 +123,8 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
     const list = ctx.data.session.message.list(sessionID) ?? []
     if (!list.length && !synced.has(sessionID)) {
       synced.add(sessionID)
-      ctx.data.session.message.sync(sessionID).catch(() => {})
+      // Si falla, se puede volver a pedir, pero no en cada repintado
+      ctx.data.session.message.sync(sessionID).catch(() => setTimeout(() => synced.delete(sessionID), RETRY))
     }
     return list as unknown as Msg[]
   }
@@ -192,7 +196,8 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
           estimated: usage.estimated,
           categories: categoriesOf(
             usage,
-            mcpServers.filter((s) => s.status.status === "connected").map((s) => s.title ?? s.name),
+            mcpServers.filter((s) => s.status.status === "connected").map((s) => s.name),
+            Object.fromEntries(mcpServers.flatMap((s) => (s.title ? [[s.name, s.title]] : []))),
           ),
         }
       : undefined

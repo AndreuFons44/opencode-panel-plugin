@@ -35,6 +35,11 @@ describe("último review", () => {
     assert.equal(lastReview([user("hola", 1), step(2), idle(9)], false), undefined)
     assert.equal(lastReview([], false), undefined)
   })
+  test("cortado a medias y sin aviso del final (opencode cerrado): interrumpida", () => {
+    const half = { type: "assistant", time: { created: 2 } }
+    assert.equal(lastReview([user(prompt(), 1), half], false)?.state, "cancelled")
+    assert.equal(lastReview([user(prompt(), 1), step(2)], false)?.state, "ok")
+  })
   test("en marcha mientras la sesión trabaja", () => {
     const r = lastReview([user(prompt(), 1), step(2)], true)
     assert.equal(r?.state, "running")

@@ -92,7 +92,9 @@ function commandRuns(messages: readonly ReviewMsg[], running: boolean): Run[] {
     if (next === -1) {
       if (running) return [{ ...run, state: "running", activity }]
       const last = messages[messages.length - 1]
-      return [{ ...run, state: "ok", end: last.time.completed ?? last.time.created, activity }]
+      // Paró sin avisar (opencode cerrado a medias): si no llegó a acabar el último paso, se cortó
+      const cut = last.type === "assistant" && !last.time.completed
+      return [{ ...run, state: cut ? "cancelled" : "ok", end: last.time.completed ?? last.time.created, activity }]
     }
     const end = messages[next]
     const state = end.type === "idle" ? (STATE[end.outcome ?? "succeeded"] ?? "ok") : "ok"

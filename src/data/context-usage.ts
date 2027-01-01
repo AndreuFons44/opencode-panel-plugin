@@ -37,9 +37,10 @@ export function createContextUsage(ctx: Ctx) {
         d[sessionID] = usage
       })
     } catch {
-      // API experimental: si no está o falla, el panel usa el desglose por tokens de siempre
+      // API experimental: si no está, el panel usa el desglose por tokens de siempre. Si ya había uno, vale
+      // hasta el siguiente paso: un fallo suelto no lo quita
       setState((d) => {
-        d[sessionID] = null
+        d[sessionID] ??= null
       })
     }
   }

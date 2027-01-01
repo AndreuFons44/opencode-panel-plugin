@@ -6,6 +6,8 @@ export type Tokens = { input: number; output: number; reasoning: number; cache: 
 export type Msg = {
   type: string
   status?: string
+  /** Cómo acabó el turno (mensajes «idle»): succeeded, failed o interrupted */
+  outcome?: string
   time: { created: number; firstToken?: number; completed?: number }
   model?: { providerID: string; id: string; variant?: string }
   tokens?: Tokens
@@ -57,7 +59,10 @@ export function contextOf(last: Assistant | undefined, limit: number): Context {
 
 // ---------- turnos ----------
 
-/** Un turno = lo que hace el asistente entre dos mensajes del usuario (puede tener varios pasos) */
+/**
+ * Un turno = lo que hace el asistente desde un mensaje del usuario hasta que para (puede tener varios pasos).
+ * Si luego lo reanuda otra cosa (p. ej. el resultado de un subagente), es otro turno: la espera no cuenta.
+ */
 export type Turn = {
   index: number
   start: number
@@ -73,6 +78,8 @@ export type Turn = {
   /** segundos generando (del primer token al final de cada paso) */
   genSecs: number
   model?: { providerID: string; id: string }
+  /** Se paró antes de terminar: interrumpido o con un fallo */
+  cut?: boolean
 }
 
 export function turnsOf(messages: readonly Msg[]): Turn[] {
@@ -80,6 +87,11 @@ export function turnsOf(messages: readonly Msg[]): Turn[] {
   let current: Turn | undefined
   for (const m of messages) {
     if (m.type === "user") {
+      current = undefined
+      continue
+    }
+    if (m.type === "idle") {
+      if (current && m.outcome && m.outcome !== "succeeded") current.cut = true
       current = undefined
       continue
     }

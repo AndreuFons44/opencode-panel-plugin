@@ -67,6 +67,11 @@ describe("moveMcpResults", () => {
 })
 
 describe("categoriesOf", () => {
+  test("un servidor MCP con título: se reconoce por su nombre y se enseña con el título", () => {
+    const u = usage([bucket("codemode", [["execute (memoria.buscar)", 50]])])
+    const [mcp] = categoriesOf(u, ["memoria"], { memoria: "Memoria larga" })
+    assert.deepEqual([mcp.key, mcp.details[0]!.label], ["mcp", "Memoria larga · buscar"])
+  })
   test("agrupa los ids de opencode en el orden de Claude Code y quita las vacías", () => {
     const cats = categoriesOf(
       usage([

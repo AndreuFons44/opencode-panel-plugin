@@ -32,6 +32,9 @@ const idle: TopbarInput = {
 const text = (ps: readonly Piece[]) => ps.map((p) => p.text).join("")
 
 describe("estado", () => {
+  test("un turno interrumpido no está listo", () => {
+    assert.equal(topbarState({ ...idle, turn: { ...idle.turn!, cut: true } }, 34_500, all), "idle")
+  })
   test("trabajando mientras corre; listo unos segundos al acabar; luego reposo", () => {
     assert.equal(topbarState({ ...idle, running: true }, 40_000, all), "running")
     assert.equal(topbarState(idle, 34_000 + 1000, all), "done")
@@ -102,6 +105,7 @@ test("reconoce el consumo que pinta opencode debajo del cuadro", () => {
   assert.ok(isOpencodeUsage("26.0K (3%)"))
   assert.ok(isOpencodeUsage("812 (0%)"))
   assert.ok(isOpencodeUsage("1.2M (85%)"))
+  assert.ok(isOpencodeUsage("14.4K (7%) · 94% cache"))
   assert.ok(!isOpencodeUsage("ctrl+p commands"))
   assert.ok(!isOpencodeUsage("compacta al llegar a 850k (85%)"))
 })

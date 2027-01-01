@@ -149,6 +149,11 @@ describe("activityOf", () => {
   })
   const tool = (name: string, status: string, input?: object) => ({ type: "tool", name, state: { status, input } })
 
+  test("lista de un subagente: las canceladas no quedan por hacer", () => {
+    const todos = ["completed", "cancelled", "pending"].map((status) => ({ content: "x", status }))
+    const a = activityOf([{ type: "assistant", time: {}, content: [{ type: "tool", name: "todowrite", state: { status: "completed", input: { todos } } }] }])
+    assert.deepEqual(a.todos, { done: 1, total: 2 })
+  })
   test("herramienta en curso con sobre qué actúa, y cuántas lleva", () => {
     const a = activityOf([
       msg(1, tool("glob", "completed")),
