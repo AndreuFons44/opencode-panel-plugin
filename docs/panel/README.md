@@ -4,7 +4,7 @@
 
 El panel va en la barra lateral derecha de cada sesión. Está hecho de **secciones**, que puedes
 ocultar y ordenar en [Secciones y orden](../ajustes/secciones-y-orden.md). Al pasar el ratón por
-una sale **⚙**, que abre [sus opciones](../ajustes/tarjeta.md) al lado. De arriba abajo:
+una sale **⛯**, que abre [sus opciones](../ajustes/tarjeta.md) al lado. De arriba abajo:
 
 <img src="../img/panel-completo.png" alt="el panel completo con todas sus secciones" width="344" align="right">
 

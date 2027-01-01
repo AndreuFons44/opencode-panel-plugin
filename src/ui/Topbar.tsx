@@ -320,10 +320,10 @@ export const Topbar = (props: {
       </Show>
       {/* Cambios sin commit: en su etiqueta, que también flota encima, en la otra punta. Un clic abre el inspector */}
       <box position="absolute" top={-1} right={0} height={1} zIndex={10} flexDirection="row">
-      {/* Al pasar el ratón por la barra, el botón de sus ajustes */}
+      {/* Al pasar el ratón por la barra, el botón de sus ajustes, con el fondo de la conversación para tapar lo de debajo */}
       <Show when={over() || editing() === "topbar"}>
-        <box backgroundColor={theme().background.raised.high}>
-          <Gear section="topbar" />
+        <box backgroundColor={theme().background.base}>
+          <Gear section="topbar" label="ajustes" />
         </box>
       </Show>
       <Show when={v().changes === "shown" && hasChanges(s())}>

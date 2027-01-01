@@ -1,5 +1,5 @@
 /** @jsxImportSource @opentui/solid */
-// La tarjeta rápida: al pasar el ratón por una sección del panel (o por la barra de conversación) sale ⚙, y al
+// La tarjeta rápida: al pasar el ratón por una sección del panel (o por la barra de conversación) sale ⛯, y al
 // pulsarlo se abre al lado una tarjeta con sus opciones. Los cambios se ven en el propio panel.
 // Lo demás (buscar, recuperar lo oculto, ordenarlo todo) está en el menú, /panel-settings.
 
@@ -13,8 +13,8 @@ import { openMenu } from "./menu/Menu"
 import { ink, pluginContext, settings, theme } from "./parts"
 
 const TOPBAR = "topbar"
-/** Con el selector de texto (U+FE0E): sin él algunas terminales lo pintan como un emoji de color */
-const GEAR = " ⚙\uFE0E "
+/** No es ⚙ porque muchas terminales lo pintan como un emoji, sin color y más ancho que su sitio */
+const GEAR = "⛯"
 /** Columnas de la tarjeta y de sus filas (sin los márgenes) */
 const CARD = 50
 const ROW = CARD - 4
@@ -44,7 +44,7 @@ const close = () => setSection(undefined)
 const titleOf = (id: string) => SECTION_DEFS.find((d) => d.id === id)?.title ?? id
 
 /**
- * Si el ratón está encima, para enseñar el ⚙. Al salir espera un momento: cuando el botón aparece bajo el ratón,
+ * Si el ratón está encima, para enseñar el ⛯. Al salir espera un momento: cuando el botón aparece bajo el ratón,
  * opencode avisa de que ha salido de lo de debajo, y quitarlo ahí lo haría parpadear sin llegar a recibir el clic
  */
 export const useHover = () => {
@@ -64,15 +64,16 @@ export const useHover = () => {
   }
 }
 
-/** El botón, con sitio de sobra a los lados para acertar */
-export const Gear = (props: { section: string }) => {
+/** El botón, con sitio de sobra a los lados para acertar; con `label`, el texto detrás del símbolo */
+export const Gear = (props: { section: string; label?: string }) => {
   const [over, setOver] = createSignal(false)
+  const text = () => ` ${GEAR} ${props.label ? ` ${props.label} ` : ""}`
+  const lit = () => over() || editing() === props.section
   return (
     <box
-      width={3}
+      width={text().length}
       height={1}
       flexShrink={0}
-      backgroundColor={over() ? theme().background.raised.high : undefined}
       onMouseOver={() => setOver(true)}
       onMouseOut={() => setOver(false)}
       onMouseUp={(e: MouseEvent) => {
@@ -80,12 +81,15 @@ export const Gear = (props: { section: string }) => {
         openCard(props.section)
       }}
     >
-      <text fg={over() || editing() === props.section ? ink(theme().text.feedback.info.base) : theme().text.muted}>{GEAR}</text>
+      {/* Sin fondo: un recuadro tan pequeño se ve como una mancha. Encima, se aclara y va en negrita */}
+      <text>
+        <span style={{ fg: lit() ? theme().text.base : ink(theme().text.feedback.info.base), bold: lit() }}>{text()}</span>
+      </text>
     </box>
   )
 }
 
-/** Una sección del panel, con su ⚙ junto al título al pasar el ratón */
+/** Una sección del panel, con su ⛯ junto al título al pasar el ratón */
 export const Editable = (props: { section: string; children: any }) => {
   const { over, enter, leave } = useHover()
   const active = () => editing() === props.section

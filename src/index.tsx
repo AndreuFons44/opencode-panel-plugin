@@ -112,7 +112,7 @@ const plugin: Plugin.Definition = {
         ),
       })
 
-      // La tarjeta rápida (⚙ en una sección o en la barra) se dibuja encima de todo
+      // La tarjeta rápida (⛯ en una sección o en la barra) se dibuja encima de todo
       const disposeCard = ctx.ui.slot({ append: "app", render: () => <QuickCard /> })
 
       return () => {

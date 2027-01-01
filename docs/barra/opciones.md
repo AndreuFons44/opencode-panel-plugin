@@ -2,7 +2,7 @@
 
 [Documentación](../README.md) › [Barra de conversación](README.md)
 
-En `/panel-settings` › Barra de conversación, o con el ⚙ que sale al pasar el ratón por la barra
+En `/panel-settings` › Barra de conversación, o con el ⛯ que sale al pasar el ratón por la barra
 ([la tarjeta rápida](../ajustes/tarjeta.md)).
 
 ![las opciones de la barra en /panel-settings](../img/menu-barra.png)

@@ -2,12 +2,12 @@
 
 [Documentación](../README.md) › [Ajustes](README.md) › La tarjeta rápida
 
-Para cambiar algo de una sección sin abrir el menú: pasa el ratón por ella en el panel, pulsa el **⚙** que sale junto
+Para cambiar algo de una sección sin abrir el menú: pasa el ratón por ella en el panel, pulsa el **⛯** que sale junto
 al título y se abre al lado una tarjeta con sus opciones. El cambio se ve en el propio panel.
 
 ![la tarjeta de Límites de uso, al lado de su sección](../img/tarjeta.png)
 
-La barra de conversación también tiene su **⚙**: sale encima de ella, a la derecha.
+La barra de conversación también tiene su botón, **⛯ ajustes**: sale encima de ella, a la derecha.
 
 ![la tarjeta de la barra de conversación, encima de la barra](../img/tarjeta-barra.png)
 
@@ -23,4 +23,4 @@ La barra de conversación también tiene su **⚙**: sale encima de ella, a la d
 - Si ocultas la sección desde la tarjeta, su título se queda a la vista hasta que la cierras, por si te arrepientes.
   Después, para recuperarla: [Secciones y orden](secciones-y-orden.md).
 - Mientras está abierta, lo que escribes no va al cuadro de texto.
-- El ⚙ del panel necesita que la barra lateral esté a la vista. Si no lo está, usa `/panel-settings`.
+- El ⛯ del panel necesita que la barra lateral esté a la vista. Si no lo está, usa `/panel-settings`.
