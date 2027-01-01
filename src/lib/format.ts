@@ -109,7 +109,6 @@ export const sparkline = (values: readonly number[]) => {
 
 // ---------- textos ----------
 
-/** Corta un texto largo con "…" para que quepa en `max` columnas */
 /** Dónde se puede partir un texto sin espacios (un patrón de grep, una ruta…): justo después de estos */
 const BREAK_AFTER = /[|/,;&]/
 
@@ -150,6 +149,7 @@ export function wrapLines(text: string, first: number, rest = first, max = Infin
   return out
 }
 
+/** Corta un texto largo con "…" para que quepa en `max` columnas */
 export const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, Math.max(1, max - 1))}…` : s)
 
 /** "1 activa", "3 activas" */

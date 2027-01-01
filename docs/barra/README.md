@@ -15,10 +15,12 @@ vistazo. Así no hace falta mirar el panel para lo básico.
 | Modelo | El nombre del modelo activo. Con la opción *Modo*, delante va el modo de opencode (Build, Plan…). |
 | Proveedor | Con qué se conecta (Claude Agent, Ollama…). |
 | Esfuerzo | El nivel de razonamiento, si el modelo tiene. |
+| Cambios sin commit | Las líneas añadidas y quitadas, «+6 −2», si lo enciendes en las [opciones](opciones.md#cambios-sin-commit). |
 | Contexto | A la derecha: tokens usados / ventana y el %, con los colores del [contexto](../panel/contexto.md). |
 | 5h | El % usado de tu ventana de 5 horas de Claude (solo con la suscripción). |
 
-Si la ventana es estrecha se quitan trozos: primero el esfuerzo, luego el proveedor y luego el 5h.
+Si la ventana es estrecha se quitan trozos: primero el esfuerzo, luego el proveedor, los cambios sin
+commit, el 5h y, lo último, el modo.
 
 ## Estados
 

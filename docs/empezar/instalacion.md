@@ -4,7 +4,7 @@
 
 ## Qué necesitas
 
-- **opencode 2.x** (probado con 2.5.1), el que se abre con `opencode2`. Con opencode 1.x no
+- **opencode 2.x** (probado con 2.6.7), el que se abre con `opencode2`. Con opencode 1.x no
   funciona: la forma de hacer plugins es otra.
 - Nada más: ni Node ni instalar paquetes. opencode ya trae lo que el plugin usa.
 

@@ -64,7 +64,7 @@ export type Snapshot = {
   /** Cambios sin commit de la carpeta de la sesión; undefined si no hay git */
   changes?: Changes
   totals?: Tokens
-  /** Lo que lleva costada la sesión en dólares, según opencode (0 con suscripción o modelos locales) */
+  /** Lo que lleva gastado la sesión en dólares, según opencode (0 con suscripción o modelos locales) */
   cost: number
   cacheHit: number
   turns: Turn[]

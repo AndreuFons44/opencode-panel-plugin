@@ -9,7 +9,8 @@ settings» en la paleta de comandos (`ctrl+p`).
 
 - Los cambios **se ven al momento** y **se guardan solos**: siguen igual al cerrar y volver a abrir
   opencode, y se sincronizan entre ventanas.
-- Lo que has cambiado respecto a lo de serie se marca con **●** y «cambiado».
+- Lo que has cambiado respecto a lo de serie va en color: las opciones, con **●** detrás; las secciones, con
+  cuántos cambios tienen («2 cambios») u «oculta».
 
 ## Qué hay en el menú
 

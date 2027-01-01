@@ -5,7 +5,7 @@
 Las imágenes de `docs/img` son capturas reales de opencode con el plugin instalado
 (`~/.config/opencode/plugins/opencode-panel/`). Para que salgan iguales:
 
-- **Una sesión limpia** solo para las capturas, movida con `opencode run -s <sesión> "…"` mientras la
+- **Una sesión limpia** solo para las capturas, movida con `opencode2 run -s <sesión> "…"` mientras la
   ventana de opencode está abierta en esa sesión: el panel se actualiza en vivo.
 - **Los ajustes que quieras enseñar**, en
   `~/.local/state/opencode/latest/tui/plugin.opencode-panel.settings.json` (si lo borras, salen los de
