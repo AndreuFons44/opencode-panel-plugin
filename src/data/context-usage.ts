@@ -3,12 +3,14 @@
 // para no lanzar una petición por cada evento seguido).
 
 import type { Plugin } from "@opencode/plugin/tui"
-import { countOfferedSkills, MAX_DETAILS, type ContextUsage } from "../lib/context-buckets"
+import { countOfferedSkills, type ContextUsage } from "../lib/context-buckets"
 
 type Ctx = Plugin.Context
 type State = Record<string, ContextUsage | null>
 
 const DELAY = 400
+/** Los que se piden de cada tipo, lo más que deja opencode: con menos, no se sabe qué llamadas son de un MCP */
+const TOP_ITEMS = 50
 
 export function createContextUsage(ctx: Ctx) {
   const [state, setState] = ctx.storage.memory<State>("context-usage", { initial: {} })
@@ -17,8 +19,8 @@ export function createContextUsage(ctx: Ctx) {
 
   const fetchNow = async (sessionID: string) => {
     try {
-      // Con el texto del prompt se cuentan las skills ofrecidas; topItems lo deja en lo justo
-      const info = await ctx.client.experimental.session.contextUsage({ sessionID, topItems: MAX_DETAILS, includeText: true })
+      // Con el texto del prompt se cuentan las skills ofrecidas
+      const info = await ctx.client.experimental.session.contextUsage({ sessionID, topItems: TOP_ITEMS, includeText: true })
       const skillGuide = info.prompt.system.find((p) => p.source.includes("skill"))?.text
       const usage: ContextUsage = {
         measured: info.window.measured,

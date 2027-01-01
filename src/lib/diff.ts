@@ -98,14 +98,14 @@ const LIST = 45
 export const WIDE = 100
 
 /**
- * Columnas del inspector en una terminal de `cols`: la ventana, lo que queda entre sus márgenes, la lista
+ * Columnas de las ventanas grandes (el inspector y la del contexto) en una terminal de `cols`: la ventana, lo que queda entre sus márgenes, la lista
  * y el diff. `grows`: si se ha podido ensanchar la ventana de opencode.
  */
-export function inspectorWidths(cols: number, grows: boolean) {
+export function inspectorWidths(cols: number, grows: boolean, list = LIST) {
   const dialog = grows && cols - 8 > DIALOG ? Math.min(MAX_DIALOG, cols - 8) : Math.min(DIALOG, cols - 2)
   const inner = Math.max(20, dialog - 5)
   if (cols < WIDE) return { dialog, inner, list: inner, diff: inner }
-  return { dialog, inner, list: LIST, diff: inner - LIST - 4 }
+  return { dialog, inner, list, diff: inner - list - 4 }
 }
 
 /** Archivos que escribe una herramienta: su diff no se lee, así que sale plegado */

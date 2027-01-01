@@ -3,22 +3,16 @@
 // Solo enseña: no toca archivos ni hace commits. En ventanas estrechas, primero la lista y luego el diff.
 
 import type { BoxRenderable, InputRenderable, ScrollBoxRenderable } from "@opentui/core"
-import { useTerminalDimensions } from "@opentui/solid"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
 import { mixHex } from "../lib/contrast"
-import { changeStops, DIALOG, fileRows, inspectorWidths, WIDE, isGenerated, parsePatch, type DiffLine } from "../lib/diff"
+import { changeStops, fileRows, isGenerated, parsePatch, type DiffLine } from "../lib/diff"
 import { plural } from "../lib/format"
 import { changesOf, type ChangedFile } from "../lib/review"
 import { ink, pluginContext, surface, theme } from "./parts"
 import { Lines, statusColor, statusLetter } from "./change-parts"
 import { inkOn } from "./style"
+import { MIN_ROWS, useWindow } from "./window"
 
-/** Filas del cuerpo como poco, y lo que ocupan título, pie y márgenes */
-const MIN_ROWS = 12
-const MAX_ROWS = 40
-const CHROME = 7
-/** Filas libres por encima y por debajo: lo que ocupan la barra, el cuadro de texto y el pie, para no taparlos */
-const AIR = 9
 /** Líneas de un diff como mucho: pintar miles a la vez deja la ventana parada */
 const MAX_LINES = 1500
 const DELAY = 600
@@ -48,14 +42,13 @@ export function openInspector(file?: string) {
 
 const Inspector = (props: { directory: string; file?: string }) => {
   const ctx = pluginContext()
-  const dims = useTerminalDimensions()
+  const win = useWindow()
+  const wide = win.wide
   const [files, setFiles] = createSignal<FileDiff[]>()
   const [failed, setFailed] = createSignal(false)
   const [picked, setPicked] = createSignal(props.file)
   /** Solo en ventanas estrechas: si se ve el diff en vez de la lista */
   const [inside, setInside] = createSignal(!!props.file)
-  /** Si la caja de opencode se ha dejado ensanchar */
-  const [grows, setGrows] = createSignal(false)
   const [query, setQuery] = createSignal("")
   /** Archivos generados que se han abierto (salen plegados) */
   const [opened, setOpened] = createSignal<string[]>([])
@@ -158,14 +151,11 @@ const Inspector = (props: { directory: string; file?: string }) => {
   }
   const unfold = () => void setOpened((o) => [...o, file()!.file])
 
-  const wide = () => dims().width >= WIDE
   // Centrada, con aire arriba y abajo. Mide lo que pida el archivo más largo, para que no cambie de
   // tamaño al pasar de uno a otro
   const longest = createMemo(() => Math.max(0, ...[...parsed().values()].map((l) => l.length)))
   const rows = () => {
-    const space = dims().height - CHROME
-    // En una ventana muy baja no cabe todo: ahí sí tapa lo de abajo
-    const room = Math.max(4, Math.min(MIN_ROWS, space - 2), Math.min(MAX_ROWS, space - 2 * AIR))
+    const room = win.room()
     return Math.min(room, Math.max(MIN_ROWS, longest() + 2, fileRows(list()).length + 2))
   }
   const page = (way: 1 | -1) => scroll?.scrollBy(way * Math.max(1, rows() - 4))
@@ -207,31 +197,10 @@ const Inspector = (props: { directory: string; file?: string }) => {
   }))
 
   // Lo que hay entre los márgenes de la ventana, y lo que le queda al diff con la lista y la raya al lado
-  const widths = () => inspectorWidths(dims().width, grows())
+  const widths = win.widths
   const listWidth = () => widths().list
   const diffWidth = () => widths().diff
 
-  // Opencode no deja pasar de «xlarge»: se ensancha su caja, la que envuelve a esta (se centra sola), y al
-  // cerrar se deja como estaba. Se repasa a menudo porque al cambiar el tamaño de la terminal cambia también
-  let self: BoxRenderable | undefined
-  const widen = () => {
-    const box = self?.parent
-    if (!box || box.isDestroyed) return
-    const want = inspectorWidths(dims().width, true).dialog
-    if (box.width === want) {
-      tries = 0
-      if (!grows()) setGrows(true)
-    } else if (tries++ < 10) box.width = want
-    // No obedece (opencode habrá cambiado por dentro): se queda con el ancho de serie
-    else if (grows()) setGrows(false)
-  }
-  let tries = 0
-  const watch = setInterval(widen, 60)
-  onCleanup(() => {
-    clearInterval(watch)
-    const box = self?.parent
-    if (box && !box.isDestroyed) box.width = DIALOG
-  })
   const digits = () => String(Math.max(1, ...lines().map((l) => l.n ?? 0))).length + 1
   /** El color de lo añadido o lo quitado, y el fondo suave de su línea */
   const base = (l: DiffLine) =>
@@ -247,8 +216,7 @@ const Inspector = (props: { directory: string; file?: string }) => {
     return c ? inkOn(theme(), c, 4.5, tint(l)) : theme().text.base
   }
   const numberColor = (l: DiffLine) => (base(l) ? inkOn(theme(), theme().text.muted, 3, tint(l)) : theme().text.muted)
-  // De serie, OpenTUI pinta la barra de desplazamiento para fondo oscuro
-  const scrollbar = () => ({ trackOptions: { backgroundColor: theme().background.raised.high, foregroundColor: theme().text.faint } })
+  const scrollbar = win.scrollbar
 
   /** Cuántos hay de cada: «7 nuevos», «26 modificados», «4 borrados» */
   const kinds = () =>
@@ -365,7 +333,7 @@ const Inspector = (props: { directory: string; file?: string }) => {
           : "↑↓ archivo · enter ver el diff · esc cerrar"
 
   return (
-    <box ref={(r: BoxRenderable) => (self = r)} flexDirection="column" paddingLeft={2} paddingRight={3} paddingTop={1} paddingBottom={1}>
+    <box ref={win.bind} flexDirection="column" paddingLeft={2} paddingRight={3} paddingTop={1} paddingBottom={1}>
       <box flexDirection="row" justifyContent="space-between" paddingLeft={1}>
         <box flexDirection="row">
           <text fg={theme().text.base}>

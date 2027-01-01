@@ -18,6 +18,44 @@ Claude Code.
 | Reserva compactación | Lo que opencode guarda para poder resumir la conversación cuando se llena. |
 | «compacta al llegar a…» | A partir de cuántos tokens opencode resumirá la conversación para hacer sitio. |
 
+## La ventana del contexto
+
+Haz clic en una categoría, por ejemplo «Archivos», y se abre una ventana con todo lo que hay dentro. También se
+abre escribiendo **`/panel-context`**.
+
+![la ventana del contexto con un archivo elegido: lo que se leyó y lo que se cambió](../img/contexto-ventana.png)
+
+A la izquierda están los tipos de contexto, con las piezas del que has elegido; a la derecha, el contenido de
+la pieza:
+
+| Tipo | Qué se ve |
+| --- | --- |
+| Prompt del sistema, archivos de memoria | El texto que recibe la IA. |
+| Herramientas del sistema | Cada herramienta: qué se le explica a la IA, sus parámetros y si se ha usado. |
+| Herramientas MCP | La guía que recibe la IA y cada llamada, con lo que se pidió y lo que devolvió. |
+| Skills | Las disponibles, con para qué sirve cada una, y las que se han cargado. |
+| Archivos | Lo que se ha leído, escrito o cambiado de cada uno. Avisa si se ha leído más de una vez sin cambios, porque eso ocupa sitio sin aportar nada. |
+| Shell | Cada comando y su salida. |
+| Subagentes | El encargo de cada uno y, con «↳», lo que devolvió. |
+| Mensajes | La conversación en orden y, al final, el razonamiento. |
+| Resumen compactado | El resumen que ha hecho opencode de lo anterior. |
+
+![la ventana del contexto con una herramienta elegida](../img/contexto-ventana-herramientas.png)
+
+| Tecla | Qué hace |
+| --- | --- |
+| `↑` `↓` | Pasar de una pieza a otra. |
+| `←` `→` | Ir al tipo anterior o al siguiente. |
+| `re pág` `av pág` | Mover el texto. |
+| Escribir | Buscar una pieza por su nombre, o un tipo. |
+| `enter` | En una terminal estrecha, ver el contenido de la pieza elegida. |
+| `esc` | Borrar lo buscado, volver a la lista o cerrar. |
+
+Cuando opencode compacta la conversación, los mensajes de antes salen del contexto y queda su resumen. La ventana lo
+avisa arriba, y esos mensajes ya no salen en ella.
+
+Los tokens de cada pieza son aproximados: opencode mide el total de cada tipo, y aquí se reparte entre sus piezas.
+
 ## Opciones
 
 ![las opciones de Contexto en /panel-settings](../img/menu-contexto.png)
@@ -27,7 +65,7 @@ Claude Code.
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
 | Barra | normal · mediana · fina · sin barra | normal | El grosor de la barra. |
 | Desglose | visible · oculto | visible | La lista de categorías con sus tokens. |
-| Detalle | oculto · desplegable · siempre abierto | oculto | Lo que hay dentro de cada categoría: qué archivos, qué herramientas… |
+| Detalle | en una ventana · desplegable · siempre abierto · oculto | en una ventana | Cómo se ve lo que hay dentro de cada categoría: qué archivos, qué herramientas… |
 | Libre y reserva | visibles · ocultas | visibles | Las filas de espacio libre y reserva de compactación. |
 | Nota de compactación | visible · oculta | visible | La línea «compacta al llegar a…». |
 
@@ -37,8 +75,9 @@ Claude Code.
 
 ### Detalle
 
-Con **desplegable**, un clic en ▸ abre una categoría y otro en ▾ la cierra. La fila «y N más» abre un
-diálogo con todo lo que ha mandado opencode. Con **siempre abierto**, se ven todas a la vez.
+Con **en una ventana**, un clic en una categoría abre [su ventana](#la-ventana-del-contexto). Con **desplegable**,
+un clic en ▸ la abre en el propio panel y otro en ▾ la cierra; la fila «y N más» lleva a la ventana. Con **siempre
+abierto**, se ven todas a la vez, y un clic también abre la ventana. Con **oculto**, solo salen los totales.
 
 | Desplegable | Siempre abierto |
 | --- | --- |

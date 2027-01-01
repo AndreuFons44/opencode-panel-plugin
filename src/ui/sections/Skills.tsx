@@ -4,7 +4,7 @@
 import { For } from "solid-js"
 import { ago, fit } from "../../lib/format"
 import type { Snapshot } from "../../data/snapshot"
-import { Note, Title, now, theme, ink } from "../parts"
+import { Note, PartialNote, Title, now, theme, ink } from "../parts"
 import { CATEGORY_COLORS, WIDTH } from "../style"
 
 export const Skills = (props: { s: Snapshot }) => {
@@ -12,6 +12,7 @@ export const Skills = (props: { s: Snapshot }) => {
   return (
     <box flexDirection="column">
       <Title label="Skills" right={`${k().length} ${k().length === 1 ? "activada" : "activadas"}`} />
+      <PartialNote s={props.s} />
       {k().length === 0 ? <Note>Ninguna activada</Note> : null}
       <For each={k()}>
         {(skill, i) => (

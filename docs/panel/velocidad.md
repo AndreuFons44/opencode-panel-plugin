@@ -11,7 +11,7 @@ A qué velocidad escribe el modelo.
 | Campo | Qué es |
 | --- | --- |
 | Último turno | Tokens por segundo de la última respuesta, en el color de la empresa del modelo. |
-| Media de la sesión | La media de todos los turnos. |
+| Media de la sesión | La media de todos los turnos. En una conversación larga, «Media reciente»: la de los [últimos mensajes](README.md#solo-de-los-últimos-mensajes). |
 | Minigráfico | Con dos turnos o más, una barrita por turno con su velocidad. |
 
 ## Opciones

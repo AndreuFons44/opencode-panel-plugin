@@ -58,6 +58,13 @@ export const Row = (props: { label: string; value: string; color?: Color }) => (
 /** Línea pequeña y apagada (notas, horas de reinicio…) */
 export const Note = (props: { children: string }) => <text fg={theme().text.faint}>{props.children}</text>
 
+/** Bajo el título de lo que se cuenta a partir de los mensajes, cuando opencode no los tiene todos cargados */
+export const PartialNote = (props: { s: { partial: boolean } }) => (
+  <Show when={props.s.partial}>
+    <Note>Solo de los últimos mensajes</Note>
+  </Show>
+)
+
 /** Barra de progreso estilo Claude Code: █████▌ sobre un carril de fondo */
 export const Bar = (props: { pct: number; color: Color; width?: number; style?: BarStyle }) => {
   const width = () => props.width ?? WIDTH
@@ -144,3 +151,21 @@ export const Fold = (props: { open: boolean; text: string; onToggle: () => void;
     {`${props.lead ?? ""}${props.open ? "▾ menos" : `▸ ${props.text}`}`}
   </text>
 )
+
+/** Lo que se puede pulsar para abrir una ventana: se marca al pasar el ratón */
+export const Clickable = (props: { onClick: () => void; top?: number; children: any }) => {
+  const [over, setOver] = createSignal(false)
+  return (
+    <box
+      flexDirection="row"
+      justifyContent="space-between"
+      marginTop={props.top ?? 0}
+      backgroundColor={over() ? theme().background.raised.high : undefined}
+      onMouseOver={() => setOver(true)}
+      onMouseOut={() => setOver(false)}
+      onMouseUp={props.onClick}
+    >
+      {props.children}
+    </box>
+  )
+}

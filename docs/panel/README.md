@@ -30,5 +30,12 @@ ocultar y ordenar en [Secciones y orden](../ajustes/secciones-y-orden.md). De ar
 
 Las marcadas *(si hay)* solo salen cuando tienen algo que enseñar.
 
+## «Solo de los últimos mensajes»
+
+En una conversación larga, opencode solo tiene cargados los últimos mensajes, unos 20. Herramientas, MCP, Skills,
+Historial y Velocidad cuentan a partir de ellos, así que se quedan cortas: entonces lo avisan debajo del título, y en
+Velocidad la media pasa a llamarse «Media reciente». No tiene que ver con compactar la conversación. Contexto y
+Consumo de la sesión sí son de toda la sesión.
+
 Los colores se adaptan al tema de opencode: en un tema claro, los que no se leerían bien se oscurecen
 lo justo.
