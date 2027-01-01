@@ -442,6 +442,22 @@ export function move(saved: Saved, current: Resolved, section: string, delta: nu
   return { ...saved, order }
 }
 
+/**
+ * Mueve una sección por encima o por debajo de la siguiente que se ve en el panel: las ocultas o sin datos que haya
+ * en medio se saltan (si no, habría que pulsar varias veces sin ver ningún cambio)
+ */
+export function moveShown(saved: Saved, current: Resolved, section: string, delta: number, shown: (id: string) => boolean): Saved {
+  const order = [...current.order]
+  const from = order.indexOf(section)
+  if (from < 0) return saved
+  for (let to = from + delta; order[to] !== undefined; to += delta) {
+    if (!shown(order[to]!)) continue
+    order.splice(to, 0, ...order.splice(from, 1))
+    return { ...saved, order }
+  }
+  return saved
+}
+
 /** Deja una sección como de partida (sus opciones y si se ve; el orden no se toca) */
 export function resetSection(saved: Saved, section: string): Saved {
   const values = { ...saved.values }

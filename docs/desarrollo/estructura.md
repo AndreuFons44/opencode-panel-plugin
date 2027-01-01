@@ -37,6 +37,7 @@ src/
    ├─ menu/             menú /panel-settings
    ├─ Topbar.tsx        barra de conversación (hueco "session.composer.top")
    ├─ Inspector.tsx     ventana con los cambios sin commit y el diff de cada archivo
+   ├─ QuickCard.tsx     el ⚙ de cada sección y de la barra, y la tarjeta rápida que abre
    ├─ ContextWindow.tsx ventana con todo lo que ocupa el contexto y el contenido de cada pieza
    ├─ window.tsx        lo común de las ventanas grandes: ancho, alto y desplazamiento
    ├─ change-parts.tsx  letras y líneas de los cambios, para el panel, la barra y el inspector

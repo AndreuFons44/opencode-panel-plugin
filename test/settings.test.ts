@@ -17,8 +17,7 @@ import {
   wantsChanges,
   setOn,
   setValue,
-  type SectionDef,
-} from "../src/lib/settings.ts"
+  type SectionDef, moveShown } from "../src/lib/settings.ts"
 
 const ids = panelIds()
 
@@ -165,4 +164,15 @@ describe("la barra de conversación (no es una sección del panel)", () => {
     // Un valor de una versión anterior que ya no existe vuelve al de serie
     assert.equal(resolve([{ values: { topbar: { done: "shown" } } }]).values.topbar.done, "time")
   })
+})
+
+test("mover desde la tarjeta salta las secciones que no se ven", () => {
+  const cur = resolve([])
+  const [a, b, c, d] = cur.order as [string, string, string, string]
+  const shown = (id: string) => id !== b
+  assert.deepEqual(moveShown({}, cur, a, 1, shown).order!.slice(0, 4), [b, c, a, d])
+  assert.deepEqual(moveShown({}, cur, c, -1, shown).order!.slice(0, 4), [c, a, b, d])
+  // La primera que se ve no puede subir más
+  assert.deepEqual(moveShown({}, cur, a, -1, shown), {})
+  assert.deepEqual(moveShown({}, cur, c, 1, (id) => id === a), {})
 })

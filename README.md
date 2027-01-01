@@ -42,6 +42,9 @@ Más detalles y comandos para copiar y pegar: [Instalación](docs/empezar/instal
 
 Escribe **`/panel-settings`** en opencode. Los cambios se ven al momento y se guardan solos.
 
+O pasa el ratón por una sección del panel (o por la barra) y pulsa el **⚙**: se abre al lado una
+[tarjeta con sus opciones](docs/ajustes/tarjeta.md).
+
 <img src="docs/img/ajustes-menu.png" alt="menú /panel-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="540">
 
 | Quiero… | Dónde |

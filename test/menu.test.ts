@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { cycle, footerOf, initialIndex, rowsOf, searchRows, SHOW, titleOf } from "../src/lib/menu.ts"
+import { cardTop, choicesOf, cycle, footerOf, initialIndex, rowsOf, searchRows, SHOW, titleOf } from "../src/lib/menu.ts"
 import { panelIds, resolve, SECTION_DEFS } from "../src/lib/settings.ts"
 
 const base = resolve([])
@@ -102,6 +102,26 @@ describe("Buscador", () => {
   test("en las demás pantallas filtra sus filas", () => {
     const rows = searchRows({ kind: "section", section: "context" }, "libre", base, base)
     assert.deepEqual(rows.map((r) => r.id), ["free"])
+  })
+})
+
+describe("Tarjeta rápida", () => {
+  const cur = resolve([{ values: { limits: { bar: "thin" } }, on: { limits: false } }])
+  test("los valores de una opción, con el elegido marcado", () => {
+    assert.deepEqual(choicesOf("limits", "bar", cur).filter((c) => c.on).map((c) => c.label), ["fina"])
+    assert.equal(choicesOf("limits", "bar", cur).length, 4)
+  })
+  test("«Mostrar» es sí o no", () => {
+    assert.deepEqual(choicesOf("limits", SHOW, cur), [
+      { value: "true", label: "sí", on: false },
+      { value: "false", label: "no", on: true },
+    ])
+  })
+  test("sale a la altura de su sección, y más arriba si no cabe", () => {
+    assert.equal(cardTop(5, 10, 40), 5)
+    assert.equal(cardTop(35, 10, 40), 29)
+    assert.equal(cardTop(35, 60, 40), 1)
+    assert.equal(cardTop(-3, 10, 40), 1)
   })
 })
 

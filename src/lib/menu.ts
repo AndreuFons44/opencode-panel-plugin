@@ -213,6 +213,16 @@ export function cycle(section: string, key: string, cur: Resolved, delta: number
   return o.values[(i + delta + o.values.length) % o.values.length]
 }
 
+/** Los valores de una opción, para elegirlos en la misma línea. «Mostrar» es sí o no */
+export function choicesOf(section: string, key: string, cur: Resolved): { value: string; label: string; on: boolean }[] {
+  if (key === SHOW) return [true, false].map((v) => ({ value: String(v), label: yesNo(v), on: cur.on[section] === v }))
+  const o = optionOf(section, key)
+  return (o?.values ?? []).map((v) => ({ value: v, label: labelOf(o!, v), on: cur.values[section][key] === v }))
+}
+
+/** La fila de la tarjeta rápida: la de su sección, o más arriba si no cabe (deja una libre arriba y abajo) */
+export const cardTop = (section: number, height: number, screen: number) => Math.max(1, Math.min(section, screen - height - 1))
+
 /** Dónde se queda la selección al entrar en una pantalla: en el valor actual, si lo hay */
 export function initialIndex(s: Screen, rows: readonly Row[]): number {
   if (s.kind !== "value") return 0
