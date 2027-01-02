@@ -22,6 +22,7 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | [Límites de uso](../panel/limites.md#opciones) | Barra de uso | gruesa · mediana · fina · oculta | gruesa |
 | | Qué límites se ven | los dos · solo 5 h · solo la semana | los dos |
 | | Cuándo se reinicia | lo que falta · la hora | lo que falta |
+| | Uso extra | visible · oculto | oculto |
 | [Consumo de la sesión](../panel/consumo.md#opciones) | Coste en dólares | visible · oculto | visible |
 | [Historial](../panel/historial.md#opciones) | Cuántos turnos se ven | 3 · 6 · 10 | 6 |
 | [Revisión de código](../panel/revision.md#opciones) | Barra de progreso | gruesa · mediana · fina · oculta | oculta |

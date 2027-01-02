@@ -4,7 +4,7 @@
 import type { FirstMessageStore } from "./first-message"
 import type { Plugin } from "@opencode/plugin/tui"
 import { companyOf, isClaudeSubscription, type Company } from "../lib/brands"
-import { latestByWindow, rateLimitIn, toWindow, type LimitSample, type Window } from "../lib/limits"
+import { extraOf, latestByWindow, rateLimitIn, toWindow, type Extra, type LimitSample, type Window } from "../lib/limits"
 import {
   averageSpeed,
   cacheHit,
@@ -86,6 +86,8 @@ export type Snapshot = {
     applies: boolean
     five?: Window
     week?: Window
+    /** El uso extra, si Claude lo dice */
+    extra?: Extra
     /** Momento del dato más reciente */
     at?: number
   }
@@ -284,6 +286,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
         applies: !!ref && (isClaudeSubscription(ref.providerID) || ref.providerID === limitProvider),
         five: toWindow(latest.five_hour?.info),
         week: toWindow(latest.seven_day?.info),
+        extra: extraOf([latest.five_hour, latest.seven_day]),
         at: Math.max(latest.five_hour?.at ?? 0, latest.seven_day?.at ?? 0) || undefined,
       },
     }

@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { fresh, latestByWindow, rateLimitIn, splitWindows, toWindow, windowBarPct, windowKeyOf, windowText } from "../src/lib/limits.ts"
+import { extraOf, fresh, latestByWindow, rateLimitIn, splitWindows, toWindow, windowKeyOf, windowText } from "../src/lib/limits.ts"
 
 describe("rateLimitIn", () => {
   test("encuentra el límite en cualquiera de los sitios donde lo guarda el proveedor", () => {
@@ -86,15 +86,27 @@ describe("splitWindows y latestByWindow", () => {
   })
 })
 
-test("texto y barra de cada ventana", () => {
+test("texto de cada ventana", () => {
   const base = { rejected: false, warning: false, overage: false }
   assert.equal(windowText(undefined), "—")
   assert.equal(windowText({ ...base, pct: 45 }), "45%")
   assert.equal(windowText({ ...base }), "ok")
-  assert.equal(windowText({ ...base, pct: 98, rejected: true }), "tope alcanzado")
-  assert.equal(windowBarPct({ ...base, pct: 98, rejected: true }), 100)
-  assert.equal(windowBarPct({ ...base, pct: 45 }), 45)
-  assert.equal(windowBarPct({ ...base }), 0)
+  // Al llegar al límite, 100%, aunque Claude rechace un poco antes o no mande el %
+  assert.equal(windowText(toWindow({ status: "rejected", utilization: 0.98 })), "100%")
+  assert.equal(windowText(toWindow({ status: "rejected" })), "100%")
+})
+
+test("uso extra: disponible, sin créditos o no disponible, con el dato más reciente", () => {
+  const s = (at: number, overageStatus?: string, overageDisabledReason?: string) => ({ at, info: { overageStatus, overageDisabledReason } })
+  assert.equal(extraOf([s(1, "allowed")]), "disponible")
+  assert.equal(extraOf([s(1, "allowed_warning")]), "disponible")
+  assert.equal(extraOf([s(1, "rejected", "out_of_credits")]), "sin créditos")
+  assert.equal(extraOf([s(1, "rejected", "otra")]), "no disponible")
+  assert.equal(extraOf([s(1, "allowed"), undefined, s(2, "rejected", "out_of_credits")]), "sin créditos")
+  assert.equal(extraOf([s(1), undefined]), undefined)
+  // También cuando las ventanas llegan juntas
+  const both = latestByWindow([{ at: 1, info: { overageStatus: "allowed", unifiedWindows: { five_hour: { utilization: 0.1 } } } }])
+  assert.equal(extraOf([both.five_hour]), "disponible")
 })
 
 describe("fresh: la ventana vista ahora", () => {

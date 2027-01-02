@@ -157,6 +157,14 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         [["in", "lo que falta"], ["at", "la hora"]],
         "in",
       ),
+      opt(
+        "Contenido",
+        "extra",
+        "Uso extra",
+        "Si puedes seguir, pagando aparte, al llegar al límite. Mientras se está cobrando sale siempre",
+        [["shown", "visible"], ["hidden", "oculto"]],
+        "hidden",
+      ),
     ],
   },
   {
