@@ -22,7 +22,7 @@ import { categoriesOf, reserveOf, type Category } from "../lib/context-buckets"
 import { skillsUsed, toolUsage, type SkillUse, type ToolMsg, type ToolUsage } from "../lib/tools"
 import { todoList, type TodoList } from "../lib/todos"
 import { activityOf, type JobLike } from "../lib/jobs"
-import { inputsText, otherModels, priceText } from "../lib/model"
+import { otherModels } from "../lib/model"
 import { mcpRows, type McpRow } from "../lib/mcp"
 import { reviewsOf, type Changes, type Review } from "../lib/review"
 import type { ChangesStore } from "./changes-store"
@@ -41,9 +41,6 @@ export type Snapshot = {
   /** Lo que opencode sabe del modelo; lo que no, sin definir */
   model: {
     limit?: number
-    /** Qué admite además de texto */
-    inputs?: string
-    price?: string
     /** Los demás modelos con turnos en la conversación */
     others: { name: string; turns: number }[]
   }
@@ -233,8 +230,6 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       effort: ref?.variant ? (EFFORT[ref.variant] ?? ref.variant) : variants.length ? "por defecto" : undefined,
       model: {
         limit: model?.limit.context || undefined,
-        inputs: inputsText(model?.capabilities?.input),
-        price: priceText(model?.cost),
         others: otherModels(turns, isCurrent).map((m) => ({ name: modelInfo(m.providerID, m.id)?.name ?? m.id, turns: m.turns })),
       },
       context: contextOf(lastUsage(list), model?.limit.context ?? 0),

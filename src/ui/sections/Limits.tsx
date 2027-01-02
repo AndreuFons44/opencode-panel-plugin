@@ -14,7 +14,7 @@ const barStyle = () => settings().current().values.limits.bar
 /** Reinicio (menú → Límites de uso → Reinicio): lo que falta o la hora */
 const resetText = (ms: number) => (settings().current().values.limits.reset === "at" ? atTime(ms, now()) : until(ms, now()))
 
-/** Aviso de ritmo (menú → Límites de uso): si no llega, siempre u oculto */
+/** Aviso de ritmo (menú → Límites de uso): oculto de serie, si no llega o siempre */
 const Pace = (props: { k: WindowKey; w?: Window }) => {
   const mode = () => settings().current().values.limits.pace
   const pace = () => (mode() === "hidden" ? undefined : paceOf(props.w, WINDOW_MS[props.k], now()))

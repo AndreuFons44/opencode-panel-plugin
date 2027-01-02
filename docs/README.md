@@ -65,7 +65,6 @@ Todos los ajustes están en **`/panel-settings`** (o «Panel settings» con `ctr
 | la hora del reinicio en vez de lo que falta | Límites de uso › Cuándo se reinicia · [más](panel/limites.md#opciones) |
 | ver u ocultar el coste en dólares | Consumo de la sesión › Coste en dólares · [más](panel/consumo.md#opciones) |
 | más o menos turnos en el historial | Historial › Cuántos turnos se ven · [más](panel/historial.md#opciones) |
-| cambiar el esfuerzo del modelo | Un clic en el esfuerzo, en la sección Modelo · [más](panel/modelo.md) |
 | ver los archivos sin commit | Cambios sin commit › Mostrar sección · [más](panel/cambios.md#opciones) |
 | que las tareas terminadas se queden más tiempo | En segundo plano › Tareas terminadas · [más](panel/segundo-plano.md#opciones) |
 | ver enteros los textos largos de los subagentes | En segundo plano › Textos largos · [más](panel/segundo-plano.md#opciones) |

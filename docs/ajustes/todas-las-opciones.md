@@ -10,8 +10,6 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | [Modelo](../panel/modelo.md#opciones) | Cómo se ve | completo · en una línea | completo |
 | | Modo | visible · oculto | oculto |
 | | Contexto máximo | visible · oculto | oculto |
-| | Qué admite | visible · oculto | oculto |
-| | Precio | visible · oculto | oculto |
 | | Otros modelos usados | visibles · ocultos | ocultos |
 | [Contexto](../panel/contexto.md#opciones) | Barra de uso | gruesa · mediana · fina · oculta | gruesa |
 | | Lista de categorías | visible · oculto | visible |
@@ -23,7 +21,7 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | | Errores | una línea · enteros | una línea |
 | [Límites de uso](../panel/limites.md#opciones) | Barra de uso | gruesa · mediana · fina · oculta | gruesa |
 | | Qué límites se ven | los dos · solo 5 h · solo la semana | los dos |
-| | Aviso de ritmo | si no llega · siempre · oculto | si no llega |
+| | Aviso de ritmo | si no llega · siempre · oculto | oculto |
 | | Cuándo se reinicia | lo que falta · la hora | lo que falta |
 | [Consumo de la sesión](../panel/consumo.md#opciones) | Coste en dólares | visible · oculto | visible |
 | [Historial](../panel/historial.md#opciones) | Cuántos turnos se ven | 3 · 6 · 10 | 6 |
