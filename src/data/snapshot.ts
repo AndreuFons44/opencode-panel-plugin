@@ -100,12 +100,6 @@ const safe = <T,>(fn: () => T, fallback: T): T => {
   }
 }
 
-/** Una ventana de los límites, con el momento del dato */
-const measured = (s: LimitSample | undefined): Window | undefined => {
-  const w = toWindow(s?.info)
-  return w && { ...w, at: s?.at }
-}
-
 /** Cuánto se espera para volver a pedir los mensajes de una sesión si falla */
 const RETRY = 5000
 
@@ -288,8 +282,8 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       avgSpeed: averageSpeed(turns),
       limits: {
         applies: !!ref && (isClaudeSubscription(ref.providerID) || ref.providerID === limitProvider),
-        five: measured(latest.five_hour),
-        week: measured(latest.seven_day),
+        five: toWindow(latest.five_hour?.info),
+        week: toWindow(latest.seven_day?.info),
         at: Math.max(latest.five_hour?.at ?? 0, latest.seven_day?.at ?? 0) || undefined,
       },
     }

@@ -151,14 +151,6 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       ),
       opt(
         "Contenido",
-        "pace",
-        "Aviso de ritmo",
-        "Si al ritmo que llevas se agota antes del reinicio. Es una estimación",
-        [["short", "si no llega"], ["always", "siempre"], ["hidden", "oculto"]],
-        "hidden",
-      ),
-      opt(
-        "Contenido",
         "reset",
         "Cuándo se reinicia",
         "En cada límite: lo que falta («en 2h 10m») o la hora («a las 18:00»)",
