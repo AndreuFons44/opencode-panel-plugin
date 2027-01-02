@@ -1,8 +1,9 @@
 /** @jsxImportSource @opentui/solid */
 // Historial de turnos: gráfico de tokens generados y lista de los últimos turnos.
 
-import { For } from "solid-js"
-import { ago, plural, sparkline, tokens } from "../../lib/format"
+import { For, Show } from "solid-js"
+import { ago, duration, fit, plural, sparkline, tokens } from "../../lib/format"
+import { askedText } from "../../lib/review"
 import { turnSpeed, type Turn } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
 import { Note, PartialNote, Title, now, settings, theme, ink } from "../parts"
@@ -24,6 +25,15 @@ export const History = (props: { s: Snapshot }) => {
     return rowLeft(t).length + 1 + long.length <= WIDTH ? long : `${v.toFixed(0)}t/s ${when}`
   }
 
+  const opts = () => settings().current().values.history
+  /** Con «lo que pediste»: cuánto tardó y hace cuánto. El que está en marcha, desde cuándo */
+  const askedRight = (t: Turn) => {
+    const when = ago(t.end ?? t.start, now())
+    return t.end ? `${duration((t.end - t.start) / 1000)} · ${when}` : when
+  }
+  const askedLeft = (t: Turn) => fit(`#${t.index} ${askedText(t.asked)}`, WIDTH, askedRight(t))
+  const asked = () => opts().show === "asked"
+
   return (
     <box flexDirection="column">
       <Title label="Historial" right={plural(turns().length, "turno", "turnos")} />
@@ -32,12 +42,14 @@ export const History = (props: { s: Snapshot }) => {
         <Note>Aún no hay turnos en esta sesión</Note>
       ) : (
         <box flexDirection="column">
-          <text fg={accent()}>{sparkline(turns().slice(-WIDTH).map((t) => t.output))}</text>
+          <Show when={opts().chart !== "hidden"}>
+            <text fg={accent()}>{sparkline(turns().slice(-WIDTH).map((t) => t.output))}</text>
+          </Show>
           <For each={recent()}>
             {(t, i) => (
               <box flexDirection="row" justifyContent="space-between">
-                <text fg={i() === 0 ? theme().text.base : theme().text.muted}>{rowLeft(t)}</text>
-                <text fg={theme().text.faint}>{rowRight(t)}</text>
+                <text fg={i() === 0 ? theme().text.base : theme().text.muted}>{asked() ? askedLeft(t) : rowLeft(t)}</text>
+                <text fg={theme().text.faint}>{asked() ? askedRight(t) : rowRight(t)}</text>
               </box>
             )}
           </For>

@@ -12,9 +12,9 @@ describe("Panel settings (primera pantalla)", () => {
     assert.deepEqual(rows.slice(0, 2).map((r) => r.id), ["order", "topbar"])
     assert.deepEqual(rows.filter((r) => r.group === "Secciones").map((r) => r.id), panelIds())
   })
-  test("debajo, cuántas opciones tiene: singular con una, plural con varias", () => {
+  test("debajo, cuántas opciones tiene: las de la sección, sin Mostrar sección", () => {
     const rows = rowsOf({ kind: "root" }, base, base)
-    assert.equal(rows.find((r) => r.id === "history")!.description, "1 opción")
+    assert.equal(rows.find((r) => r.id === "history")!.description, "3 opciones")
     assert.equal(rows.find((r) => r.id === "context")!.description, "5 opciones")
   })
   test("a la derecha: cambios u oculta", () => {

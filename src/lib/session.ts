@@ -12,6 +12,8 @@ export type Msg = {
   model?: { providerID: string; id: string; variant?: string }
   tokens?: Tokens
   native?: unknown
+  /** Lo que escribió el usuario (mensajes «user») */
+  text?: string
 }
 
 export type Assistant = Msg & { type: "assistant"; tokens: Tokens }
@@ -82,6 +84,10 @@ export type Turn = {
   /** segundos generando (del primer token al final de cada paso) */
   genSecs: number
   model?: { providerID: string; id: string }
+  /** Lo que pidió el usuario; sin definir si el turno lo reanudó otra cosa */
+  asked?: string
+  /** Segundos desde que se pide hasta el primer token, en el primer paso */
+  wait?: number
   /** Se paró antes de terminar: interrumpido o con un fallo */
   cut?: boolean
 }
@@ -89,9 +95,11 @@ export type Turn = {
 export function turnsOf(messages: readonly Msg[]): Turn[] {
   const turns: Turn[] = []
   let current: Turn | undefined
+  let asked: string | undefined
   for (const m of messages) {
     if (m.type === "user") {
       current = undefined
+      asked = m.text
       continue
     }
     if (m.type === "idle") {
@@ -111,7 +119,10 @@ export function turnsOf(messages: readonly Msg[]): Turn[] {
         written: 0,
         generated: 0,
         genSecs: 0,
+        asked,
+        wait: m.time.firstToken ? Math.max(0, (m.time.firstToken - m.time.created) / 1000) : undefined,
       }
+      asked = undefined
       turns.push(current)
     }
     const t = m.tokens
@@ -172,6 +183,19 @@ export const cacheHit = (t?: Tokens) => {
 
 /** Todos los tokens de la sesión: entrada, salida, razonamiento y caché */
 export const sessionTotal = (t?: Tokens) => (t ? t.input + t.output + t.reasoning + t.cache.read + t.cache.write : 0)
+
+/** Las sesiones que cuelgan de una: sus subagentes y los de ellos. `parentOf`: la madre de cada sesión */
+export function descendantsOf(id: string, family: readonly string[], parentOf: (id: string) => string | undefined): string[] {
+  const out = new Set<string>()
+  for (let size = -1; size !== out.size; ) {
+    size = out.size
+    for (const x of family) {
+      const parent = parentOf(x)
+      if (x !== id && parent && (parent === id || out.has(parent))) out.add(x)
+    }
+  }
+  return [...out]
+}
 
 /** Si el modelo usa caché (los locales no: entonces no se enseñan esas filas) */
 export const usesCache = (t?: Tokens) => !!t && t.cache.read + t.cache.write > 0

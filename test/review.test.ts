@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, reviewsBar, reviewsTitle, reviewsVisible, shortPath, targetText } from "../src/lib/review.ts"
+import { askedText, afterText, changesOf, isReviewer, reviewsOf, linesText, reviewInput, reviewsBar, reviewsTitle, reviewsVisible, shortPath, targetText } from "../src/lib/review.ts"
 
 const lastReview = (m: Parameters<typeof reviewsOf>[0], running: boolean) => reviewsOf(m, running)[0]
 const prompt = (input = "") => `You are a code reviewer. Your job is to review code changes.\n\n---\n\nInput: ${input}\n\n---\n\n## Determining`
@@ -213,4 +213,12 @@ describe("cuánto se queda una revisión acabada", () => {
     const active = reviewsOf([user(prompt(), 1000), step(1100)], true)
     assert.equal(reviewsVisible(active, 10 ** 12, "none").length, 1)
   })
+})
+
+test("askedText: lo que se pidió, en una línea", () => {
+  assert.equal(askedText("Arregla\n  esto"), "Arregla esto")
+  assert.equal(askedText(""), "(solo archivos)")
+  assert.equal(askedText(undefined), "(continúa)")
+  assert.equal(askedText("You are a code reviewer.\nInput: src/\n"), "/review src/")
+  assert.equal(askedText("You are a code reviewer.\nInput: \n"), "/review")
 })

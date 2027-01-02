@@ -16,7 +16,10 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | | Detalle de cada categoría | en una ventana · desplegable · siempre abierto · oculto | en una ventana |
 | | Espacio libre y reserva | visible · oculto | visible |
 | | Nota de compactación | visible · oculta | visible |
-| [Herramientas](../panel/herramientas.md#opciones) | Cuántas se ven | todas · las 5 más usadas | todas |
+| [Herramientas](../panel/herramientas.md#opciones) | Cuántas se ven | todas · las 5 primeras | todas |
+| | Orden | por usos · por tiempo | por usos |
+| | Tiempo de cada una | visible · oculto | oculto |
+| | Último fallo | visible · oculto | oculto |
 | [MCP](../panel/mcp.md#opciones) | Uso en la sesión | veces y funciones · solo veces · oculto | veces y funciones |
 | | Errores | una línea · enteros | una línea |
 | [Límites de uso](../panel/limites.md#opciones) | Barra de uso | gruesa · mediana · fina · oculta | gruesa |
@@ -24,7 +27,13 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | | Cuándo se reinicia | lo que falta · la hora | lo que falta |
 | | Uso extra | visible · oculto | oculto |
 | [Consumo de la sesión](../panel/consumo.md#opciones) | Coste en dólares | visible · oculto | visible |
+| | Caché | entera · plegada · oculta | entera |
+| | Subagentes | visibles · ocultos | ocultos |
+| [Velocidad](../panel/velocidad.md#opciones) | Gráfico | visible · oculto | visible |
+| | Cuánto tarda en empezar | visible · oculto | oculto |
 | [Historial](../panel/historial.md#opciones) | Cuántos turnos se ven | 3 · 6 · 10 | 6 |
+| | Gráfico | visible · oculto | visible |
+| | Qué enseña cada turno | los tokens · lo que pediste | los tokens |
 | [Revisión de código](../panel/revision.md#opciones) | Barra de progreso | gruesa · mediana · fina · oculta | oculta |
 | | Agentes revisores | visibles · ocultos | visibles |
 | | Qué está haciendo | visible · oculto | visible |
@@ -50,4 +59,4 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | | Aviso al cambiar de modo | pestaña de color · etiqueta encima · barra de color · oculto | pestaña de color |
 | | Aviso al acabar | solo el tiempo · con tok/s · con tokens · oculto | solo el tiempo |
 
-Skills y Velocidad solo tienen *Mostrar sección*.
+Skills solo tiene *Mostrar sección*.

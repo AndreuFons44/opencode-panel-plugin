@@ -17,7 +17,7 @@ import {
   type Msg,
   type Tokens,
   type Turn,
-  type Work, onlyLatest } from "../lib/session"
+  type Work, descendantsOf, onlyLatest, sessionTotal } from "../lib/session"
 import { categoriesOf, reserveOf, type Category } from "../lib/context-buckets"
 import { skillsUsed, toolUsage, type SkillUse, type ToolMsg, type ToolUsage } from "../lib/tools"
 import { todoList, type TodoList } from "../lib/todos"
@@ -71,6 +71,8 @@ export type Snapshot = {
   /** Cambios sin commit de la carpeta de la sesión; undefined si no hay git */
   changes?: Changes
   totals?: Tokens
+  /** Los subagentes de la sesión (también los de sus subagentes) y sus tokens, que no van en `totals` */
+  subagents: { count: number; tokens: number }
   /** Lo que lleva gastado la sesión en dólares, según opencode (0 con suscripción o modelos locales) */
   cost: number
   cacheHit: number
@@ -138,6 +140,13 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       ctx.data.session.message.sync(sessionID).catch(() => setTimeout(() => synced.delete(sessionID), RETRY))
     }
     return list as unknown as Msg[]
+  }
+
+  /** Cuántos subagentes cuelgan de una sesión y los tokens que llevan: opencode no los suma a los de la sesión */
+  const subagentsOf = (sessionID: string) => {
+    const family = safe(() => ctx.data.session.family(sessionID), [] as string[])
+    const ids = descendantsOf(sessionID, family, (id) => (ctx.data.session.get(id) as { parentID?: string } | undefined)?.parentID)
+    return { count: ids.length, tokens: ids.reduce((n, id) => n + sessionTotal(ctx.data.session.get(id)?.tokens), 0) }
   }
 
   const modelInfo = (providerID?: string, modelID?: string) =>
@@ -275,6 +284,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       ),
       changes: (directory ? changesStore.get(directory) : undefined) ?? undefined,
       totals: session?.tokens,
+      subagents: sessionID ? subagentsOf(sessionID) : { count: 0, tokens: 0 },
       cost: Number((session as { cost?: number } | undefined)?.cost) || 0,
       cacheHit: cacheHit(session?.tokens),
       turns,

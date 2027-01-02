@@ -5,7 +5,7 @@
 export type ToolPart = {
   type: "tool"
   name: string
-  state: { status: string; input?: Record<string, unknown> }
+  state: { status: string; input?: Record<string, unknown>; error?: { message?: string }; metadata?: Record<string, unknown> }
   time: { created: number; ran?: number; completed?: number }
 }
 
@@ -17,7 +17,8 @@ export type ToolMsg = {
   content?: readonly { type: string }[]
 }
 
-export type ToolCount = { name: string; count: number; errors: number }
+/** ms: lo que han tardado todas sus llamadas */
+export type ToolCount = { name: string; count: number; errors: number; ms: number }
 export type McpGroup = ToolCount & { tools: ToolCount[] }
 
 export type ToolUsage = {
@@ -26,6 +27,8 @@ export type ToolUsage = {
   tools: ToolCount[]
   /** Herramientas de MCP agrupadas por servidor */
   mcp: McpGroup[]
+  /** La última que falló de las propias, y por qué */
+  failed?: { name: string; text: string }
   /** La que se está ejecutando ahora, si hay alguna */
   running?: { name: string; since: number }
 }
@@ -68,20 +71,44 @@ export function mcpCallsInCode(code: string, servers: readonly string[]): [strin
   return [...found.values()]
 }
 
-const bump = (map: Map<string, ToolCount>, name: string, error: boolean) => {
-  const item = map.get(name) ?? { name, count: 0, errors: 0 }
+const bump = (map: Map<string, ToolCount>, name: string, error: boolean, ms: number) => {
+  const item = map.get(name) ?? { name, count: 0, errors: 0, ms: 0 }
   item.count++
+  item.ms += ms
   if (error) item.errors++
   map.set(name, item)
   return item
 }
 const sorted = <T extends ToolCount>(list: Iterable<T>) => [...list].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
 
+/** Las mismas, primero las que más han tardado */
+export const byTime = (list: readonly ToolCount[]) => [...list].sort((a, b) => b.ms - a.ms || b.count - a.count || a.name.localeCompare(b.name))
+
+const oneLine = (s: string) => s.replace(/\s+/g, " ").trim()
+
+/**
+ * Por qué falló una llamada, en una línea; undefined si fue bien. Un comando que acaba mal no es un error para
+ * opencode (da la llamada por buena): se ve en su código de salida.
+ */
+export function failureOf(part: ToolPart): string | undefined {
+  const s = part.state
+  if (s.status === "error") {
+    const text = oneLine(s.error?.message ?? "")
+    return /rejected permission/i.test(text) ? "permiso rechazado" : text || "ha fallado"
+  }
+  const exit = s.metadata?.exit
+  if (typeof exit !== "number" || exit === 0) return undefined
+  // «cd carpeta && npm test»: lo que importa es lo de después
+  const command = oneLine(String(s.input?.command ?? "")).replace(/^cd \S+ (?:&&|;) /, "")
+  return `código ${exit}${command ? `: ${command}` : ""}`
+}
+
 export function toolUsage(messages: readonly ToolMsg[], mcpServers: readonly string[]): ToolUsage {
   const own = new Map<string, ToolCount>()
   const groups = new Map<string, { group: ToolCount; tools: Map<string, ToolCount> }>()
   let total = 0
   let running: ToolUsage["running"]
+  let failed: ToolUsage["failed"]
 
   for (const m of messages) {
     if (m.type !== "assistant" || !m.content) continue
@@ -95,18 +122,22 @@ export function toolUsage(messages: readonly ToolMsg[], mcpServers: readonly str
       }
       total++
       const error = status === "error"
+      const ms = part.time.completed ? Math.max(0, part.time.completed - (part.time.ran ?? part.time.created)) : 0
       const code = part.state.input?.code
       const direct = mcpToolOf(part.name, mcpServers)
       const calls = direct ? [direct] : typeof code === "string" ? mcpCallsInCode(code, mcpServers) : []
       if (!calls.length) {
-        bump(own, part.name, error)
+        bump(own, part.name, error, ms)
+        const text = failureOf(part)
+        if (text) failed = { name: part.name, text }
         continue
       }
       for (const [server, tool] of calls) {
-        const g = groups.get(server) ?? { group: { name: server, count: 0, errors: 0 }, tools: new Map() }
+        const g = groups.get(server) ?? { group: { name: server, count: 0, errors: 0, ms: 0 }, tools: new Map() }
         g.group.count++
+        g.group.ms += ms
         if (error) g.group.errors++
-        bump(g.tools, tool, error)
+        bump(g.tools, tool, error, ms)
         groups.set(server, g)
       }
     }
@@ -117,6 +148,7 @@ export function toolUsage(messages: readonly ToolMsg[], mcpServers: readonly str
     tools: sorted(own.values()),
     mcp: sorted([...groups.values()].map((g) => ({ ...g.group, tools: sorted(g.tools.values()) }))),
     running,
+    failed,
   }
 }
 

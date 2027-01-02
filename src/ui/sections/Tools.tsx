@@ -2,9 +2,9 @@
 // Herramientas propias de opencode usadas en la sesión: la que se está ejecutando y las veces de cada una
 // (errores en rojo). Las llamadas a servidores MCP se cuentan en la sección MCP.
 
-import { createSignal, For, onCleanup } from "solid-js"
-import { duration, fit } from "../../lib/format"
-import type { ToolCount } from "../../lib/tools"
+import { createSignal, For, onCleanup, Show } from "solid-js"
+import { clip, duration, fit } from "../../lib/format"
+import { byTime, type ToolCount } from "../../lib/tools"
 import type { Snapshot } from "../../data/snapshot"
 import { Fold, Note, PartialNote, Title, settings, theme, ink } from "../parts"
 import { WIDTH } from "../style"
@@ -20,17 +20,22 @@ const Count = (props: { item: ToolCount }) => (
 /** Lo que ocupa Count, para recortar el nombre a lo que quede */
 const countText = (item: ToolCount) => `×${item.count}${item.errors ? ` ✗${item.errors}` : ""}`
 
-/** Con «las 5 más usadas» (menú → Herramientas → Cuántas), cuántas se ven */
+const opts = () => settings().current().values.tools
+/** El tiempo de cada una, en una columna a la derecha (menú → Herramientas → Tiempo de cada una) */
+const timeText = (item: ToolCount) => (opts().time === "shown" ? (item.ms < 1000 ? "<1s" : duration(item.ms / 1000)).padStart(8) : "")
+
+/** Con «las 5 primeras» (menú → Herramientas → Cuántas), cuántas se ven */
 export const TOP_TOOLS = 5
 /** Si la lista recortada está desplegada (se recuerda al reiniciar) */
 const OPEN_KEY = "tools.list"
 
 export const Tools = (props: { s: Snapshot }) => {
   const u = () => props.s.tools
-  // Ya vienen ordenadas de más a menos usadas. Con «las 5 más usadas», «▸ N más» despliega el resto
-  const top = () => settings().current().values.tools.count === "top" && u().tools.length > TOP_TOOLS
+  // Ya vienen ordenadas de más a menos usadas. Con «las 5 primeras», «▸ N más» despliega el resto
+  const list = () => (opts().sort === "time" ? byTime(u().tools) : u().tools)
+  const top = () => opts().count === "top" && u().tools.length > TOP_TOOLS
   const open = () => settings().isOpen(OPEN_KEY)
-  const shown = () => (top() && !open() ? u().tools.slice(0, TOP_TOOLS) : u().tools)
+  const shown = () => (top() && !open() ? list().slice(0, TOP_TOOLS) : list())
   const rest = () => u().tools.length - TOP_TOOLS
   const accent = () => (props.s.company.color ? ink(props.s.company.color) : theme().text.base)
   const total = () => u().tools.reduce((s, t) => s + t.count, 0)
@@ -54,9 +59,19 @@ export const Tools = (props: { s: Snapshot }) => {
       {total() === 0 && !u().running ? <Note>{props.s.partial ? "Ninguna usada" : "Ninguna usada en esta sesión"}</Note> : null}
       <For each={shown()}>
         {(item) => (
-          <box flexDirection="row" justifyContent="space-between">
-            <text fg={theme().text.muted}>{fit(item.name, WIDTH, countText(item))}</text>
-            <Count item={item} />
+          <box flexDirection="column">
+            <box flexDirection="row" justifyContent="space-between">
+              <text fg={theme().text.muted}>{fit(item.name, WIDTH, countText(item), timeText(item))}</text>
+              <box flexDirection="row">
+                <Count item={item} />
+                <Show when={timeText(item)}>
+                  <text fg={theme().text.faint}>{timeText(item)}</text>
+                </Show>
+              </box>
+            </box>
+            <Show when={opts().failure === "shown" && u().failed?.name === item.name}>
+              <text fg={ink(theme().text.feedback.error.base)}>{`  └ ${clip(u().failed?.text ?? "", WIDTH - 4)}`}</text>
+            </Show>
           </box>
         )}
       </For>

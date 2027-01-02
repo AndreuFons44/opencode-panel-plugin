@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { averageSpeed, cacheHit, contextOf, lastUsage, onlyLatest, sessionTotal, turnSpeed, turnsOf, usesCache, workOf, type Msg } from "../src/lib/session.ts"
+import { averageSpeed, cacheHit, contextOf, descendantsOf, lastUsage, onlyLatest, sessionTotal, turnSpeed, turnsOf, usesCache, workOf, type Msg } from "../src/lib/session.ts"
 
 const tok = (input: number, output: number, read = 0, write = 0, reasoning = 0) => ({
   input,
@@ -149,4 +149,21 @@ describe("el trabajo en curso", () => {
     assert.deepEqual(workOf([msg("idle", 4), msg("model-switched", 5), msg("user", 10)]), { start: 10, stepped: false })
     assert.equal(workOf([msg("idle", 4), msg("model-switched", 5)]), undefined)
   })
+})
+
+test("lo pedido y la espera de cada turno", () => {
+  const turns = turnsOf([
+    { ...user(0), text: "hola" },
+    step(1000, tok(1, 1), 1900, 3000),
+    step(3000, tok(1, 1), 9000, 9500),
+    { type: "idle", time: { created: 9500 } },
+    step(20_000, tok(1, 1)),
+  ])
+  assert.deepEqual(turns.map((t) => [t.asked, t.wait]), [["hola", 0.9], [undefined, undefined]])
+})
+
+test("descendantsOf: los subagentes de una sesión, no su madre ni sus hermanas", () => {
+  const parents: Record<string, string> = { nieta: "hija", hija: "yo", yo: "madre", hermana: "madre" }
+  assert.deepEqual(descendantsOf("yo", ["nieta", "madre", "yo", "hija", "hermana"], (id) => parents[id]).sort(), ["hija", "nieta"])
+  assert.deepEqual(descendantsOf("yo", [], () => undefined), [])
 })
