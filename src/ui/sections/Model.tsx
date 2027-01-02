@@ -6,14 +6,14 @@ import { createSignal, For, onCleanup, Show } from "solid-js"
 import { fit, plural, tokens } from "../../lib/format"
 import { shortName } from "../../lib/model"
 import type { Snapshot } from "../../data/snapshot"
-import { Note, pluginContext, Row, Title, settings, theme, ink } from "../parts"
+import { brandInk, Note, pluginContext, Row, Title, settings, theme } from "../parts"
 import { findComposer, readMode } from "../prompt"
 import { WIDTH } from "../style"
 
 const opts = () => settings().current().values.model
 
 /** El esfuerzo va en el color de la empresa */
-const effortColor = (s: Snapshot) => (s.company.color ? ink(s.company.color) : theme().text.base)
+const effortColor = (s: Snapshot) => brandInk(s)
 
 /** El modo elegido en el cuadro de texto (Build, Plan…). En un subagente no hay cuadro, y no sale */
 const Mode = () => {
@@ -55,7 +55,7 @@ export const Model = (props: { s: Snapshot }) => {
           </box>
         }
       >
-        <box flexDirection="row" justifyContent="space-between" paddingTop={1}>
+        <box flexDirection="row" justifyContent="space-between">
           <text fg={theme().text.base}>
             <b>Modelo</b>
           </text>

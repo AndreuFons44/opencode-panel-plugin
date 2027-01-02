@@ -9,12 +9,12 @@ En `/panel-settings` › Barra de conversación, o con el ⛯ que sale al pasar 
 
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
-| Mostrar | sí · no | sí | Si la barra sale encima del cuadro de texto. |
+| Mostrar barra | sí · no | sí | Si la barra sale encima del cuadro de texto. |
 | En la pantalla de inicio | visible · oculta | visible | Si también sale al empezar, antes de la primera pregunta. |
-| Fondo | al trabajar · siempre · nunca | al trabajar | Cuándo se pinta con el color del proveedor. Con «siempre», también en reposo. |
-| Repetidos de opencode | ocultos · visibles | ocultos | Esconde lo que opencode ya enseña y la barra repite (ver abajo). |
+| Color de fondo | al trabajar · siempre · nunca | al trabajar | Cuándo se pinta con el color del proveedor. Con «siempre», también en reposo. |
+| Datos que opencode repite | ocultos · visibles | ocultos | Esconde lo que opencode ya enseña y la barra repite (ver abajo). |
 | Modo | oculto · visible | oculto | El modo de opencode (Build, Plan…) delante del modelo, con su color. |
-| Proveedor | visible · oculto | visible | Con qué se conecta el modelo. |
+| Conexión | visible · oculto | visible | Con qué se conecta el modelo. |
 | Esfuerzo | visible · oculto | visible | El nivel de razonamiento. |
 | Límite de 5 h | visible · oculto | visible | El % de la ventana de 5 h de Claude (solo con suscripción). |
 | Cambios sin commit | encima de la barra · en la barra · ocultos | ocultos | Las líneas añadidas y quitadas sin commit (ver abajo). |
@@ -25,7 +25,7 @@ En `/panel-settings` › Barra de conversación, o con el ⛯ que sale al pasar 
 
 ![la barra de serie, con fondo siempre, con el modo y solo con el modelo](../img/barra-opciones.png)
 
-De arriba abajo: de serie; con *Fondo › siempre*; con *Modo › visible*; y con proveedor, esfuerzo y
+De arriba abajo: de serie; con *Color de fondo › siempre*; con *Modo › visible*; y con conexión, esfuerzo y
 límite de 5 h ocultos.
 
 ## Cambios sin commit
@@ -46,7 +46,7 @@ Sin cambios, o si la carpeta no usa git, no sale. En la pantalla de inicio tampo
 conversación. Si haces el commit fuera de opencode, tarda hasta medio minuto en quitarse. Los archivos
 uno a uno están en la sección [Cambios sin commit](../panel/cambios.md) del panel.
 
-## Repetidos de opencode
+## Datos que opencode repite
 
 Mientras la barra está puesta, esconde la línea «Plan · modelo» del cuadro de texto y el consumo de
 abajo, que ya salen en la barra. Al quitar la barra vuelven solos.

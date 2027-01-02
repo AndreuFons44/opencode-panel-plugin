@@ -1,93 +1,75 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { cardTop, choicesOf, cycle, footerOf, initialIndex, rowsOf, searchRows, SHOW, titleOf } from "../src/lib/menu.ts"
+import { cardTop, choicesOf, cycle, footerOf, itemsOf, menuWidths, RESET, rowsOf, SHOW, totalChanges } from "../src/lib/menu.ts"
 import { panelIds, resolve, SECTION_DEFS } from "../src/lib/settings.ts"
 
 const base = resolve([])
 
-describe("Panel settings (primera pantalla)", () => {
-  test("Panel: Secciones y orden y la barra de conversación; Secciones: las del panel en orden", () => {
-    const rows = rowsOf({ kind: "root" }, base, base)
-    assert.deepEqual(rows.filter((r) => r.group === "Panel").map((r) => r.id), ["order", "topbar"])
-    assert.deepEqual(rows.slice(0, 2).map((r) => r.id), ["order", "topbar"])
-    assert.deepEqual(rows.filter((r) => r.group === "Secciones").map((r) => r.id), panelIds())
+describe("La lista de la izquierda", () => {
+  test("Panel: General y la barra; Secciones: las del panel, en su orden", () => {
+    const list = itemsOf(base, base)
+    assert.deepEqual(list.filter((i) => i.group === "Panel").map((i) => [i.id, i.on, i.moves]), [["general", undefined, false], ["topbar", true, false]])
+    assert.deepEqual(list.filter((i) => i.group === "Secciones").map((i) => i.id), panelIds())
+    assert.ok(list.filter((i) => i.group === "Secciones").every((i) => i.moves))
   })
-  test("debajo, cuántas opciones tiene: las de la sección, sin Mostrar sección", () => {
-    const rows = rowsOf({ kind: "root" }, base, base)
-    assert.equal(rows.find((r) => r.id === "history")!.description, "3 opciones")
-    assert.equal(rows.find((r) => r.id === "context")!.description, "5 opciones")
-  })
-  test("a la derecha: cambios u oculta", () => {
+  test("cuántos cambios tiene cada una; estar oculta no cuenta, ya se ve", () => {
     const cur = resolve([{ values: { context: { bar: "thin" } }, on: { mcp: false } }])
-    const rows = rowsOf({ kind: "root" }, cur, base)
-    assert.equal(rows.find((r) => r.id === "context")!.hint, "1 cambio ›")
-    assert.equal(rows.find((r) => r.id === "mcp")!.hint, "oculta ›")
-    assert.equal(rows[0].hint, "cambiado ●")
-    assert.equal(rowsOf({ kind: "root" }, base, base)[0].hint, "›")
+    const list = itemsOf(cur, base)
+    assert.equal(list.find((i) => i.id === "context")!.changes, 1)
+    assert.deepEqual([list.find((i) => i.id === "mcp")!.on, list.find((i) => i.id === "mcp")!.changes], [false, 0])
+    assert.equal(list.find((i) => i.id === "tools")!.changes, 0)
   })
 })
 
-describe("Secciones y orden", () => {
-  test("todas salen, también las apagadas, con [✓]/[ ] y la marca de cambio", () => {
-    const cur = resolve([{ on: { mcp: false } }])
-    const rows = rowsOf({ kind: "order" }, cur, base)
-    assert.equal(rows.length, panelIds().length)
-    assert.ok(!rows.some((r) => r.id === "topbar"))
-    const mcp = rows.find((r) => r.id === "mcp")!
-    assert.deepEqual([mcp.check, mcp.hint, mcp.changed], [false, "desactivada ●", true])
-    assert.equal(rows.find((r) => r.id === "context")!.hint, "")
-  })
-  test("una apagada de serie, sin tocar, no lleva nota", () => {
-    const off = resolve([{ on: { speed: false } }])
-    const rows = rowsOf({ kind: "order" }, off, off)
-    assert.equal(rows.find((r) => r.id === "speed")!.hint, "")
-  })
-})
-
-describe("Opciones de una sección y sus valores", () => {
+describe("Las opciones de la derecha", () => {
   test("Contexto: mostrar sección y sus opciones con el valor actual", () => {
-    const cur = resolve([{ values: { context: { details: "toggle" } } }])
-    const rows = rowsOf({ kind: "section", section: "context" }, cur, base)
-    assert.equal(rows[0].id, SHOW)
-    assert.equal(rows[0].hint, "sí")
+    const rows = rowsOf("context", resolve([{ values: { context: { details: "toggle" } } }]), base)
+    assert.deepEqual([rows[0].id, rows[0].label, rows[0].hint], [SHOW, "Mostrar sección", "sí"])
     const det = rows.find((r) => r.id === "details")!
-    assert.deepEqual([det.hint, det.changed], ["desplegable ●", true])
-    assert.equal(rows.find((r) => r.id === "bar")!.hint, "gruesa")
+    assert.deepEqual([det.hint, det.changed], ["desplegable", true])
+    assert.deepEqual(rows.filter((r) => r.changed).map((r) => r.id), ["details"])
+    assert.equal(rowsOf("topbar", base, base)[0].label, "Mostrar barra")
+    assert.deepEqual(rowsOf("nada", base, base), [])
   })
-  test("valores: el actual con ✓ y el de serie lo indica; la selección empieza en el actual", () => {
-    const cur = resolve([{ values: { context: { bar: "thin" } } }])
-    const screen = { kind: "value" as const, section: "context", key: "bar" }
-    const rows = rowsOf(screen, cur, base)
-    assert.deepEqual(rows.map((r) => [r.label, r.hint]), [["gruesa", "por defecto"], ["mediana", ""], ["fina", "✓"], ["oculta", ""]])
-    assert.equal(initialIndex(screen, rows), 2)
+  test("General: no se puede ocultar, y acaba en Restablecer todo con cuántos cambios hay", () => {
+    const rows = rowsOf("general", base, base)
+    assert.ok(!rows.some((r) => r.id === SHOW))
+    assert.deepEqual([rows.at(-1)!.id, rows.at(-1)!.hint, rows.at(-1)!.changed], [RESET, "sin cambios", false])
+    const cur = resolve([{ values: { context: { bar: "thin" } }, on: { mcp: false }, order: ["todos", "model"] }])
+    assert.equal(totalChanges(cur, base), 3)
+    assert.equal(rowsOf("general", cur, base).at(-1)!.hint, "3 cambios")
   })
-  test("mostrar sección: sí / no", () => {
-    const rows = rowsOf({ kind: "value", section: "mcp", key: SHOW }, base, base)
-    assert.deepEqual(rows.map((r) => [r.id, r.hint]), [["true", "✓"], ["false", ""]])
+  test("las teclas que se anuncian son las que valen", () => {
+    const list = itemsOf(base, base)
+    assert.match(footerOf(list.find((i) => i.id === "context"), false), /ver\/ocultar.*ordenar/)
+    assert.doesNotMatch(footerOf(list.find((i) => i.id === "topbar"), false), /ordenar/)
+    assert.doesNotMatch(footerOf(list.find((i) => i.id === "general"), false), /ocultar/)
+    assert.match(footerOf(list[0], true), /←→ cambiar/)
+    assert.doesNotMatch(footerOf(list.find((i) => i.id === "context"), false, true), /ocultar|ordenar/)
   })
-})
-
-test("títulos y pies de cada pantalla", () => {
-  assert.equal(titleOf({ kind: "root" }), "Panel settings")
-  assert.equal(titleOf({ kind: "section", section: "context" }), "Panel settings › Contexto")
-  assert.equal(titleOf({ kind: "value", section: "context", key: "bar" }), "Contexto › Barra de uso")
-  assert.equal(titleOf({ kind: "value", section: "context", key: SHOW }), "Contexto › Mostrar sección")
-  assert.match(footerOf({ kind: "order" }), /shift\+↑↓ mover/)
+  test("las columnas caben en la terminal, y si es estrecha se ve una cada vez", () => {
+    for (const cols of [300, 120, 90, 80, 60, 30]) {
+      const w = menuWidths(cols)
+      assert.ok((w.split ? w.list + w.options + 4 : w.list) <= Math.max(20, cols - 6), String(cols))
+    }
+    assert.equal(menuWidths(120).split, true)
+    assert.equal(menuWidths(60).split, false)
+  })
 })
 
 describe("Cabeceras de grupo", () => {
   test("Contexto: Sección, Aspecto, Contenido", () => {
-    const rows = rowsOf({ kind: "section", section: "context" }, base, base)
+    const rows = rowsOf("context", base, base)
     assert.deepEqual([...new Set(rows.map((r) => r.group))], ["Sección", "Aspecto", "Contenido"])
   })
   test("también con pocas opciones", () => {
-    const rows = rowsOf({ kind: "section", section: "limits" }, base, base)
+    const rows = rowsOf("limits", base, base)
     assert.deepEqual([...new Set(rows.map((r) => r.group))], ["Sección", "Aspecto", "Contenido"])
   })
   test("las mismas en todas las secciones, cada una una vez y en el mismo orden", () => {
     for (const d of SECTION_DEFS) {
       const heads = d.options.map((o) => o.group).filter((g, i, all) => g !== all[i - 1])
-      const known = d.extra ? ["General", "Aspecto", "Contenido", "Avisos"] : ["Aspecto", "Contenido", "Al acabar"]
+      const known = d.extra ? ["General", "Aspecto", "Contenido", "Avisos", "Ajustes rápidos"] : ["Aspecto", "Contenido", "Al acabar"]
       assert.deepEqual(heads, known.filter((g) => heads.includes(g)), d.id)
     }
   })
@@ -97,25 +79,28 @@ describe("Cabeceras de grupo", () => {
 })
 
 describe("Buscador", () => {
-  test("sin texto, las filas de la pantalla", () => {
-    assert.deepEqual(searchRows({ kind: "root" }, "  ", base, base), rowsOf({ kind: "root" }, base, base))
+  const found = (q: string) => itemsOf(base, base, q).map((i) => i.id)
+  const keys = (id: string, q: string) => rowsOf(id, base, base, q).map((r) => r.id)
+  test("sin texto sale todo", () => {
+    assert.deepEqual(itemsOf(base, base, "  "), itemsOf(base, base))
+    assert.deepEqual(rowsOf("context", base, base, " "), rowsOf("context", base, base))
   })
-  test("en la primera pantalla busca opciones de todas las secciones y abre su pantalla", () => {
-    const rows = searchRows({ kind: "root" }, "barra", base, base)
-    const bar = rows.find((r) => r.id === "context/bar")!
-    assert.equal(bar.label, "Contexto › Barra de uso")
-    assert.deepEqual(bar.target, { kind: "value", section: "context", key: "bar" })
-    assert.ok(rows.every((r) => r.group === "Resultados"))
+  test("deja las secciones con alguna opción que coincide, y de ellas solo esas opciones", () => {
+    const ids = found("barra de uso")
+    assert.ok(ids.includes("context") && ids.includes("limits") && !ids.includes("speed"))
+    assert.deepEqual(keys("context", "barra de uso"), ["bar"])
+    assert.deepEqual(keys("context", "libre"), ["free"])
+  })
+  test("el nombre de la sección la deja entera, aunque no tenga opciones", () => {
+    assert.deepEqual(keys("context", "contexto"), rowsOf("context", base, base).map((r) => r.id))
+    assert.ok(found("skills").includes("skills"))
   })
   test("sin acentos y por palabras; también por el nombre de los valores", () => {
-    assert.ok(searchRows({ kind: "root" }, "compactacion", base, base).some((r) => r.id === "context/note"))
-    assert.ok(searchRows({ kind: "root" }, "desplegable", base, base).some((r) => r.id === "context/details"))
-    assert.ok(searchRows({ kind: "root" }, "tareas", base, base).some((r) => r.target?.kind === "section"))
-    assert.equal(searchRows({ kind: "root" }, "zzz", base, base).length, 0)
-  })
-  test("en las demás pantallas filtra sus filas", () => {
-    const rows = searchRows({ kind: "section", section: "context" }, "libre", base, base)
-    assert.deepEqual(rows.map((r) => r.id), ["free"])
+    assert.ok(keys("context", "compactacion").includes("note"))
+    assert.ok(keys("context", "desplegable").includes("details"))
+    assert.ok(["context", "limits", "todos"].every((id) => found("barra fina").includes(id)))
+    assert.ok(keys("general", "restablecer").includes(RESET))
+    assert.deepEqual(found("zzz"), [])
   })
 })
 
@@ -149,18 +134,12 @@ test("←/→ cambia al valor siguiente o anterior, dando la vuelta", () => {
 describe("Opciones de barra y de MCP", () => {
   test("Contexto, Límites y Tareas: gruesa, mediana, fina u oculta; de serie gruesa", () => {
     for (const id of ["context", "limits", "todos"]) {
-      const rows = rowsOf({ kind: "value", section: id, key: "bar" }, base, base)
-      assert.deepEqual(rows.map((r) => r.label), ["gruesa", "mediana", "fina", "oculta"])
+      assert.deepEqual(choicesOf(id, "bar", base).map((c) => c.label), ["gruesa", "mediana", "fina", "oculta"])
       assert.equal(base.values[id].bar, "normal")
     }
   })
   test("MCP: uso con veces y funciones de serie; se puede dejar solo el estado", () => {
     assert.equal(base.values.mcp.usage, "detail")
-    const rows = rowsOf({ kind: "value", section: "mcp", key: "usage" }, base, base)
-    assert.deepEqual(rows.map((r) => r.label), ["veces y funciones", "solo veces", "oculto"])
-  })
-  test("el buscador encuentra las barras de todas las secciones", () => {
-    const ids = searchRows({ kind: "root" }, "barra", base, base).map((r) => r.id)
-    assert.ok(["context/bar", "limits/bar", "todos/bar"].every((id) => ids.includes(id)))
+    assert.deepEqual(choicesOf("mcp", "usage", base).map((c) => c.label), ["veces y funciones", "solo veces", "oculto"])
   })
 })

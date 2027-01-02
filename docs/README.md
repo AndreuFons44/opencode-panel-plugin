@@ -18,7 +18,7 @@
 **Barra de conversación**: [Qué es](barra/README.md) · [Aviso al cambiar de modo](barra/avisos-de-modo.md) ·
 [Opciones](barra/opciones.md)
 
-**Ajustes**: [El menú](ajustes/README.md) · [La tarjeta rápida](ajustes/tarjeta.md) · [Secciones y orden](ajustes/secciones-y-orden.md) ·
+**Ajustes**: [El menú](ajustes/README.md) · [General](ajustes/general.md) · [La tarjeta rápida](ajustes/tarjeta.md) · [Secciones y orden](ajustes/secciones-y-orden.md) ·
 [Todas las opciones](ajustes/todas-las-opciones.md) · [Archivo de configuración](ajustes/archivo-de-configuracion.md)
 
 **Desarrollo**: [Comprobar los cambios](desarrollo/README.md) · [Estructura del código](desarrollo/estructura.md) ·
@@ -59,6 +59,7 @@ Todos los ajustes están en **`/panel-settings`** (o «Panel settings» con `ctr
 | Quiero… | Dónde (en `/panel-settings`) |
 | --- | --- |
 | ocultar o reordenar secciones | [Secciones y orden](ajustes/secciones-y-orden.md) |
+| más o menos separación entre secciones | General › Separación entre secciones · [más](ajustes/general.md) |
 | una barra de contexto más fina | Contexto › Barra de uso · [más](panel/contexto.md#opciones) |
 | ver qué hay dentro de cada categoría del contexto | Un clic en la categoría, o `/panel-context` · [más](panel/contexto.md#la-ventana-del-contexto) |
 | solo las 5 herramientas más usadas | Herramientas › Cuántas se ven · [más](panel/herramientas.md#opciones) |
@@ -69,7 +70,7 @@ Todos los ajustes están en **`/panel-settings`** (o «Panel settings» con `ctr
 | que las tareas terminadas se queden más tiempo | En segundo plano › Tareas terminadas · [más](panel/segundo-plano.md#opciones) |
 | ver enteros los textos largos de los subagentes | En segundo plano › Textos largos · [más](panel/segundo-plano.md#opciones) |
 | ver entera una lista de tareas larga | Tareas › Lista larga · [más](panel/tareas.md#opciones) |
-| quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar · [más](barra/opciones.md) |
+| quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar barra · [más](barra/opciones.md) |
 | la barra siempre del color del proveedor | Barra de conversación › Fondo › siempre · [más](barra/opciones.md) |
 | ver el modo (Build, Plan…) en la barra | Barra de conversación › Modo · [más](barra/opciones.md) |
 | cambiar o quitar el aviso al cambiar de modo | [Aviso al cambiar de modo](barra/avisos-de-modo.md) |

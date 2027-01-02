@@ -6,12 +6,12 @@ import { ago, duration, fit, plural, sparkline, tokens } from "../../lib/format"
 import { askedText } from "../../lib/review"
 import { turnSpeed, type Turn } from "../../lib/session"
 import type { Snapshot } from "../../data/snapshot"
-import { Note, PartialNote, Title, now, settings, theme, ink } from "../parts"
+import { brandInk, Note, PartialNote, Title, now, settings, theme } from "../parts"
 import { HISTORY_ROWS, WIDTH } from "../style"
 
 export const History = (props: { s: Snapshot }) => {
   const turns = () => props.s.turns
-  const accent = () => (props.s.company.color ? ink(props.s.company.color) : theme().text.base)
+  const accent = () => brandInk(props.s)
   // Filas (menú → Historial → Filas): 3, 6 o 10
   const rows = () => Number(settings().current().values.history.rows) || HISTORY_ROWS
   const recent = () => turns().slice(-rows()).reverse()

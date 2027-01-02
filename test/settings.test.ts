@@ -8,12 +8,10 @@ import {
   mergeOrder,
   move,
   orderChanged,
-  resetLayout,
   resetSection,
   resolve,
   panelIds,
   SECTION_DEFS,
-  sectionHint,
   wantsChanges,
   setOn,
   setValue,
@@ -110,10 +108,6 @@ describe("cambios", () => {
     assert.equal(resolve([s]).on.mcp, false)
     assert.ok(s.order)
   })
-  test("restablecer la disposición deja las opciones", () => {
-    const s = resetLayout({ order: ["todos"], on: { mcp: false }, values: { context: { bar: "thin" } } })
-    assert.deepEqual(s, { values: { context: { bar: "thin" } } })
-  })
 })
 
 describe("textos del menú", () => {
@@ -121,9 +115,6 @@ describe("textos del menú", () => {
   test("cuántos cambios lleva cada sección", () => {
     const cur = resolve([{ values: { context: { bar: "thin", details: "toggle" } } }])
     assert.equal(changes(cur, base, "context"), 2)
-    assert.equal(sectionHint(cur, base, "context"), "2 cambios")
-    assert.equal(sectionHint(base, base, "context"), "")
-    assert.equal(sectionHint(resolve([{ on: { mcp: false } }]), base, "mcp"), "oculta")
   })
   test("nombre visible de cada valor", () => {
     const bar = SECTION_DEFS.find((d) => d.id === "context")!.options.find((o) => o.key === "bar")!
@@ -154,9 +145,6 @@ describe("la barra de conversación (no es una sección del panel)", () => {
     assert.deepEqual(r.order.slice(0, 2), ["todos", "model"])
     assert.equal(r.on.topbar, false)
   })
-  test("restablecer la disposición no toca la barra", () => {
-    assert.deepEqual(resetLayout({ on: { topbar: false, mcp: false }, order: ["todos"] }), { values: undefined, on: { topbar: false } })
-  })
   test("de serie encendida, fondo al trabajar y todo a la vista", () => {
     const r = resolve([])
     assert.equal(r.on.topbar, true)
@@ -175,4 +163,11 @@ test("mover desde la tarjeta salta las secciones que no se ven", () => {
   // La primera que se ve no puede subir más
   assert.deepEqual(moveShown({}, cur, a, -1, shown), {})
   assert.deepEqual(moveShown({}, cur, c, 1, (id) => id === a), {})
+})
+
+test("General no se puede ocultar, y de serie deja el panel como siempre", () => {
+  const r = resolve([clean({ on: { general: false }, order: ["general", "todos"] })])
+  assert.equal(r.on.general, true)
+  assert.ok(!r.order.includes("general"))
+  assert.deepEqual(r.values.general, { brand: "shown", color: "brand", gap: "normal", gear: "shown" })
 })

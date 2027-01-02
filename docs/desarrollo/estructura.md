@@ -21,7 +21,7 @@ src/
 │  ├─ context-buckets.ts agrupa el desglose de contexto (herramientas, MCP, skills, memoria…)
 │  ├─ context-window.ts las piezas de cada tipo de contexto y su contenido, para la ventana
 │  ├─ settings.ts       lista de ajustes (SECTION_DEFS), capas y cambios
-│  ├─ menu.ts           lo que enseña cada pantalla del menú /panel-settings
+│  ├─ menu.ts           la lista y las opciones del menú /panel-settings, y su buscador
 │  ├─ topbar.ts         textos, estados y recorte de la barra de conversación
 │  └─ session.ts        contexto, turnos y velocidad a partir de los mensajes
 ├─ data/

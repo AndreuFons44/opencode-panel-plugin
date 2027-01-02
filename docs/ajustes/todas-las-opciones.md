@@ -2,11 +2,15 @@
 
 [Documentación](../README.md) › [Ajustes](README.md)
 
-Todas las opciones de `/panel-settings` en una tabla, con su valor de serie. Además, cada sección
+Todas las opciones de `/panel-settings` en una tabla, con su valor de serie. Además, cada sección del panel
 tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 
 | Sección | Opción | Valores | De serie |
 | --- | --- | --- | --- |
+| [General](general.md) | Nombre del proveedor | visible · oculto | visible |
+| | Color del panel | el del proveedor · el del tema | el del proveedor |
+| | Separación entre secciones | ninguna · un espacio · una raya · dos espacios | un espacio |
+| | Botón de ajustes por sección | visible · oculto | visible |
 | [Modelo](../panel/modelo.md#opciones) | Cómo se ve | completo · en una línea | completo |
 | | Modo | visible · oculto | oculto |
 | | Contexto máximo | visible · oculto | oculto |
@@ -47,12 +51,12 @@ tiene *Mostrar sección* (sí · no, de serie sí, menos en Cambios sin commit).
 | | Lista larga | recortada · desplegable · entera | desplegable |
 | | Tareas hechas | visibles · se resumen | visibles |
 | | Cuánto se queda a la vista | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos |
-| [Barra de conversación](../barra/opciones.md) | Mostrar | sí · no | sí |
+| [Barra de conversación](../barra/opciones.md) | Mostrar barra | sí · no | sí |
 | | En la pantalla de inicio | visible · oculta | visible |
-| | Fondo | al trabajar · siempre · nunca | al trabajar |
-| | Repetidos de opencode | ocultos · visibles | ocultos |
+| | Color de fondo | al trabajar · siempre · nunca | al trabajar |
+| | Datos que opencode repite | ocultos · visibles | ocultos |
 | | Modo | oculto · visible | oculto |
-| | Proveedor | visible · oculto | visible |
+| | Conexión | visible · oculto | visible |
 | | Esfuerzo | visible · oculto | visible |
 | | Límite de 5 h | visible · oculto | visible |
 | | Cambios sin commit | encima de la barra · en la barra · ocultos | ocultos |

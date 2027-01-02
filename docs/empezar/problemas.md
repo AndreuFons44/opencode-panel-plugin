@@ -12,5 +12,5 @@
 | No sale **Cambios sin commit** | Viene apagada: enciéndela en `/panel-settings`. Además, solo sale con cambios y en una carpeta con git. |
 | No sale mi agente revisor | Su nombre tiene que llevar «revis» o «review». |
 | No sale **MCP** o **En segundo plano** | Solo salen cuando hay algo: servidores MCP configurados, o subagentes y comandos lanzados. |
-| Ha desaparecido una sección | Puede estar apagada: `/panel-settings` › [Secciones y orden](../ajustes/secciones-y-orden.md). Con `ctrl+r` en la primera pantalla del menú se restablece todo. |
+| Ha desaparecido una sección | Puede estar apagada: `/panel-settings` › [Secciones y orden](../ajustes/secciones-y-orden.md). Para dejarlo todo como de serie: [General › Restablecer todo](../ajustes/general.md#restablecer-todo). |
 | Los colores se leen mal con un tema claro | Actualiza a la última versión: el panel ajusta los colores al tema. Si aún pasa, abre un [issue](https://github.com/AndreuFons44/opencode-panel-plugin/issues) con el nombre del tema. |

@@ -20,6 +20,16 @@ export const bindContext = (ctx: Plugin.Context, settings: Settings) => {
 export const theme = (): Theme => current!.theme
 /** Un color que se lea sobre el fondo del tema (más oscuro en un tema claro si hace falta): ver style/inkOn */
 export const ink = (color: Parameters<typeof inkOn>[1], min?: number) => inkOn(theme(), color, min)
+/** El color del panel (menú → General → Color del panel): el del proveedor, si lo tiene, o el del tema */
+export const brandColor = (s: { company: { color?: string } }) =>
+  settings().current().values.general.color === "theme" ? ink(theme().text.feedback.info.base) : s.company.color
+/** El mismo, para letras y gráficos sobre el fondo del panel */
+export const brandInk = (s: { company: { color?: string } }) => {
+  const c = brandColor(s)
+  return c ? ink(c) : theme().text.base
+}
+/** El color de las rayas: el de los bordes del tema, aclarado u oscurecido lo justo donde casi no se vería */
+export const lineColor = () => ink(theme().border.base, 1.7)
 /** Fondo y texto del tema actual */
 export const surface = () => surfaceOf(theme())
 /** El contexto del plugin (diálogos, teclas…) */
@@ -39,7 +49,7 @@ export const startClock = () => {
 
 /** Título de sección con un dato opcional a la derecha */
 export const Title = (props: { label: string; right?: string; rightColor?: Color }) => (
-  <box flexDirection="row" justifyContent="space-between" paddingTop={1}>
+  <box flexDirection="row" justifyContent="space-between">
     <text fg={theme().text.base}>
       <b>{props.label}</b>
     </text>
@@ -153,13 +163,12 @@ export const Fold = (props: { open: boolean; text: string; onToggle: () => void;
 )
 
 /** Lo que se puede pulsar para abrir una ventana: se marca al pasar el ratón */
-export const Clickable = (props: { onClick: () => void; top?: number; children: any }) => {
+export const Clickable = (props: { onClick: () => void; children: any }) => {
   const [over, setOver] = createSignal(false)
   return (
     <box
       flexDirection="row"
       justifyContent="space-between"
-      marginTop={props.top ?? 0}
       backgroundColor={over() ? theme().background.raised.high : undefined}
       onMouseOver={() => setOver(true)}
       onMouseOut={() => setOver(false)}

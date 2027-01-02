@@ -9,7 +9,6 @@
 //   3. lo elegido en /panel-settings (guardado con opencode; manda sobre lo demás)
 // Lo que no se reconoce (secciones, opciones o valores que ya no existen) se ignora sin romper nada.
 
-import { plural } from "./format.ts"
 import { KEEP_CHOICES } from "./keep.ts"
 
 export type OptionDef = {
@@ -32,6 +31,8 @@ export type SectionDef = {
   on: boolean
   /** No es una sección del panel (p. ej. la barra de conversación): no entra en el orden de secciones */
   extra?: true
+  /** No se puede ocultar (los ajustes generales) */
+  always?: true
   /** Descripción de la fila «Mostrar», si no es la de una sección del panel */
   showDescription?: string
   options: readonly OptionDef[]
@@ -311,6 +312,40 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     ],
   },
   {
+    id: "general",
+    title: "General",
+    on: true,
+    extra: true,
+    always: true,
+    options: [
+      opt("Aspecto", "brand", "Nombre del proveedor", "La franja de arriba del panel: «● Claude», «● OpenAI», «● Ollama»…", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
+      opt(
+        "Aspecto",
+        "color",
+        "Color del panel",
+        "El de la franja, los gráficos y el esfuerzo: el del proveedor o el de tu tema",
+        [["brand", "el del proveedor"], ["theme", "el del tema"]],
+        "brand",
+      ),
+      opt(
+        "Aspecto",
+        "gap",
+        "Separación entre secciones",
+        "Lo que hay entre una sección y la siguiente",
+        [["none", "ninguna"], ["normal", "un espacio"], ["line", "una raya"], ["double", "dos espacios"]],
+        "normal",
+      ),
+      opt(
+        "Ajustes rápidos",
+        "gear",
+        "Botón de ajustes por sección",
+        "El ⛯ que sale al pasar el ratón por una sección o por la barra. Oculto, todo se cambia desde /panel-settings",
+        [["shown", "visible"], ["hidden", "oculto"]],
+        "shown",
+      ),
+    ],
+  },
+  {
     id: "topbar",
     title: "Barra de conversación",
     on: true,
@@ -328,7 +363,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       opt(
         "Aspecto",
         "background",
-        "Fondo",
+        "Color de fondo",
         "Cuándo se pinta el fondo con el color de la marca del modelo",
         [["working", "al trabajar"], ["always", "siempre"], ["never", "nunca"]],
         "working",
@@ -336,13 +371,13 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       opt(
         "Aspecto",
         "repeated",
-        "Repetidos de opencode",
+        "Datos que opencode repite",
         "Esconde la línea «Build · modelo» del cuadro y el consumo de abajo, que ya salen en la barra. Al quitar la barra vuelven",
         [["hidden", "ocultos"], ["shown", "visibles"]],
         "hidden",
       ),
       opt("Contenido", "mode", "Modo", "El modo de opencode (Build, Plan…) delante del modelo, con su color", [["shown", "visible"], ["hidden", "oculto"]], "hidden"),
-      opt("Contenido", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
+      opt("Contenido", "provider", "Conexión", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt("Contenido", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt("Contenido", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt(
@@ -399,6 +434,7 @@ export const wantsChanges = (r: Resolved) => r.on.changes || (r.on.topbar && r.v
 export function clean(raw: unknown, defs: readonly SectionDef[] = SECTION_DEFS): Saved {
   if (!isObj(raw)) return {}
   const ids = new Set(defs.map((d) => d.id))
+  const always = new Set(defs.filter((d) => d.always).map((d) => d.id))
   const out: Saved = {}
   if (Array.isArray(raw.order)) {
     const order = [...new Set(raw.order.filter((id): id is string => typeof id === "string" && ids.has(id)))]
@@ -406,7 +442,7 @@ export function clean(raw: unknown, defs: readonly SectionDef[] = SECTION_DEFS):
   }
   if (isObj(raw.on)) {
     const on: Record<string, boolean> = {}
-    for (const [id, v] of Object.entries(raw.on)) if (ids.has(id) && typeof v === "boolean") on[id] = v
+    for (const [id, v] of Object.entries(raw.on)) if (ids.has(id) && !always.has(id) && typeof v === "boolean") on[id] = v
     if (Object.keys(on).length) out.on = on
   }
   if (isObj(raw.values)) {
@@ -525,14 +561,6 @@ export function resetSection(saved: Saved, section: string): Saved {
   return { ...saved, values, on }
 }
 
-/** Deja el orden y lo encendido como de partida (las opciones de cada sección no se tocan) */
-export const resetLayout = (saved: Saved): Saved => {
-  // Lo encendido de lo que va fuera del panel no es "disposición": se queda
-  const extras = new Set(SECTION_DEFS.filter((d) => d.extra).map((d) => d.id))
-  const on = Object.fromEntries(Object.entries(saved.on ?? {}).filter(([id]) => extras.has(id)))
-  return Object.keys(on).length ? { values: saved.values, on } : { values: saved.values }
-}
-
 // ── Lo que pinta el menú ──
 
 /** Nombre visible de un valor */
@@ -544,13 +572,6 @@ export function changes(current: Resolved, base: Resolved, section: string): num
   let n = current.on[section] !== base.on[section] ? 1 : 0
   for (const o of def?.options ?? []) if (current.values[section]?.[o.key] !== base.values[section]?.[o.key]) n++
   return n
-}
-
-/** Lo que va a la derecha de una sección en la primera pantalla: "oculta", "2 cambios"… */
-export function sectionHint(current: Resolved, base: Resolved, section: string): string {
-  if (!current.on[section]) return "oculta"
-  const n = changes(current, base, section)
-  return n ? plural(n, "cambio", "cambios") : ""
 }
 
 /** Si el orden difiere del de partida */

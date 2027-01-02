@@ -6,7 +6,7 @@ import { createSignal, For, onCleanup, Show } from "solid-js"
 import { clip, duration, fit } from "../../lib/format"
 import { byTime, type ToolCount } from "../../lib/tools"
 import type { Snapshot } from "../../data/snapshot"
-import { Fold, Note, PartialNote, Title, settings, theme, ink } from "../parts"
+import { brandInk, Fold, Note, PartialNote, Title, settings, theme, ink } from "../parts"
 import { WIDTH } from "../style"
 
 /** "×3" y, si hubo errores, " ✗1" en rojo */
@@ -37,7 +37,7 @@ export const Tools = (props: { s: Snapshot }) => {
   const open = () => settings().isOpen(OPEN_KEY)
   const shown = () => (top() && !open() ? list().slice(0, TOP_TOOLS) : list())
   const rest = () => u().tools.length - TOP_TOOLS
-  const accent = () => (props.s.company.color ? ink(props.s.company.color) : theme().text.base)
+  const accent = () => brandInk(props.s)
   const total = () => u().tools.reduce((s, t) => s + t.count, 0)
 
   // Reloj de 1 s solo para el contador de la herramienta en curso
