@@ -18,6 +18,9 @@ Al abrir una sesión en opencode verás dos cosas nuevas:
 Escribe **`/panel-settings`** en el cuadro de texto (o busca «Panel settings» con `ctrl+p`). Los
 cambios se ven al momento y se guardan solos. Todo el menú está en [Ajustes](../ajustes/README.md).
 
+Más rápido: pasa el ratón por una sección del panel, o por la barra, y pulsa el **⛯**. Se abre al lado una
+[tarjeta con sus opciones](../ajustes/tarjeta.md).
+
 ## Lo primero que suele apetecer cambiar
 
 | Quiero… | Dónde |

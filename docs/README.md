@@ -18,7 +18,7 @@
 **Barra de conversación**: [Qué es](barra/README.md) · [Aviso al cambiar de modo](barra/avisos-de-modo.md) ·
 [Opciones](barra/opciones.md)
 
-**Ajustes**: [El menú](ajustes/README.md) · [Secciones y orden](ajustes/secciones-y-orden.md) ·
+**Ajustes**: [El menú](ajustes/README.md) · [La tarjeta rápida](ajustes/tarjeta.md) · [Secciones y orden](ajustes/secciones-y-orden.md) ·
 [Todas las opciones](ajustes/todas-las-opciones.md) · [Archivo de configuración](ajustes/archivo-de-configuracion.md)
 
 **Desarrollo**: [Comprobar los cambios](desarrollo/README.md) · [Estructura del código](desarrollo/estructura.md) ·

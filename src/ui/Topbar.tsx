@@ -27,6 +27,7 @@ import type { Snapshot } from "../data/snapshot"
 import { textOn } from "../lib/brands"
 import { openInspector } from "./Inspector"
 import { ink, settings, surface, theme } from "./parts"
+import { editing, Gear, setAnchor, useHover } from "./QuickCard"
 import { Lines } from "./change-parts"
 import { hasChanges } from "./sections/Changes"
 import { levelColor } from "./style"
@@ -44,6 +45,7 @@ export const Topbar = (props: {
   const timer = setInterval(() => setNow(Date.now()), 1000)
   onCleanup(() => clearInterval(timer))
 
+  const { over, enter, leave } = useHover()
   const s = createMemo(() => props.snapshot(props.sessionID))
   const cfg = () => settings().current()
   const v = () => cfg().values.topbar
@@ -275,7 +277,12 @@ export const Topbar = (props: {
 
   return (
     <box
-      ref={(r: BoxRenderable) => (self = r)}
+      ref={(r: BoxRenderable) => {
+        self = r
+        setAnchor("topbar", r)
+      }}
+      onMouseOver={enter}
+      onMouseOut={leave}
       width="100%"
       height={1}
       flexDirection="row"
@@ -312,13 +319,16 @@ export const Topbar = (props: {
         )}
       </Show>
       {/* Cambios sin commit: en su etiqueta, que también flota encima, en la otra punta. Un clic abre el inspector */}
+      <box position="absolute" top={-1} right={0} height={1} zIndex={10} flexDirection="row">
+      {/* Al pasar el ratón por la barra, el botón de sus ajustes, con el fondo de la conversación para tapar lo de debajo */}
+      <Show when={over() || editing() === "topbar"}>
+        <box backgroundColor={theme().background.base}>
+          <Gear section="topbar" />
+        </box>
+      </Show>
       <Show when={v().changes === "shown" && hasChanges(s())}>
         <box
-          position="absolute"
-          top={-1}
-          right={0}
           height={1}
-          zIndex={10}
           paddingLeft={1}
           paddingRight={1}
           backgroundColor={theme().background.raised.high}
@@ -327,6 +337,7 @@ export const Topbar = (props: {
           <Lines f={s().changes!} />
         </box>
       </Show>
+      </box>
       <Show when={line()}>
         {(l) => (
           <box

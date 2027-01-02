@@ -21,6 +21,7 @@ import { Panel } from "./ui/Panel"
 import { openContext } from "./ui/ContextWindow"
 import { openInspector } from "./ui/Inspector"
 import { openMenu } from "./ui/menu/Menu"
+import { openCard, QuickCard } from "./ui/QuickCard"
 import { bindContext, settings, startClock } from "./ui/parts"
 import { HomeTopbar, Topbar } from "./ui/Topbar"
 import { Show } from "solid-js"
@@ -69,10 +70,12 @@ const plugin: Plugin.Definition = {
       // Solo para las capturas de la documentación (docs/desarrollo/capturas.md): con
       // OPENCODE_PANEL_CAPTURA=menu abre el menú al arrancar; menu:texto, buscando ese texto;
       // menu>orden, en Secciones y orden; menu>context (id de sección), en esa sección; cambios, el inspector;
+      // tarjeta>limits (id de sección), la tarjeta rápida de esa sección;
       // contexto, la ventana del contexto; contexto>files (id del tipo), en ese tipo
       const captura: string | undefined = (globalThis as any).process?.env?.OPENCODE_PANEL_CAPTURA
       if (captura === "cambios") setTimeout(() => openInspector(), 2500)
       else if (captura?.startsWith("contexto")) setTimeout(() => openContext(captura.slice(9) || undefined), 2500)
+      else if (captura?.startsWith("tarjeta>")) setTimeout(() => openCard(captura.slice(8)), 2500)
       else if (captura?.startsWith("menu>")) {
         const id = captura.slice(5)
         setTimeout(() => openMenu("", id === "orden" ? { kind: "order" } : { kind: "section", section: id }), 1500)
@@ -109,8 +112,12 @@ const plugin: Plugin.Definition = {
         ),
       })
 
+      // La tarjeta rápida (⛯ en una sección o en la barra) se dibuja encima de todo
+      const disposeCard = ctx.ui.slot({ append: "app", render: () => <QuickCard /> })
+
       return () => {
         stopClock()
+        disposeCard()
         disposeSlot()
         disposeTopbar()
         disposeHomeTopbar()

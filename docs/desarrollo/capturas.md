@@ -19,6 +19,7 @@ Las imágenes de `docs/img` son capturas reales de opencode con el plugin instal
   | `menu:barra` | El menú buscando «barra». |
   | `menu>orden` | Secciones y orden. |
   | `menu>context` | La pantalla de una sección, por su id (`context`, `tools`, `topbar`…). |
+  | `tarjeta>limits` | La tarjeta rápida de una sección, por su id (`context`, `limits`, `topbar`…). |
   | `cambios` | El inspector de los cambios sin commit. |
   | `contexto` | La ventana del contexto. |
   | `contexto>files` | La ventana del contexto en un tipo, por su id (`system`, `tools`, `files`…). |

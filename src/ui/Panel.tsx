@@ -2,9 +2,10 @@
 // El panel completo. Calcula el snapshot una sola vez por cambio y se lo pasa a cada sección.
 // El orden y qué secciones se ven salen de los ajustes (menú /panel-settings).
 
-import { createMemo, For } from "solid-js"
+import { createMemo, For, Show } from "solid-js"
 import type { JSX } from "@opentui/solid"
 import type { Snapshot } from "../data/snapshot"
+import { SECTION_DEFS } from "../lib/settings"
 import { Changes, hasChanges } from "./sections/Changes"
 import { Context } from "./sections/Context"
 import { Header } from "./sections/Header"
@@ -19,7 +20,8 @@ import { Speed } from "./sections/Speed"
 import { Tools } from "./sections/Tools"
 import { Todos, hasTodos } from "./sections/Todos"
 import { Usage } from "./sections/Usage"
-import { settings } from "./parts"
+import { editing, Editable } from "./QuickCard"
+import { settings, theme } from "./parts"
 
 type Section = {
   id: string
@@ -55,20 +57,37 @@ const SECTIONS: Record<string, Section> = {
   todos: { id: "todos", view: Todos, when: hasTodos },
 }
 
+/** En el sitio de una sección que se acaba de ocultar desde su tarjeta, mientras la tarjeta siga abierta */
+const Gone = (props: { section: string; on: boolean }) => (
+  <box flexDirection="row" justifyContent="space-between" paddingTop={1}>
+    <text fg={theme().text.faint}>{SECTION_DEFS.find((d) => d.id === props.section)?.title ?? props.section}</text>
+    <text fg={theme().text.faint}>{props.on ? "sin datos" : "oculta"}</text>
+  </box>
+)
+
 export const Panel = (props: { sessionID: string; snapshot: (sessionID: string) => Snapshot }) => {
   const s = createMemo(() => props.snapshot(props.sessionID))
   // En el orden de los ajustes, solo las encendidas y con algo que enseñar
+  const shown = (x: Section) => settings().current().on[x.id] !== false && (!x.when || x.when(s()))
   const visible = () => {
     const cfg = settings().current()
     return cfg.order
       .map((id) => SECTIONS[id])
-      .filter((x): x is Section => !!x && cfg.on[x.id] !== false && (!x.when || x.when(s())))
+      .filter((x): x is Section => !!x && (shown(x) || editing() === x.id))
   }
   return (
     <box flexDirection="column" paddingBottom={1}>
       <Header s={s()} />
       <box flexDirection="column" paddingLeft={1} paddingRight={1}>
-        <For each={visible()}>{(x) => x.view({ get s() { return s() } })}</For>
+        <For each={visible()}>
+          {(x) => (
+            <Editable section={x.id}>
+              <Show when={shown(x)} fallback={<Gone section={x.id} on={settings().current().on[x.id] !== false} />}>
+                {x.view({ get s() { return s() } })}
+              </Show>
+            </Editable>
+          )}
+        </For>
       </box>
     </box>
   )

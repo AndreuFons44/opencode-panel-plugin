@@ -12,6 +12,9 @@ settings» en la paleta de comandos (`ctrl+p`).
 - Lo que has cambiado respecto a lo de serie va en color: las opciones, con **●** detrás; las secciones, con
   cuántos cambios tienen («2 cambios») u «oculta».
 
+Para cambiar solo una sección sin abrir el menú, pulsa el ⛯ que sale al pasar el ratón por ella:
+[La tarjeta rápida](tarjeta.md).
+
 ## Qué hay en el menú
 
 | Pantalla | Para qué |
