@@ -1,229 +1,435 @@
 /** @jsxImportSource @opentui/solid */
-// Menú Panel settings (/panel-settings): un diálogo de opencode con pantallas que se apilan.
-//   Panel settings → (Secciones y orden | una sección) → (una opción) → elegir valor
-// Arriba el título con "esc" a la derecha y un buscador; las filas van bajo su cabecera de grupo
-// y la frase de ayuda sale bajo la fila elegida. Los cambios se ven en el panel al momento y se guardan solos.
+// Menú Panel settings (/panel-settings): un diálogo de opencode con la lista a la izquierda (General, la barra y las
+// secciones, que aquí se ven, se ocultan y se ordenan) y las opciones de lo elegido a la derecha.
+// Los cambios se ven en el panel al momento y se guardan solos. En una terminal estrecha se ve una parte cada vez.
 
-import type { InputRenderable, ScrollBoxRenderable } from "@opentui/core"
+import type { InputRenderable, MouseEvent, ScrollBoxRenderable } from "@opentui/core"
 import { useTerminalDimensions } from "@opentui/solid"
-import { createSignal, For } from "solid-js"
-import { cycle, footerOf, initialIndex, searchRows, SHOW, titleOf, type Screen } from "../../lib/menu"
-import { move, resetLayout, resetSection, setOn, setValue } from "../../lib/settings"
-import { fit } from "../../lib/format"
-import { pluginContext, settings, theme, ink } from "../parts"
+import { createSignal, For, onCleanup, Show } from "solid-js"
+import { textOn } from "../../lib/brands"
+import { fit, plural } from "../../lib/format"
+import { choicesOf, cycle, footerOf, itemsOf, MENU_TITLE, menuWidths, RESET, rowsOf, SHOW, totalChanges, type Item, type Row } from "../../lib/menu"
+import { move, resetSection, setOn, setValue } from "../../lib/settings"
+import { ink, lineColor, pluginContext, settings, theme } from "../parts"
 
-/** Columnas de cada fila en el diálogo "medium" (sin los márgenes): la etiqueta se recorta para que
- *  quepa con el valor de la derecha y no baje de línea (p. ej. en el buscador, con la ruta entera) */
-const ROW_WIDTH = 54
-/** Filas que no son de la lista: título, buscador, pie y márgenes */
+/** Filas que no son de las columnas: título, buscador, pie y márgenes */
 const CHROME = 11
-/** El id de una fila, para llevar la lista hasta ella */
-const rowID = (i: number) => `ajuste:${i}`
+/** Filas de las columnas como mucho: fijas, para que la ventana no cambie de alto al moverse */
+const MAX_ROWS = 24
+const ASK_WIDTH = 56
+/** El id de cada fila, para llevar su columna hasta ella */
+const itemID = (id: string) => `ajuste:${id}`
+const rowID = (id: string) => `opcion:${id}`
 
-/** Abre el menú en la primera pantalla; con `search`, con eso ya escrito en el buscador, y con
- *  `start`, ya dentro de esa pantalla (Esc vuelve a la primera) */
-export function openMenu(search = "", start?: Screen) {
+/** Abre el menú; con `search`, con eso ya escrito en el buscador; con `section`, en esa sección, y con `key`, en esa opción */
+export function openMenu(search = "", section?: string, key?: string) {
   const ctx = pluginContext()
-  ctx.ui.dialog.show(() => <Menu search={search} start={start} />)
-  ctx.ui.dialog.set({ size: "medium" })
+  ctx.ui.dialog.show(() => <Menu search={search} section={section} option={key} />)
+  ctx.ui.dialog.set({ size: "large" })
 }
 
-type Level = { screen: Screen; sel: number }
+const accent = () => ink(theme().text.feedback.info.base)
+const changedColor = () => ink(theme().text.feedback.warning.base)
+const scrollbar = () => ({ trackOptions: { backgroundColor: theme().background.raised.high, foregroundColor: theme().text.faint } })
 
-const Menu = (props: { search: string; start?: Screen }) => {
+/** Cabecera de un grupo, con una raya hasta el final */
+const Heading = (props: { label: string; width: number; first: boolean }) => (
+  <text paddingTop={props.first ? 0 : 1}>
+    <span style={{ fg: accent(), bold: true }}>{props.label}</span>
+    <span style={{ fg: lineColor() }}>{` ${"─".repeat(Math.max(0, props.width - props.label.length - 1))}`}</span>
+  </text>
+)
+
+/** Un botón; `on`: el elegido con el teclado */
+const Button = (props: { label: string; on: boolean; off?: boolean; danger?: boolean; onClick: () => void }) => {
+  const bg = () => (props.on ? (props.danger ? ink(theme().text.feedback.error.base) : accent()) : undefined)
+  return (
+    <box
+      paddingLeft={2}
+      paddingRight={2}
+      flexShrink={0}
+      backgroundColor={bg() ?? theme().background.raised.high}
+      onMouseUp={(e: MouseEvent) => {
+        e.stopPropagation()
+        props.onClick()
+      }}
+    >
+      <text fg={bg() ? textOn(bg()!) : props.off ? theme().text.faint : theme().text.base}>{props.label}</text>
+    </box>
+  )
+}
+
+const Menu = (props: { search: string; section?: string; option?: string }) => {
   const ctx = pluginContext()
   const cfg = settings()
-
-  const [stack, setStack] = createSignal<Level[]>([
-    { screen: { kind: "root" }, sel: 0 },
-    ...(props.start ? [{ screen: props.start, sel: 0 }] : []),
-  ])
-  const [query, setQuery] = createSignal(props.search)
-  let input: InputRenderable | undefined
-  // Lo que no cabe en la ventana se desplaza. opencode pone el diálogo a un cuarto de la altura
   const dims = useTerminalDimensions()
+
+  const [query, setQuery] = createSignal(props.search)
+  const [section, setSection] = createSignal(props.section)
+  /** La opción elegida; sin definir, se está en la lista */
+  const [option, setOption] = createSignal(props.option)
+  /** La pregunta de «Restablecer todo», con el botón elegido */
+  const [ask, setAsk] = createSignal<"no" | "yes">()
+  let input: InputRenderable | undefined
   let list: ScrollBoxRenderable | undefined
-  const [height, setHeight] = createSignal(1)
-  const room = () => Math.max(3, dims().height - Math.floor(dims().height / 4) - CHROME)
-  /** Lleva la lista a la fila elegida, cuando ya se ha pintado con su ayuda debajo */
+  let options: ScrollBoxRenderable | undefined
+
+  const size = () => menuWidths(dims().width)
+  // opencode pone el diálogo a un cuarto de la altura
+  const height = () => Math.max(4, Math.min(MAX_ROWS, dims().height - Math.floor(dims().height / 4) - CHROME))
+
+  const items = () => itemsOf(cfg.current(), cfg.base(), query())
+  const item = (): Item | undefined => items().find((i) => i.id === section()) ?? items()[0]
+  const rows = (): Row[] => {
+    const id = item()?.id
+    return id ? rowsOf(id, cfg.current(), cfg.base(), query()) : []
+  }
+  const inside = () => option() !== undefined && rows().length > 0
+  const row = (): Row | undefined => (inside() ? (rows().find((r) => r.id === option()) ?? rows()[0]) : undefined)
+
+  /** Lleva las dos columnas a lo elegido, cuando ya se ha pintado con su ayuda debajo. El cursor, al buscador */
+  let timer: ReturnType<typeof setTimeout> | undefined
   const follow = () => {
-    setTimeout(() => list && !list.isDestroyed && (sel() ? list.scrollChildIntoView(rowID(sel())) : list.scrollTo(0)), 30)
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      const [i, r] = [item(), row()]
+      // En la primera, hasta arriba del todo, para que se vea su cabecera
+      if (list && !list.isDestroyed) i && i.id !== items()[0]?.id ? list.scrollChildIntoView(itemID(i.id)) : list.scrollTo(0)
+      if (options && !options.isDestroyed) r && r.id !== rows()[0]?.id ? options.scrollChildIntoView(rowID(r.id)) : options.scrollTo(0)
+      if (input && !input.isDestroyed) input.focus()
+    }, 30)
+  }
+  onCleanup(() => clearTimeout(timer))
+  follow()
+
+  const pick = (id: string) => {
+    setSection(id)
+    setOption(undefined)
+    follow()
+  }
+  const pickRow = (id: string) => {
+    setSection(item()?.id)
+    setOption(id)
+    follow()
+  }
+  const step = (delta: number) => {
+    const all: { id: string }[] = inside() ? rows() : items()
+    const at = all.findIndex((x) => x.id === (inside() ? row() : item())?.id)
+    const next = all[Math.max(0, Math.min(at + delta, all.length - 1))]
+    if (next) inside() ? pickRow(next.id) : pick(next.id)
+  }
+  const enter = () => {
+    const first = rows()[0]
+    if (first) pickRow(first.id)
   }
 
-  const top = () => stack()[stack().length - 1]
-  const rowsFor = (screen: Screen, q = "") => searchRows(screen, q, cfg.current(), cfg.base())
-  const rows = () => rowsFor(top().screen, query())
-  const sel = () => Math.max(0, Math.min(top().sel, rows().length - 1))
-  const setSel = (i: number) => {
-    setStack((st) => [...st.slice(0, -1), { ...st[st.length - 1], sel: Math.max(0, Math.min(i, rows().length - 1)) }])
+  const set = (key: string, value: string | boolean | undefined) => {
+    const id = item()?.id
+    if (!id || value === undefined) return
+    if (key === SHOW) cfg.update((sv) => setOn(sv, cfg.base(), id, value === true || value === "true"))
+    else cfg.update((sv) => setValue(sv, cfg.base(), id, key, String(value)))
+    follow()
+  }
+  const change = (delta: number) => {
+    const [i, r] = [item(), row()]
+    if (!i) return
+    if (!r) return delta > 0 ? enter() : undefined
+    if (r.id !== RESET) set(r.id, cycle(i.id, r.id, cfg.current(), delta))
+  }
+  const toggle = (id = item()?.id) => {
+    const i = items().find((x) => x.id === id)
+    if (i?.on !== undefined) cfg.update((sv) => setOn(sv, cfg.base(), i.id, !i.on))
+  }
+  const shift = (delta: number, id = item()?.id) => {
+    if (!id || !items().find((x) => x.id === id)?.moves) return
+    cfg.update((sv) => move(sv, cfg.current(), id, delta))
     follow()
   }
 
-  // El buscador se vacía al cambiar de pantalla
+  const askReset = () => {
+    if (totalChanges(cfg.current(), cfg.base())) setAsk("no")
+  }
+  const answer = (yes: boolean) => {
+    if (yes) cfg.update(() => ({}))
+    setAsk(undefined)
+    follow()
+  }
+
   const clearQuery = () => {
     setQuery("")
     if (input) input.value = ""
     follow()
   }
-  const push = (screen: Screen) => {
-    clearQuery()
-    setStack((st) => [...st, { screen, sel: initialIndex(screen, rowsFor(screen)) }])
-  }
   const back = () => {
+    if (ask()) return answer(false)
+    if (inside()) {
+      setOption(undefined)
+      return follow()
+    }
     if (query()) return clearQuery()
-    if (stack().length <= 1) return ctx.ui.dialog.clear()
-    setStack((st) => st.slice(0, -1))
-    follow()
+    ctx.ui.dialog.clear()
   }
 
-  const enter = (i = sel()) => {
-    setSel(i)
-    const s = top().screen
-    const row = rows()[i]
-    if (!row) return
-    if (row.target) return push(row.target)
-    if (s.kind === "root") return push(row.id === "order" ? { kind: "order" } : { kind: "section", section: row.id })
-    if (s.kind === "order") return push({ kind: "section", section: row.id })
-    if (s.kind === "section") return push({ kind: "value", section: s.section, key: row.id })
-    if (s.key === SHOW) cfg.update((sv) => setOn(sv, cfg.base(), s.section, row.id === "true"))
-    else cfg.update((sv) => setValue(sv, cfg.base(), s.section, s.key, row.id))
-    back()
+  const asking = () => ask() !== undefined
+  const quiet = () => !asking()
+  // En la lista, con texto en el buscador, ←/→ y espacio son del buscador
+  const free = () => asking() || inside() || !query()
+  const sorting = () => quiet() && !inside() && !query()
+  const other = () => void setAsk(ask() === "yes" ? "no" : "yes")
+  const main = () => {
+    if (asking()) return answer(ask() === "yes")
+    if (!inside()) return enter()
+    row()?.id === RESET ? askReset() : change(1)
   }
-
-  // ←/→ en las opciones de una sección: cambia el valor sin entrar
-  const change = (delta: number) => {
-    const s = top().screen
-    if (s.kind !== "section") return delta > 0 ? enter() : back()
-    const key = rows()[sel()]?.id
-    if (!key) return
-    const next = cycle(s.section, key, cfg.current(), delta)
-    if (typeof next === "boolean") cfg.update((sv) => setOn(sv, cfg.base(), s.section, next))
-    else if (next !== undefined) cfg.update((sv) => setValue(sv, cfg.base(), s.section, key, next))
-  }
-
-  // Solo en Secciones y orden
-  const toggle = () => {
-    const id = rows()[sel()]?.id
-    if (id) cfg.update((sv) => setOn(sv, cfg.base(), id, !cfg.current().on[id]))
-  }
-  const shift = (delta: number) => {
-    const id = rows()[sel()]?.id
-    if (!id) return
-    cfg.update((sv) => move(sv, cfg.current(), id, delta))
-    setSel(sel() + delta)
-  }
-
-  const reset = () => {
-    const s = top().screen
-    if (s.kind === "root") cfg.update(() => ({}))
-    else if (s.kind === "order") cfg.update(resetLayout)
-    else cfg.update((sv) => resetSection(sv, s.section))
-  }
-
-  const onOrder = () => top().screen.kind === "order" && !query()
-  // Con texto en el buscador, ←/→ mueven el cursor del buscador
-  const noQuery = () => !query()
 
   // Teclas del diálogo (se quitan solas al cerrarlo)
+  const group = MENU_TITLE
   ctx.keymap.layer(() => ({
     mode: "modal",
     priority: 100,
     commands: [
-      { bind: "up", title: "Arriba", group: "Panel settings", run: () => setSel(sel() - 1) },
-      { bind: "down", title: "Abajo", group: "Panel settings", run: () => setSel(sel() + 1) },
-      { bind: "return", title: "Abrir / elegir", group: "Panel settings", run: () => enter() },
-      { bind: "escape", title: "Volver", group: "Panel settings", run: back },
-      { bind: "right", title: "Siguiente valor", group: "Panel settings", enabled: noQuery, run: () => change(1) },
-      { bind: "left", title: "Valor anterior", group: "Panel settings", enabled: noQuery, run: () => change(-1) },
-      { bind: "space", title: "Ver u ocultar", group: "Panel settings", enabled: onOrder, run: toggle },
-      { bind: "shift+up", title: "Subir", group: "Panel settings", enabled: onOrder, run: () => shift(-1) },
-      { bind: "shift+down", title: "Bajar", group: "Panel settings", enabled: onOrder, run: () => shift(1) },
-      { bind: "ctrl+r", title: "Restablecer", group: "Panel settings", run: reset },
+      { bind: "up", title: "Arriba", group, run: () => void (quiet() && step(-1)) },
+      { bind: "down", title: "Abajo", group, run: () => void (quiet() && step(1)) },
+      { bind: "return", title: "Opciones / siguiente valor", group, run: main },
+      { bind: "tab", title: "Lista u opciones", group, run: () => (asking() ? other() : inside() ? back() : enter()) },
+      { bind: "escape", title: "Volver", group, run: back },
+      { bind: "right", title: "Siguiente valor", group, enabled: free, run: () => (asking() ? other() : change(1)) },
+      { bind: "left", title: "Valor anterior", group, enabled: free, run: () => (asking() ? other() : change(-1)) },
+      { bind: "space", title: "Ver u ocultar / siguiente valor", group, enabled: free, run: () => (asking() || inside() ? main() : toggle()) },
+      { bind: "shift+up", title: "Subir", group, enabled: sorting, run: () => shift(-1) },
+      { bind: "shift+down", title: "Bajar", group, enabled: sorting, run: () => shift(1) },
+      {
+        bind: "ctrl+r",
+        title: "Restablecer sección",
+        group,
+        run: () => {
+          const id = item()?.id
+          if (id && quiet()) cfg.update((sv) => resetSection(sv, id))
+        },
+      },
     ],
   }))
 
-  const placeholder = () => (top().screen.kind === "root" ? "Buscar ajustes…" : "Buscar…")
+  const itemRight = (i: Item) => (i.changes ? `•${i.changes}` : "")
+  const arrows = (i: Item) => i.moves && !query() && !inside() && i.id === item()?.id
+
+  const List = () => (
+    <scrollbox ref={(r: ScrollBoxRenderable) => (list = r)} width={size().list + 1} height={height()} flexShrink={0} scrollY scrollbarOptions={scrollbar()}>
+      {/* El ancho, fijo: la barra de desplazamiento va en la columna que sobra y las filas no se mueven cuando sale */}
+      <box flexDirection="column" width={size().list} flexShrink={0}>
+        <For each={items()}>
+          {(i, n) => (
+            <box id={itemID(i.id)} flexDirection="column">
+              <Show when={!query() && i.group !== items()[n() - 1]?.group}>
+                <Heading label={i.group} width={size().list} first={n() === 0} />
+              </Show>
+              <box
+                flexDirection="row"
+                backgroundColor={i.id === item()?.id ? theme().background.raised.high : undefined}
+                onMouseUp={() => pick(i.id)}
+              >
+                <text fg={accent()}>{i.id === item()?.id && !inside() ? "▌" : " "}</text>
+                <text
+                  fg={i.on ? ink(theme().text.feedback.success.base) : theme().text.faint}
+                  onMouseUp={(e: MouseEvent) => {
+                    e.stopPropagation()
+                    pick(i.id)
+                    toggle(i.id)
+                  }}
+                >
+                  {i.on === undefined ? "  " : i.on ? "● " : "○ "}
+                </text>
+                <text flexGrow={1} fg={i.on === false ? theme().text.muted : theme().text.base}>
+                  {fit(i.label, size().list - 3, arrows(i) ? " ▲  ▼ " : "", itemRight(i))}
+                </text>
+                <Show when={arrows(i)}>
+                  <text
+                    fg={accent()}
+                    onMouseUp={(e: MouseEvent) => {
+                      e.stopPropagation()
+                      shift(-1, i.id)
+                    }}
+                  >
+                    {" ▲ "}
+                  </text>
+                  <text
+                    fg={accent()}
+                    onMouseUp={(e: MouseEvent) => {
+                      e.stopPropagation()
+                      shift(1, i.id)
+                    }}
+                  >
+                    {" ▼ "}
+                  </text>
+                </Show>
+                <text fg={changedColor()}>{itemRight(i)}</text>
+              </box>
+            </box>
+          )}
+        </For>
+        <Show when={items().length === 0}>
+          <text fg={theme().text.faint}>{fit(`Nada coincide con «${query()}»`, size().list)}</text>
+        </Show>
+      </box>
+    </scrollbox>
+  )
+
+  const Option = (p: { row: Row; width: number }) => {
+    const on = () => row()?.id === p.row.id
+    const hint = () => (on() ? `‹ ${p.row.hint} ›` : p.row.hint)
+    return (
+      <box flexDirection="column">
+        <box flexDirection="row" backgroundColor={on() ? theme().background.raised.high : undefined}>
+          <text fg={accent()}>{on() ? "▌" : " "}</text>
+          <text flexGrow={1} fg={theme().text.base}>
+            {fit(p.row.label, p.width - 2, hint())}
+          </text>
+          <text fg={p.row.changed ? changedColor() : theme().text.muted}>{`${hint()} `}</text>
+        </box>
+        <Show when={on()}>
+          <box flexDirection="column" paddingLeft={2}>
+            <text fg={theme().text.muted}>{p.row.description ?? ""}</text>
+            <box flexDirection="row" flexWrap="wrap">
+              <For each={choicesOf(item()?.id ?? "", p.row.id, cfg.current())}>
+                {(c) => (
+                  <box
+                    paddingLeft={1}
+                    paddingRight={1}
+                    marginRight={1}
+                    flexShrink={0}
+                    backgroundColor={c.on ? accent() : undefined}
+                    onMouseUp={(e: MouseEvent) => {
+                      e.stopPropagation()
+                      set(p.row.id, c.value)
+                    }}
+                  >
+                    <text fg={c.on ? textOn(accent()) : theme().text.muted}>{c.label}</text>
+                  </box>
+                )}
+              </For>
+            </box>
+          </box>
+        </Show>
+      </box>
+    )
+  }
+
+  const Options = () => (
+    <box flexDirection="column" width={size().options + 1} height={height()} flexShrink={0}>
+      <box flexDirection="row" justifyContent="space-between" width={size().options} height={2} flexShrink={0}>
+        <text fg={theme().text.base}>
+          <b>{item()?.label ?? ""}</b>
+        </text>
+        <text fg={theme().text.muted}>{item()?.on === false ? "oculta" : ""}</text>
+      </box>
+      <scrollbox ref={(r: ScrollBoxRenderable) => (options = r)} height={height() - 2} scrollY scrollbarOptions={scrollbar()}>
+        <box flexDirection="column" width={size().options} flexShrink={0}>
+          <For each={rows()}>
+            {(r, n) => (
+              <box id={rowID(r.id)} flexDirection="column" onMouseUp={() => pickRow(r.id)}>
+                <Show when={r.group && r.group !== rows()[n() - 1]?.group}>
+                  <Heading label={r.group ?? ""} width={size().options} first={n() === 0} />
+                </Show>
+                <Show when={r.id === RESET} fallback={<Option row={r} width={size().options} />}>
+                  <box flexDirection="row" paddingTop={n() === 0 ? 0 : 1} paddingLeft={1}>
+                    <Button
+                      label={r.label}
+                      on={row()?.id === RESET && r.changed}
+                      off={!r.changed}
+                      onClick={() => {
+                        pickRow(RESET)
+                        askReset()
+                      }}
+                    />
+                    <text fg={row()?.id === RESET ? theme().text.base : theme().text.faint}>{`  ${r.hint}`}</text>
+                  </box>
+                </Show>
+              </box>
+            )}
+          </For>
+        </box>
+      </scrollbox>
+    </box>
+  )
+
+  /** La pregunta, encima del menú (también de la fila que opencode deja arriba). Un clic fuera la quita */
+  const Ask = () => {
+    const n = () => totalChanges(cfg.current(), cfg.base())
+    return (
+      <box position="absolute" top={-1} bottom={0} left={0} right={0} zIndex={10} backgroundColor="#00000080" alignItems="center" justifyContent="center" onMouseUp={() => answer(false)}>
+        <box
+          width={Math.min(ASK_WIDTH, dims().width - 8)}
+          flexDirection="column"
+          flexShrink={0}
+          padding={1}
+          paddingLeft={2}
+          paddingRight={2}
+          border
+          borderColor={accent()}
+          backgroundColor={theme().background.raised.base}
+          onMouseUp={(e: MouseEvent) => e.stopPropagation()}
+        >
+          <text fg={theme().text.base}>
+            <b>¿Restablecer todo?</b>
+          </text>
+          <text fg={theme().text.muted} paddingTop={1}>
+            {`${n() === 1 ? "Se pierde tu cambio" : `Se pierden tus ${plural(n(), "cambio", "cambios")}`} en el panel, la barra y las secciones. No se puede deshacer.`}
+          </text>
+          <box flexDirection="row" justifyContent="flex-end" gap={2} paddingTop={1} paddingBottom={1}>
+            <Button label="Cancelar" on={ask() === "no"} onClick={() => answer(false)} />
+            <Button label="Restablecer" on={ask() === "yes"} danger onClick={() => answer(true)} />
+          </box>
+          <text fg={theme().text.faint}>←→ elegir · enter aceptar · esc cancelar</text>
+        </box>
+      </box>
+    )
+  }
 
   return (
-    <box flexDirection="column" paddingLeft={2} paddingRight={2} paddingTop={1} paddingBottom={1}>
-      <box flexDirection="row" justifyContent="space-between">
-        <text fg={theme().text.base}>
-          <b>{titleOf(top().screen)}</b>
+    <box flexDirection="column">
+      <box flexDirection="column" paddingLeft={2} paddingRight={2} paddingTop={1} paddingBottom={1}>
+        <box flexDirection="row" justifyContent="space-between">
+          <text fg={theme().text.base}>
+            <b>{MENU_TITLE}</b>
+          </text>
+          <text fg={theme().text.faint} onMouseUp={() => ctx.ui.dialog.clear()}>
+            esc
+          </text>
+        </box>
+        <box flexDirection="row" paddingTop={1} paddingBottom={1}>
+          <text fg={theme().text.faint}>{"› "}</text>
+          <input
+            ref={(r: InputRenderable) => (input = r)}
+            focused
+            value={props.search}
+            flexGrow={1}
+            placeholder="Buscar ajustes…"
+            onInput={(v: string) => {
+              if (v === query()) return
+              setQuery(v)
+              setOption(undefined)
+              follow()
+            }}
+          />
+        </box>
+        <box flexDirection="row" height={height()} flexShrink={0}>
+          <Show when={size().split || !inside()}>
+            <List />
+          </Show>
+          <Show when={size().split}>
+            <box width={1} marginRight={2} flexShrink={0} border={["left"]} borderColor={lineColor()} />
+          </Show>
+          <Show when={size().split || inside()}>
+            <Options />
+          </Show>
+        </box>
+        <text fg={theme().text.faint} paddingTop={1}>
+          {fit(footerOf(item(), inside(), !!query().trim()), size().split ? 84 : size().list)}
         </text>
-        <text fg={theme().text.faint} onMouseUp={() => ctx.ui.dialog.clear()}>
-          esc
-        </text>
       </box>
-      <box flexDirection="row" paddingTop={1} paddingBottom={1}>
-        <text fg={theme().text.faint}>{"› "}</text>
-        <input
-          ref={(r: InputRenderable) => (input = r)}
-          focused
-          value={props.search}
-          flexGrow={1}
-          placeholder={placeholder()}
-          onInput={(v: string) => {
-            setQuery(v)
-            setSel(0)
-          }}
-        />
-      </box>
-      <scrollbox
-        ref={(r: ScrollBoxRenderable) => (list = r)}
-        height={Math.min(height(), room())}
-        marginRight={-1}
-        scrollY
-        scrollbarOptions={{ trackOptions: { backgroundColor: theme().background.raised.high, foregroundColor: theme().text.faint } }}
-      >
-      {/* El ancho, fijo: la barra de desplazamiento va en el margen y las filas no se mueven cuando sale */}
-      <box
-        flexDirection="column"
-        width={ROW_WIDTH + 2}
-        flexShrink={0}
-        onSizeChange={function (this: { height: number }) {
-          setHeight(this.height)
-        }}
-      >
-      <For each={rows()}>
-        {(row, i) => (
-          <box id={rowID(i())} flexDirection="column">
-            {row.group && row.group !== rows()[i() - 1]?.group ? (
-              <text fg={ink(theme().text.feedback.info.base)} paddingTop={i() === 0 ? 0 : 1}>
-                <b>{row.group}</b>
-              </text>
-            ) : null}
-            <box
-              flexDirection="row"
-              justifyContent="space-between"
-              paddingLeft={1}
-              paddingRight={1}
-              backgroundColor={i() === sel() ? theme().background.raised.high : undefined}
-              onMouseUp={() => enter(i())}
-            >
-              <text>
-                {row.check !== undefined ? (
-                  <span style={{ fg: row.check ? ink(theme().text.feedback.success.base) : theme().text.faint }}>
-                    {row.check ? "[✓] " : "[ ] "}
-                  </span>
-                ) : null}
-                <span style={{ fg: row.check === false ? theme().text.muted : theme().text.base }}>{fit(row.label, ROW_WIDTH, row.check !== undefined ? "[✓] " : "", row.hint ?? "")}
-                </span>
-              </text>
-              <text fg={row.changed ? ink(theme().text.feedback.info.base) : theme().text.faint}>{row.hint ?? ""}</text>
-            </box>
-            {i() === sel() && row.description ? (
-              <text fg={theme().text.muted} paddingLeft={3}>
-                {row.description}
-              </text>
-            ) : null}
-          </box>
-        )}
-      </For>
-      {rows().length === 0 ? <text fg={theme().text.faint}>Nada coincide con «{query()}»</text> : null}
-      </box>
-      </scrollbox>
-      <text> </text>
-      <text fg={theme().text.faint}>{footerOf(top().screen)}</text>
+      <Show when={asking()}>
+        <Ask />
+      </Show>
     </box>
   )
 }

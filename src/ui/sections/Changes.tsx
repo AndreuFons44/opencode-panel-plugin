@@ -63,7 +63,7 @@ export const Changes = (props: { s: Snapshot }) => {
 
   return (
     <box flexDirection="column">
-      <Clickable top={1} onClick={() => openInspector()}>
+      <Clickable onClick={() => openInspector()}>
         <text fg={theme().text.base}>
           <b>Cambios sin commit</b>
         </text>

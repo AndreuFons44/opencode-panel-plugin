@@ -23,4 +23,5 @@ La barra de conversación también tiene su **⛯**: sale encima de ella, a la d
 - Si ocultas la sección desde la tarjeta, su título se queda a la vista hasta que la cierras, por si te arrepientes.
   Después, para recuperarla: [Secciones y orden](secciones-y-orden.md).
 - Mientras está abierta, lo que escribes no va al cuadro de texto.
+- Si no quieres el ⛯, quítalo en [General](general.md) › Botón de ajustes por sección.
 - El ⛯ del panel necesita que la barra lateral esté a la vista. Si no lo está, usa `/panel-settings`.

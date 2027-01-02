@@ -69,7 +69,7 @@ const plugin: Plugin.Definition = {
       }))
       // Solo para las capturas de la documentación (docs/desarrollo/capturas.md): con
       // OPENCODE_PANEL_CAPTURA=menu abre el menú al arrancar; menu:texto, buscando ese texto;
-      // menu>orden, en Secciones y orden; menu>context (id de sección), en esa sección; cambios, el inspector;
+      // menu>context (id de sección), en esa sección; menu>context>bar, en esa opción; cambios, el inspector;
       // tarjeta>limits (id de sección), la tarjeta rápida de esa sección;
       // contexto, la ventana del contexto; contexto>files (id del tipo), en ese tipo
       const captura: string | undefined = (globalThis as any).process?.env?.OPENCODE_PANEL_CAPTURA
@@ -77,8 +77,8 @@ const plugin: Plugin.Definition = {
       else if (captura?.startsWith("contexto")) setTimeout(() => openContext(captura.slice(9) || undefined), 2500)
       else if (captura?.startsWith("tarjeta>")) setTimeout(() => openCard(captura.slice(8)), 2500)
       else if (captura?.startsWith("menu>")) {
-        const id = captura.slice(5)
-        setTimeout(() => openMenu("", id === "orden" ? { kind: "order" } : { kind: "section", section: id }), 1500)
+        const [id, key] = captura.slice(5).split(">")
+        setTimeout(() => openMenu("", id, key), 1500)
       } else if (captura?.startsWith("menu")) setTimeout(() => openMenu(captura.slice(5)), 1500)
 
       const limits = createLimitsStore(ctx)

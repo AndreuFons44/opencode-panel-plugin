@@ -45,14 +45,14 @@ Escribe **`/panel-settings`** en opencode. Los cambios se ven al momento y se gu
 O pasa el ratón por una sección del panel (o por la barra) y pulsa el **⛯**: se abre al lado una
 [tarjeta con sus opciones](docs/ajustes/tarjeta.md).
 
-<img src="docs/img/ajustes-menu.png" alt="menú /panel-settings con el buscador, el panel, la barra de conversación y una entrada por sección" width="540">
+<img src="docs/img/ajustes-menu.png" alt="menú /panel-settings con el buscador, la lista de secciones y sus opciones al lado" width="720">
 
 | Quiero… | Dónde |
 | --- | --- |
 | una barra de contexto más fina | Contexto › Barra de uso › fina |
 | ver qué hay dentro de cada categoría del contexto | Un clic en la categoría, o `/panel-context` |
-| ocultar o reordenar secciones | Secciones y orden (espacio para ocultar, shift+↑↓ para mover) |
-| quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar |
+| ocultar o reordenar secciones | la lista de secciones (espacio para ocultar, shift+↑↓ para mover) |
+| quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar barra |
 | ver el modo (Build, Plan…) en la barra | Barra de conversación › Modo › visible |
 
 Cada sección tiene su página con sus opciones y capturas ([El panel](docs/panel/README.md)); todas juntas

@@ -27,7 +27,7 @@ import type { Snapshot } from "../data/snapshot"
 import { textOn } from "../lib/brands"
 import { openInspector } from "./Inspector"
 import { ink, settings, surface, theme } from "./parts"
-import { editing, Gear, setAnchor, useHover } from "./QuickCard"
+import { editing, Gear, gearOn, setAnchor, useHover } from "./QuickCard"
 import { Lines } from "./change-parts"
 import { readMode } from "./prompt"
 import { hasChanges } from "./sections/Changes"
@@ -296,7 +296,7 @@ export const Topbar = (props: {
       {/* Cambios sin commit: en su etiqueta, que también flota encima, en la otra punta. Un clic abre el inspector */}
       <box position="absolute" top={-1} right={0} height={1} zIndex={10} flexDirection="row">
       {/* Al pasar el ratón por la barra, el botón de sus ajustes, con el fondo de la conversación para tapar lo de debajo */}
-      <Show when={over() || editing() === "topbar"}>
+      <Show when={(over() && gearOn()) || editing() === "topbar"}>
         <box backgroundColor={theme().background.base}>
           <Gear section="topbar" />
         </box>

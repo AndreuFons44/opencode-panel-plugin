@@ -4,11 +4,14 @@
 
 import { textOn } from "../../lib/brands"
 import type { Snapshot } from "../../data/snapshot"
-import { theme } from "../parts"
+import { brandColor, theme } from "../parts"
 
 export const Header = (props: { s: Snapshot }) => {
-  const bg = () => props.s.company.color ?? theme().background.raised.high
-  const fg = () => (props.s.company.color ? textOn(props.s.company.color) : theme().text.base)
+  const bg = () => brandColor(props.s) ?? theme().background.raised.high
+  const fg = () => {
+    const c = brandColor(props.s)
+    return c ? textOn(c) : theme().text.base
+  }
   return (
     <box
       width="100%"

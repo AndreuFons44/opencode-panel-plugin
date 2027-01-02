@@ -15,10 +15,10 @@ Las imágenes de `docs/img` son capturas reales de opencode con el plugin instal
 
   | Valor | Qué abre |
   | --- | --- |
-  | `menu` | La primera pantalla del menú. |
+  | `menu` | El menú. |
   | `menu:barra` | El menú buscando «barra». |
-  | `menu>orden` | Secciones y orden. |
-  | `menu>context` | La pantalla de una sección, por su id (`context`, `tools`, `topbar`…). |
+  | `menu>context` | El menú en una sección, por su id (`general`, `context`, `topbar`…). |
+  | `menu>context>bar` | El menú en una opción, por su clave (`__reset`, el botón de General). |
   | `tarjeta>limits` | La tarjeta rápida de una sección, por su id (`context`, `limits`, `topbar`…). |
   | `cambios` | El inspector de los cambios sin commit. |
   | `contexto` | La ventana del contexto. |
@@ -26,4 +26,4 @@ Las imágenes de `docs/img` son capturas reales de opencode con el plugin instal
 - **Tema claro**: como se explica en [Colores y temas](colores-y-temas.md).
 
 Nombres de las imágenes: `seccion-<sección>.png` para cada sección del panel, `menu-<sección>.png`
-para su pantalla de opciones, y `vista-…`, `barra-…`, `contexto-…` para el resto.
+para sus opciones, y `vista-…`, `barra-…`, `contexto-…` para el resto.

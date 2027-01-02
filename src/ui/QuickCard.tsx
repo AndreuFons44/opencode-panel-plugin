@@ -6,11 +6,13 @@
 import type { BoxRenderable, MouseEvent, ScrollBoxRenderable } from "@opentui/core"
 import { useTerminalDimensions } from "@opentui/solid"
 import { createSignal, For, onCleanup, Show } from "solid-js"
+import { textOn } from "../lib/brands"
 import { fit } from "../lib/format"
 import { cardTop, choicesOf, cycle, rowsOf, SHOW } from "../lib/menu"
 import { resetSection, SECTION_DEFS, moveShown, setOn, setValue } from "../lib/settings"
 import { openMenu } from "./menu/Menu"
-import { ink, pluginContext, settings, theme } from "./parts"
+import { ink, lineColor, pluginContext, settings, theme } from "./parts"
+import { WIDTH } from "./style"
 
 const TOPBAR = "topbar"
 /** No es ⚙ porque muchas terminales lo pintan como un emoji, sin color y más ancho que su sitio */
@@ -88,8 +90,15 @@ export const Gear = (props: { section: string }) => {
   )
 }
 
-/** Una sección del panel, con su ⛯ junto al título al pasar el ratón */
-export const Editable = (props: { section: string; children: any }) => {
+/** Si sale el ⛯ (menú → General → Botón de ajustes por sección) */
+export const gearOn = () => settings().current().values.general.gear !== "hidden"
+
+/** Lo que separa una sección de la de arriba (menú → General → Separación entre secciones) */
+export type Gap = "none" | "normal" | "line" | "double"
+const GAP_ROWS: Record<Gap, number> = { none: 0, normal: 1, line: 1, double: 2 }
+
+/** Una sección del panel, con la separación de la de arriba y su ⛯ junto al título al pasar el ratón */
+export const Editable = (props: { section: string; gap: Gap; children: any }) => {
   const { over, enter, leave } = useHover()
   const active = () => editing() === props.section
   return (
@@ -100,10 +109,17 @@ export const Editable = (props: { section: string; children: any }) => {
       onMouseOver={enter}
       onMouseOut={leave}
     >
+      <Show when={GAP_ROWS[props.gap] > 0}>
+        <box height={GAP_ROWS[props.gap]} flexShrink={0}>
+          <Show when={props.gap === "line"}>
+            <text fg={lineColor()}>{"─".repeat(WIDTH)}</text>
+          </Show>
+        </box>
+      </Show>
       {props.children}
-      {/* El título está en la segunda fila: la primera es el hueco con la sección de arriba */}
-      <Show when={over() || active()}>
-        <box position="absolute" top={1} left={titleOf(props.section).length} zIndex={5}>
+      {/* En la fila del título, que va debajo de la separación */}
+      <Show when={(over() && gearOn()) || active()}>
+        <box position="absolute" top={GAP_ROWS[props.gap]} left={titleOf(props.section).length} zIndex={5}>
           <Gear section={props.section} />
         </box>
       </Show>
@@ -124,7 +140,7 @@ const Card = (props: { section: string }) => {
   const bar = id === TOPBAR
   const dims = useTerminalDimensions()
 
-  const rows = () => rowsOf({ kind: "section", section: id }, cfg.current(), cfg.base())
+  const rows = () => rowsOf(id, cfg.current(), cfg.base())
   // Empieza en la primera opción, no en «Mostrar»
   const [sel, setSelected] = createSignal(rows().length > 1 ? 1 : 0)
   let self: BoxRenderable | undefined
@@ -162,7 +178,7 @@ const Card = (props: { section: string }) => {
   const all = () => {
     close()
     // Con la tarjeta ya quitada, para que el menú se quede con las teclas
-    setTimeout(() => openMenu("", { kind: "section", section: id }), 20)
+    setTimeout(() => openMenu("", id), 20)
   }
 
   // Sigue a su sección: cambia de sitio al moverla, al cambiar su alto o el de la terminal
@@ -269,8 +285,8 @@ const Card = (props: { section: string }) => {
                     </text>
                   ) : null}
                   <box flexDirection="row" justifyContent="space-between" backgroundColor={i() === sel() ? theme().background.raised.high : undefined}>
-                    <text fg={theme().text.base}>{fit(row.label, ROW, i() === sel() ? "› " : "  ", row.hint ?? "")}</text>
-                    <text fg={row.changed ? accent() : theme().text.muted}>{row.hint ?? ""}</text>
+                    <text fg={theme().text.base}>{fit(row.label, ROW, i() === sel() ? "› " : "  ", row.hint)}</text>
+                    <text fg={row.changed ? ink(theme().text.feedback.warning.base) : theme().text.muted}>{row.hint}</text>
                   </box>
                   {i() === sel() ? (
                     <box flexDirection="column" paddingLeft={2}>
@@ -289,7 +305,7 @@ const Card = (props: { section: string }) => {
                                 set(row.id, c.value)
                               }}
                             >
-                              <text fg={c.on ? theme().background.base : theme().text.muted}>{c.label}</text>
+                              <text fg={c.on ? textOn(accent()) : theme().text.muted}>{c.label}</text>
                             </box>
                           )}
                         </For>

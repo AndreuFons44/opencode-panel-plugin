@@ -20,7 +20,7 @@ import { Speed } from "./sections/Speed"
 import { Tools } from "./sections/Tools"
 import { Todos, hasTodos } from "./sections/Todos"
 import { Usage } from "./sections/Usage"
-import { editing, Editable } from "./QuickCard"
+import { editing, Editable, type Gap } from "./QuickCard"
 import { settings, theme } from "./parts"
 
 type Section = {
@@ -59,7 +59,7 @@ const SECTIONS: Record<string, Section> = {
 
 /** En el sitio de una sección que se acaba de ocultar desde su tarjeta, mientras la tarjeta siga abierta */
 const Gone = (props: { section: string; on: boolean }) => (
-  <box flexDirection="row" justifyContent="space-between" paddingTop={1}>
+  <box flexDirection="row" justifyContent="space-between">
     <text fg={theme().text.faint}>{SECTION_DEFS.find((d) => d.id === props.section)?.title ?? props.section}</text>
     <text fg={theme().text.faint}>{props.on ? "sin datos" : "oculta"}</text>
   </box>
@@ -75,13 +75,18 @@ export const Panel = (props: { sessionID: string; snapshot: (sessionID: string) 
       .map((id) => SECTIONS[id])
       .filter((x): x is Section => !!x && (shown(x) || editing() === x.id))
   }
+  const general = () => settings().current().values.general
+  // Debajo de la franja siempre va un espacio; sin franja, la primera sección empieza arriba del todo
+  const gapOf = (x: Section): Gap => (visible()[0]?.id !== x.id ? (general().gap as Gap) : general().brand === "hidden" ? "none" : "normal")
   return (
     <box flexDirection="column" paddingBottom={1}>
-      <Header s={s()} />
+      <Show when={general().brand !== "hidden"}>
+        <Header s={s()} />
+      </Show>
       <box flexDirection="column" paddingLeft={1} paddingRight={1}>
         <For each={visible()}>
           {(x) => (
-            <Editable section={x.id}>
+            <Editable section={x.id} gap={gapOf(x)}>
               <Show when={shown(x)} fallback={<Gone section={x.id} on={settings().current().on[x.id] !== false} />}>
                 {x.view({ get s() { return s() } })}
               </Show>
