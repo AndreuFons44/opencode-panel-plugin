@@ -15,7 +15,7 @@ const opts = () => settings().current().values.review
 const wanted = (s: Snapshot) => (opts().agents === "hidden" ? s.reviews.filter((r) => !r.agent) : s.reviews)
 const shownReviews = (s: Snapshot, at: number) => reviewsVisible(wanted(s), at, opts().keep)
 
-/** Hay una revisión en marcha, o acabada hace poco (opción «Al acabar») */
+/** Hay una revisión en marcha, o acabada hace poco (opción «Cuánto se queda a la vista») */
 export const hasReview = (s: Snapshot) => shownReviews(s, Date.now()).length > 0
 
 const ICON: Record<ReviewData["state"], string> = { running: "◉", ok: "✓", error: "✗", cancelled: "■" }
@@ -69,7 +69,7 @@ export const Review = (props: { s: Snapshot }) => {
   const title = () => reviewsTitle(reviews())
   // El mismo en toda la tanda
   const changed = () => reviews()[0]?.changedAfter ?? []
-  // De la tanda entera, también las acabadas que ya no salen (con «Al acabar» en «no se queda»)
+  // De la tanda entera, también las acabadas que ya no salen (con «Cuánto se queda a la vista» en «no se queda»)
   const bar = () =>
     opts().bar === "hidden" ? [] : reviewsBar(wanted(props.s), WIDTH).map((p) => ({ cells: p.cells, color: colorOf(p.state) }))
 

@@ -26,7 +26,7 @@ si hay lista, y hay que activarla antes (ver
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
-| Barra | normal · mediana · fina · sin barra | normal | El grosor de la barra de progreso. |
+| Barra de progreso | gruesa · mediana · fina · oculta | gruesa | Cuántas tareas están hechas: el grosor de la barra, o sin ella. |
 | Lista larga | recortada · desplegable · entera | desplegable | Qué pasa con más de 6 tareas: se recorta (sin perder la que está en curso), se recorta con «▸ … más» para verla entera, o sale entera siempre. |
 | Tareas hechas | visibles · se resumen | visibles | Al recortar: si las hechas siguen a la vista o se resumen en «✓ N hechas más». |
-| Al acabar | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos | Cuánto se queda a la vista la lista terminada. Con *no se queda*, la sección se quita en cuanto acaba. |
+| Cuánto se queda a la vista | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos | Cuánto se queda a la vista la lista terminada. Con *no se queda*, la sección se quita en cuanto acaba. |

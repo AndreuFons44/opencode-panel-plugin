@@ -20,7 +20,7 @@ se quitan juntos 5 minutos después del último:
 | --- | --- |
 | <img src="../img/seccion-revision-varios-en-marcha.png" alt="tres revisores: dos acabados y uno en marcha" width="332"> | <img src="../img/seccion-revision-varios.png" alt="los tres revisores acabados, con el título 3 hechas" width="332"> |
 
-Si quieres ver el avance, enciende la opción **Barra**. Tiene un tramo por revisor: verde el que ha acabado,
+Si quieres ver el avance, enciende la opción **Barra de progreso**. Tiene un tramo por revisor: verde el que ha acabado,
 azul el que está en marcha, naranja el interrumpido y rojo el que ha fallado.
 
 <img src="../img/seccion-revision-barra.png" alt="la barra fina con un tercio en verde y dos en azul: un revisor acabado y dos en marcha" width="332">
@@ -60,7 +60,7 @@ Un agente revisor sale también en [En segundo plano](segundo-plano.md), como lo
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
+| Barra de progreso | gruesa · mediana · fina · oculta | oculta | Con varios revisores a la vez, cuántos han acabado. Con uno solo no sale: opencode no dice cuánto le falta. |
 | Agentes revisores | visibles · ocultos | visibles | Si salen tus agentes además de `/review`. |
 | Qué está haciendo | visible · oculto | visible | La línea ⟳ mientras revisa. |
-| Al acabar | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos | Cuánto se queda a la vista la revisión acabada. Con *toda la sesión* sigues viendo si el modelo ha cambiado archivos después; con *no se queda*, solo sale mientras revisa. |
-| Barra | normal · mediana · fina · sin barra | sin barra | Con varios revisores a la vez, cuántos han acabado. Con uno solo no sale: opencode no dice cuánto le falta. |
+| Cuánto se queda a la vista | 1 minuto · 5 minutos · 15 minutos · toda la sesión · no se queda | 5 minutos | Cuánto se queda a la vista la revisión acabada. Con *toda la sesión* sigues viendo si el modelo ha cambiado archivos después; con *no se queda*, solo sale mientras revisa. |

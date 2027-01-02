@@ -10,6 +10,13 @@ para añadir una opción basta con:
 2. Leerla en su sección con `settings().current().values.<sección>.<clave>`.
 3. Añadir un test en `test/settings.test.ts` si cambia cómo se resuelven los valores.
 
+Para los textos:
+
+- **El nombre se entiende solo**: «Barra de uso», no «Barra».
+- **Las cabeceras son siempre las mismas**, aunque haya una sola opción, y en este orden: Aspecto, Contenido y Al acabar (en la barra de
+  conversación: General, Aspecto, Contenido y Avisos).
+- **Lo que se apaga** es «oculto» u «oculta», y las barras, gruesa, mediana, fina u oculta.
+
 Explica la opción nueva en la página de su sección (`docs/panel/…`) y en
 [Todas las opciones](../ajustes/todas-las-opciones.md).
 

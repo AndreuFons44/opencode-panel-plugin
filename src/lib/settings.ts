@@ -21,7 +21,7 @@ export type OptionDef = {
   /** Nombre visible de cada valor (mismo orden que values) */
   labels: readonly string[]
   default: string
-  /** Cabecera bajo la que sale en el menú */
+  /** Cabecera bajo la que sale en el menú. Las mismas en todas las secciones y en este orden: Aspecto, Contenido, Al acabar */
   group: string
 }
 
@@ -54,8 +54,8 @@ const opt = (
   default: def,
 })
 
-/** Grosor de una barra: normal ███, mediana ▀▀▀, fina ━━━ o sin barra (la misma en todas las secciones) */
-const BAR_VALUES: [string, string][] = [["normal", "normal"], ["medium", "mediana"], ["thin", "fina"], ["hidden", "sin barra"]]
+/** Grosor de una barra: normal ███, mediana ▀▀▀, fina ━━━ u oculta (la misma en todas las secciones) */
+const BAR_VALUES: [string, string][] = [["normal", "gruesa"], ["medium", "mediana"], ["thin", "fina"], ["hidden", "oculta"]]
 
 /** Las secciones en su orden de serie, con sus opciones */
 export const SECTION_DEFS: readonly SectionDef[] = [
@@ -65,18 +65,18 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     title: "Contexto",
     on: true,
     options: [
-      opt("Barra y desglose", "bar", "Barra", "Grosor de la barra de uso del contexto", BAR_VALUES, "normal"),
-      opt("Barra y desglose", "legend", "Desglose", "La lista de categorías con sus tokens", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
+      opt("Aspecto", "bar", "Barra de uso", "Cuánto del contexto está ocupado", BAR_VALUES, "normal"),
+      opt("Contenido", "legend", "Lista de categorías", "El desglose de qué lo ocupa, con sus tokens", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt(
-        "Barra y desglose",
+        "Contenido",
         "details",
-        "Detalle",
+        "Detalle de cada categoría",
         "Cómo se ve lo que hay dentro de cada categoría: con un clic en una ventana, o en el propio panel",
         [["window", "en una ventana"], ["toggle", "desplegable"], ["open", "siempre abierto"], ["hidden", "oculto"]],
         "window",
       ),
-      opt("Extras", "free", "Libre y reserva", "Las filas de espacio libre y reserva de autocompactación", [["shown", "visibles"], ["hidden", "ocultas"]], "shown"),
-      opt("Extras", "note", "Nota de compactación", "La línea «compacta al llegar a…»", [["shown", "visible"], ["hidden", "oculta"]], "shown"),
+      opt("Contenido", "free", "Espacio libre y reserva", "Lo que queda libre y lo que opencode reserva para compactar", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
+      opt("Contenido", "note", "Nota de compactación", "La línea «compacta al llegar a…»", [["shown", "visible"], ["hidden", "oculta"]], "shown"),
     ],
   },
   {
@@ -85,9 +85,9 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: true,
     options: [
       opt(
-        "Lista",
+        "Contenido",
         "count",
-        "Cuántas",
+        "Cuántas se ven",
         "Todas las usadas en la sesión o solo las 5 más usadas (el resto se resume en «▸ N más»)",
         [["all", "todas"], ["top", "las 5 más usadas"]],
         "all",
@@ -100,7 +100,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: true,
     options: [
       opt(
-        "Uso",
+        "Contenido",
         "usage",
         "Uso en la sesión",
         "Cuántas veces se ha usado cada servidor y qué funciones (oculto: solo el estado)",
@@ -108,7 +108,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "detail",
       ),
       opt(
-        "Errores",
+        "Contenido",
         "errors",
         "Errores",
         "Por qué no conecta un servidor: en una línea, recortado, o entero en las que hagan falta",
@@ -123,12 +123,12 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     title: "Límites de uso",
     on: true,
     options: [
-      opt("Barra", "bar", "Barra", "Grosor de la barra de cada límite", BAR_VALUES, "normal"),
+      opt("Aspecto", "bar", "Barra de uso", "Cuánto has gastado de cada límite", BAR_VALUES, "normal"),
       opt(
-        "Reinicio",
+        "Contenido",
         "reset",
-        "Reinicio",
-        "Cuándo se reinicia cada límite: lo que falta («en 2h 10m») o la hora («a las 18:00»)",
+        "Cuándo se reinicia",
+        "En cada límite: lo que falta («en 2h 10m») o la hora («a las 18:00»)",
         [["in", "lo que falta"], ["at", "la hora"]],
         "in",
       ),
@@ -140,10 +140,10 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: true,
     options: [
       opt(
-        "Coste",
+        "Contenido",
         "cost",
-        "Coste",
-        "Lo que lleva gastado la sesión en dólares, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale",
+        "Coste en dólares",
+        "Lo que lleva gastado la sesión, según opencode. Con la suscripción de Claude o modelos locales es 0 y no sale",
         [["shown", "visible"], ["hidden", "oculto"]],
         "shown",
       ),
@@ -154,15 +154,16 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     id: "history",
     title: "Historial",
     on: true,
-    options: [opt("Lista", "rows", "Filas", "Cuántos turnos se ven en la lista", [["3", "3"], ["6", "6"], ["10", "10"]], "6")],
+    options: [opt("Contenido", "rows", "Cuántos turnos se ven", "Los últimos turnos de la lista", [["3", "3"], ["6", "6"], ["10", "10"]], "6")],
   },
   {
     id: "review",
     title: "Revisión de código",
     on: true,
     options: [
+      opt("Aspecto", "bar", "Barra de progreso", "Con varios revisores a la vez, cuántos han acabado; con uno solo no sale", BAR_VALUES, "hidden"),
       opt(
-        "Revisor",
+        "Contenido",
         "agents",
         "Agentes revisores",
         "Además de /review, los agentes con «revis» o «review» en el nombre",
@@ -170,7 +171,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "shown",
       ),
       opt(
-        "Revisor",
+        "Contenido",
         "doing",
         "Qué está haciendo",
         "Mientras revisa: si piensa, si escribe o qué herramienta usa",
@@ -178,14 +179,13 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "shown",
       ),
       opt(
-        "Revisor",
-        "keep",
         "Al acabar",
-        "Cuánto se queda a la vista la revisión acabada, con su resultado",
+        "keep",
+        "Cuánto se queda a la vista",
+        "La revisión acabada, con su resultado",
         KEEP_CHOICES,
         "5m",
       ),
-      opt("Barra", "bar", "Barra", "Con varios revisores a la vez, cuántos han acabado; con uno solo no sale", BAR_VALUES, "hidden"),
     ],
   },
   {
@@ -195,10 +195,10 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: false,
     options: [
       opt(
-        "Lista",
+        "Contenido",
         "files",
-        "Archivos",
-        "La lista de archivos con cambios: con más de 5, desplegable (clic en «más»); siempre entera; o solo cuántos son",
+        "Lista de archivos",
+        "Los que tienen cambios: con más de 5, desplegable (clic en «más»); siempre entera; o solo cuántos son",
         [["toggle", "desplegable"], ["full", "entera"], ["total", "solo el total"]],
         "toggle",
       ),
@@ -210,20 +210,20 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: true,
     options: [
       opt(
-        "Terminadas",
-        "keep",
-        "Terminadas",
-        "Cuánto se quedan a la vista las tareas que acaban, con ✓ / ✗ y su resumen",
-        [["1m", "1 minuto"], ["5m", "5 minutos"], ["none", "no se quedan"]],
-        "1m",
-      ),
-      opt(
-        "Textos",
+        "Contenido",
         "text",
         "Textos largos",
         "Nombre, encargo y lo que está haciendo cada tarea: en una línea, recortados, o enteros (lo que está haciendo, hasta 2 líneas)",
         [["cut", "recortados"], ["full", "enteros"]],
         "cut",
+      ),
+      opt(
+        "Al acabar",
+        "keep",
+        "Tareas terminadas",
+        "Cuánto se quedan a la vista las tareas que acaban, con ✓ / ✗ y su resumen",
+        [["1m", "1 minuto"], ["5m", "5 minutos"], ["none", "no se quedan"]],
+        "1m",
       ),
     ],
   },
@@ -232,9 +232,9 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     title: "Tareas",
     on: true,
     options: [
-      opt("Barra", "bar", "Barra", "Grosor de la barra de progreso de las tareas", BAR_VALUES, "normal"),
+      opt("Aspecto", "bar", "Barra de progreso", "Cuántas tareas están hechas", BAR_VALUES, "normal"),
       opt(
-        "Lista",
+        "Contenido",
         "long",
         "Lista larga",
         "Con más de 6 tareas: recortada, desplegable (clic en «más» para verla entera) o entera siempre",
@@ -242,14 +242,14 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "toggle",
       ),
       opt(
-        "Lista",
+        "Contenido",
         "done",
         "Tareas hechas",
         "Al recortar la lista: si las hechas siguen a la vista o se resumen en «✓ N hechas más»",
         [["shown", "visibles"], ["hidden", "se resumen"]],
         "shown",
       ),
-      opt("Lista", "keep", "Al acabar", "Cuánto se queda a la vista la lista terminada, con su resumen", KEEP_CHOICES, "5m"),
+      opt("Al acabar", "keep", "Cuánto se queda a la vista", "La lista terminada, con su resumen", KEEP_CHOICES, "5m"),
     ],
   },
   {
@@ -283,12 +283,12 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         [["hidden", "ocultos"], ["shown", "visibles"]],
         "hidden",
       ),
-      opt("Datos", "mode", "Modo", "El modo de opencode (Build, Plan…) delante del modelo, con su color", [["shown", "visible"], ["hidden", "oculto"]], "hidden"),
-      opt("Datos", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
-      opt("Datos", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
-      opt("Datos", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
+      opt("Contenido", "mode", "Modo", "El modo de opencode (Build, Plan…) delante del modelo, con su color", [["shown", "visible"], ["hidden", "oculto"]], "hidden"),
+      opt("Contenido", "provider", "Proveedor", "Con qué se conecta el modelo (Claude Agent, Ollama…)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
+      opt("Contenido", "effort", "Esfuerzo", "El nivel de razonamiento elegido", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
+      opt("Contenido", "limit", "Límite de 5 h", "El % usado de la ventana de 5 h de Claude (solo con suscripción)", [["shown", "visible"], ["hidden", "oculto"]], "shown"),
       opt(
-        "Datos",
+        "Contenido",
         "changes",
         "Cambios sin commit",
         "Las líneas añadidas y quitadas sin commit: en una etiqueta encima de la barra o dentro de ella, junto al consumo. Sin cambios no sale",
@@ -300,15 +300,15 @@ export const SECTION_DEFS: readonly SectionDef[] = [
         "modeNotice",
         "Aviso al cambiar de modo",
         "Cómo avisa durante un par de segundos cuando cambias de modo: pestaña con el color del modo, etiqueta encima o la barra entera de color",
-        [["label", "etiqueta encima"], ["tab", "pestaña de color"], ["flash", "barra de color"], ["hidden", "no"]],
+        [["label", "etiqueta encima"], ["tab", "pestaña de color"], ["flash", "barra de color"], ["hidden", "oculto"]],
         "tab",
       ),
       opt(
         "Avisos",
         "done",
-        "Al acabar",
+        "Aviso al acabar",
         "Qué enseña unos segundos al terminar: «✓ listo en 34s», solo o con tok/s o con los tokens escritos",
-        [["time", "solo el tiempo"], ["speed", "con tok/s"], ["tokens", "con tokens"], ["hidden", "no"]],
+        [["time", "solo el tiempo"], ["speed", "con tok/s"], ["tokens", "con tokens"], ["hidden", "oculto"]],
         "time",
       ),
     ],

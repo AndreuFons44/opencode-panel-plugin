@@ -186,7 +186,7 @@ export function reviewsOf(
 
 /**
  * Las que se enseñan ahora: las que están en marcha, y las acabadas mientras dure su tiempo (opción
- * «Al acabar»), que cuenta desde que acaba la última: las de una tanda se quitan juntas.
+ * «Cuánto se queda a la vista»), que cuenta desde que acaba la última: las de una tanda se quitan juntas.
  */
 export function reviewsVisible(reviews: readonly Review[], now: number, keep: string | undefined): Review[] {
   const kept = stillKept(Math.min(now, Math.max(...reviews.map(endOf))), now, keep)

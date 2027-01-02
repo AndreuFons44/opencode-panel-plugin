@@ -54,4 +54,4 @@ primero la lista; `enter` abre los cambios y `esc` vuelve. De un archivo con muc
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | no | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
-| Archivos | desplegable · entera · solo el total | desplegable | Con más de 5 archivos, la lista se recorta con «▸ … más», o sale siempre entera. *Solo el total* deja cuántos son. |
+| Lista de archivos | desplegable · entera · solo el total | desplegable | Con más de 5 archivos, la lista se recorta con «▸ … más», o sale siempre entera. *Solo el total* deja cuántos son. |

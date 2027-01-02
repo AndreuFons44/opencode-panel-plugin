@@ -128,7 +128,7 @@ describe("textos del menú", () => {
   test("nombre visible de cada valor", () => {
     const bar = SECTION_DEFS.find((d) => d.id === "context")!.options.find((o) => o.key === "bar")!
     assert.equal(labelOf(bar, "thin"), "fina")
-    assert.equal(labelOf(bar, "hidden"), "sin barra")
+    assert.equal(labelOf(bar, "hidden"), "oculta")
   })
   test("una sección apagada de serie sale apagada, y se puede encender", () => {
     const defs: SectionDef[] = [

@@ -1,4 +1,4 @@
-// Cuánto se queda a la vista lo que acaba: la opción «Al acabar» de Revisión de código y de Tareas.
+// Cuánto se queda a la vista lo que acaba: la opción «Cuánto se queda a la vista» de Revisión de código y de Tareas.
 
 export const KEEP_CHOICES: [string, string][] = [
   ["1m", "1 minuto"],

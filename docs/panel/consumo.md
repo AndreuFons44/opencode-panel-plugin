@@ -26,4 +26,4 @@ Cuántos tokens lleva la sesión, de qué tipo y cuánto ha ayudado la caché.
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | sí | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
-| Coste | visible · oculto | visible | Si sale la fila del coste (cuando lo hay). |
+| Coste en dólares | visible · oculto | visible | Si sale la fila del coste (cuando lo hay). |

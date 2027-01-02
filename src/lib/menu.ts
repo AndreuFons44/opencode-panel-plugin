@@ -2,7 +2,7 @@
 //
 //   Panel settings                     → Panel: Secciones y orden y la barra · Secciones: una por sección
 //   Panel settings › Contexto          → Sección: Mostrar sección · y cada opción, bajo su cabecera
-//   Contexto › Barra                 → los valores posibles
+//   Contexto › Barra de uso            → los valores posibles
 //   Panel settings › Secciones y orden → [✓]/[ ] cada sección, para encender, apagar y mover
 //
 // El buscador filtra la pantalla actual; en la primera busca en todo (secciones y opciones).
@@ -165,7 +165,7 @@ const matches = (query: string, ...texts: (string | undefined)[]) => {
 
 /**
  * Las filas con el buscador aplicado. Sin texto, las de la pantalla.
- * En la primera pantalla busca en todo: secciones y cada opción ("Contexto › Barra"), que abren su pantalla.
+ * En la primera pantalla busca en todo: secciones y cada opción ("Contexto › Barra de uso"), que abren su pantalla.
  * En las demás filtra sus filas.
  */
 export function searchRows(s: Screen, query: string, cur: Resolved, base: Resolved): Row[] {

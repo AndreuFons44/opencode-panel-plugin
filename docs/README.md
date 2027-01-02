@@ -59,14 +59,14 @@ Todos los ajustes están en **`/panel-settings`** (o «Panel settings» con `ctr
 | Quiero… | Dónde (en `/panel-settings`) |
 | --- | --- |
 | ocultar o reordenar secciones | [Secciones y orden](ajustes/secciones-y-orden.md) |
-| una barra de contexto más fina | Contexto › Barra · [más](panel/contexto.md#opciones) |
+| una barra de contexto más fina | Contexto › Barra de uso · [más](panel/contexto.md#opciones) |
 | ver qué hay dentro de cada categoría del contexto | Un clic en la categoría, o `/panel-context` · [más](panel/contexto.md#la-ventana-del-contexto) |
-| solo las 5 herramientas más usadas | Herramientas › Cuántas · [más](panel/herramientas.md#opciones) |
-| la hora del reinicio en vez de lo que falta | Límites de uso › Reinicio · [más](panel/limites.md#opciones) |
-| ver u ocultar el coste en dólares | Consumo de la sesión › Coste · [más](panel/consumo.md#opciones) |
-| más o menos turnos en el historial | Historial › Filas · [más](panel/historial.md#opciones) |
+| solo las 5 herramientas más usadas | Herramientas › Cuántas se ven · [más](panel/herramientas.md#opciones) |
+| la hora del reinicio en vez de lo que falta | Límites de uso › Cuándo se reinicia · [más](panel/limites.md#opciones) |
+| ver u ocultar el coste en dólares | Consumo de la sesión › Coste en dólares · [más](panel/consumo.md#opciones) |
+| más o menos turnos en el historial | Historial › Cuántos turnos se ven · [más](panel/historial.md#opciones) |
 | ver los archivos sin commit | Cambios sin commit › Mostrar sección · [más](panel/cambios.md#opciones) |
-| que las tareas terminadas se queden más tiempo | En segundo plano › Terminadas · [más](panel/segundo-plano.md#opciones) |
+| que las tareas terminadas se queden más tiempo | En segundo plano › Tareas terminadas · [más](panel/segundo-plano.md#opciones) |
 | ver enteros los textos largos de los subagentes | En segundo plano › Textos largos · [más](panel/segundo-plano.md#opciones) |
 | ver entera una lista de tareas larga | Tareas › Lista larga · [más](panel/tareas.md#opciones) |
 | quitar la barra de encima del cuadro de texto | Barra de conversación › Mostrar · [más](barra/opciones.md) |
