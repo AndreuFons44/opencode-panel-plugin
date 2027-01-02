@@ -11,7 +11,7 @@ test("mcpRows: conectados primero, luego por usos; estado y error de cada servid
       { name: "otro", status: { status: "connected" } },
       { name: "rara", status: { status: "algo-nuevo" } },
     ],
-    [{ name: "memoria", count: 2, errors: 1, tools: [{ name: "memory_search", count: 2, errors: 1 }] }],
+    [{ name: "memoria", count: 2, errors: 1, ms: 0, tools: [{ name: "memory_search", count: 2, errors: 1, ms: 0 }] }],
   )
   assert.deepEqual(
     rows.map((r) => [r.name, r.state, r.count]),
@@ -34,7 +34,7 @@ test("textos de la sección MCP", () => {
     state: "connected",
     count,
     errors: 0,
-    tools: tools.map(([name, n]) => ({ name, count: n, errors: 0 })),
+    tools: tools.map(([name, n]) => ({ name, count: n, errors: 0, ms: 0 })),
   })
   assert.equal(usageText(row(0)), "sin usar")
   assert.equal(usageText(row(1)), "×1 uso")

@@ -54,6 +54,14 @@ export function reviewInput(text: string | undefined): string | undefined {
   return /^Input:[ \t]*(.*)$/m.exec(text)?.[1].trim()
 }
 
+/** Lo que se pidió en un turno, en una línea. /review manda un texto largo: queda el comando */
+export function askedText(text: string | undefined): string {
+  if (text === undefined) return "(continúa)"
+  const input = reviewInput(text)
+  if (input !== undefined) return `/review ${input}`.trim()
+  return text.replace(/\s+/g, " ").trim() || "(solo archivos)"
+}
+
 /** Lo revisado, en corto */
 export function targetText(input: string): string {
   if (!input) return "cambios sin commit"
