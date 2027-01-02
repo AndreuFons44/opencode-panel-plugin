@@ -59,7 +59,24 @@ const BAR_VALUES: [string, string][] = [["normal", "gruesa"], ["medium", "median
 
 /** Las secciones en su orden de serie, con sus opciones */
 export const SECTION_DEFS: readonly SectionDef[] = [
-  { id: "model", title: "Modelo", on: true, options: [] },
+  {
+    id: "model",
+    title: "Modelo",
+    on: true,
+    options: [
+      opt(
+        "Aspecto",
+        "look",
+        "Cómo se ve",
+        "Completo, con una fila para cada dato, o en una línea: el nombre y el esfuerzo",
+        [["full", "completo"], ["line", "en una línea"]],
+        "full",
+      ),
+      opt("Contenido", "mode", "Modo", "El modo de opencode elegido (Build, Plan…)", [["shown", "visible"], ["hidden", "oculto"]], "hidden"),
+      opt("Contenido", "limit", "Contexto máximo", "Cuántos tokens le caben", [["shown", "visible"], ["hidden", "oculto"]], "hidden"),
+      opt("Contenido", "others", "Otros modelos usados", "Los demás que han respondido en la conversación", [["shown", "visibles"], ["hidden", "ocultos"]], "hidden"),
+    ],
+  },
   {
     id: "context",
     title: "Contexto",
@@ -126,11 +143,27 @@ export const SECTION_DEFS: readonly SectionDef[] = [
       opt("Aspecto", "bar", "Barra de uso", "Cuánto has gastado de cada límite", BAR_VALUES, "normal"),
       opt(
         "Contenido",
+        "windows",
+        "Qué límites se ven",
+        "El de la sesión de 5 horas, el de la semana o los dos",
+        [["both", "los dos"], ["five", "solo 5 h"], ["week", "solo la semana"]],
+        "both",
+      ),
+      opt(
+        "Contenido",
         "reset",
         "Cuándo se reinicia",
         "En cada límite: lo que falta («en 2h 10m») o la hora («a las 18:00»)",
         [["in", "lo que falta"], ["at", "la hora"]],
         "in",
+      ),
+      opt(
+        "Contenido",
+        "extra",
+        "Uso extra",
+        "Si puedes seguir, pagando aparte, al llegar al límite. Mientras se está cobrando sale siempre",
+        [["shown", "visible"], ["hidden", "oculto"]],
+        "hidden",
       ),
     ],
   },
@@ -194,6 +227,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     // Apagada de serie: no a todo el mundo le interesa ver los archivos
     on: false,
     options: [
+      opt("Aspecto", "group", "Agrupar por carpeta", "Los archivos debajo de su carpeta, como en el inspector", [["yes", "sí"], ["no", "no"]], "yes"),
       opt(
         "Contenido",
         "files",

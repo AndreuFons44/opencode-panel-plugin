@@ -4,7 +4,7 @@
 
 Los archivos de la carpeta que has cambiado y aún no tienen commit, según git.
 
-<img src="../img/seccion-cambios.png" alt="cinco archivos con su letra y sus líneas añadidas y quitadas, y 33 más plegados" width="332">
+<img src="../img/seccion-cambios.png" alt="cinco archivos por carpetas, con su letra y sus líneas añadidas y quitadas, y 3 más plegados" width="338">
 
 **Viene apagada.** Para verla: `/panel-settings` › Cambios sin commit › **Mostrar sección**.
 
@@ -13,8 +13,9 @@ Los archivos de la carpeta que has cambiado y aún no tienen commit, según git.
 | Campo | Qué es |
 | --- | --- |
 | Título | A la derecha, las líneas añadidas en verde y las quitadas en rojo, sumando todos los archivos. Un clic abre el [inspector](#ver-los-cambios-de-cada-archivo). |
-| Archivos | Cada archivo con sus líneas, primero los que más cambian: **A** nuevo, **M** modificado y **D** borrado. Un clic lo abre en el inspector. |
-| ▸ … más | Con más de 5 archivos, los que faltan. Un clic los enseña y otro los cierra. |
+| Carpetas | Cada una con cuántos archivos tiene cambiados, contando los plegados. Los de la carpeta principal van al final, en «raíz». |
+| Archivos | Cada archivo con sus líneas: **A** nuevo, **M** modificado y **D** borrado. Un clic lo abre en el inspector. |
+| ▸ … más | Con más de 5 archivos, los que faltan; a la vista quedan los que más cambian. Un clic los enseña y otro los cierra. |
 
 Se pone al día sola. Un commit hecho fuera de opencode puede tardar hasta medio minuto en notarse. Si no
 hay cambios, o la carpeta no usa git, no sale.
@@ -54,4 +55,5 @@ primero la lista; `enter` abre los cambios y `esc` vuelve. De un archivo con muc
 | Opción | Valores | De serie | Qué cambia |
 | --- | --- | --- | --- |
 | Mostrar sección | sí · no | no | Si la sección sale en el panel. También se cambia en [Secciones y orden](../ajustes/secciones-y-orden.md). |
+| Agrupar por carpeta | sí · no | sí | Los archivos debajo de su carpeta, o con *no*, una sola lista con la ruta de cada uno, primero los que más cambian. |
 | Lista de archivos | desplegable · entera · solo el total | desplegable | Con más de 5 archivos, la lista se recorta con «▸ … más», o sale siempre entera. *Solo el total* deja cuántos son. |

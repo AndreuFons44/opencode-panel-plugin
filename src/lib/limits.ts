@@ -13,6 +13,10 @@ export type RawLimit = {
   utilization?: number // 0–1 (o 0–100 en algunas versiones)
   resetsAt?: number // segundos o milisegundos
   isUsingOverage?: boolean
+  /** El uso extra (pagar aparte para seguir al llegar al límite): "allowed" | "allowed_warning" | "rejected" */
+  overageStatus?: string
+  /** Por qué no está disponible: "out_of_credits"… */
+  overageDisabledReason?: string
   [key: string]: unknown
 }
 
@@ -56,10 +60,12 @@ export function toWindow(info: RawLimit | undefined, now = Date.now()): Window |
     return { pct: 0, resetsAt: undefined, rejected: false, warning: false, overage: false }
   const u = info.utilization
   const pct = typeof u === "number" ? Math.max(0, Math.min(100, u <= 1 ? u * 100 : u)) : undefined
+  const rejected = info.status === "rejected"
   return {
-    pct,
+    // Claude puede rechazar un poco antes del 100 %: ya no deja seguir, así que está gastado del todo
+    pct: rejected ? 100 : pct,
     resetsAt,
-    rejected: info.status === "rejected",
+    rejected,
     warning: info.status === "allowed_warning",
     overage: !!info.isUsingOverage,
   }
@@ -90,6 +96,8 @@ export function splitWindows(sample: LimitSample): LimitSample[] {
         utilization: typeof w.utilization === "number" ? w.utilization : undefined,
         resetsAt: typeof w.resetsAt === "number" ? w.resetsAt : undefined,
         isUsingOverage: sample.info.isUsingOverage,
+        overageStatus: sample.info.overageStatus,
+        overageDisabledReason: sample.info.overageDisabledReason,
       },
     })
   }
@@ -112,9 +120,16 @@ export function latestByWindow(samples: Iterable<LimitSample>) {
   return out
 }
 
-/** Lo que se enseña a la derecha de cada ventana: "45%", "tope alcanzado", "ok" (sin %) o "—" (sin datos) */
+/** Lo que se enseña a la derecha de cada ventana: "45%", "ok" (sin %) o "—" (sin datos) */
 export const windowText = (w: Window | undefined) =>
-  !w ? "—" : w.rejected ? "tope alcanzado" : w.pct !== undefined ? percent(w.pct) : "ok"
+  !w ? "—" : w.pct !== undefined ? percent(w.pct) : "ok"
 
-/** % que llena la barra: entera si se llegó al tope */
-export const windowBarPct = (w: Window) => (w.rejected ? 100 : (w.pct ?? 0))
+export type Extra = "disponible" | "sin créditos" | "no disponible"
+
+/** Si se podría seguir con el uso extra al llegar al límite, según el dato más reciente. undefined si Claude no lo dice */
+export function extraOf(samples: readonly (LimitSample | undefined)[]): Extra | undefined {
+  const last = samples.filter((s) => !!s).sort((a, b) => b.at - a.at)[0]?.info
+  if (!last?.overageStatus) return undefined
+  if (last.overageStatus !== "rejected") return "disponible"
+  return last.overageDisabledReason === "out_of_credits" ? "sin créditos" : "no disponible"
+}

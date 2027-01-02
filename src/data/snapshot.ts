@@ -4,7 +4,7 @@
 import type { FirstMessageStore } from "./first-message"
 import type { Plugin } from "@opencode/plugin/tui"
 import { companyOf, isClaudeSubscription, type Company } from "../lib/brands"
-import { latestByWindow, rateLimitIn, toWindow, type LimitSample, type Window } from "../lib/limits"
+import { extraOf, latestByWindow, rateLimitIn, toWindow, type Extra, type LimitSample, type Window } from "../lib/limits"
 import {
   averageSpeed,
   cacheHit,
@@ -22,6 +22,7 @@ import { categoriesOf, reserveOf, type Category } from "../lib/context-buckets"
 import { skillsUsed, toolUsage, type SkillUse, type ToolMsg, type ToolUsage } from "../lib/tools"
 import { todoList, type TodoList } from "../lib/todos"
 import { activityOf, type JobLike } from "../lib/jobs"
+import { otherModels } from "../lib/model"
 import { mcpRows, type McpRow } from "../lib/mcp"
 import { reviewsOf, type Changes, type Review } from "../lib/review"
 import type { ChangesStore } from "./changes-store"
@@ -37,6 +38,12 @@ export type Snapshot = {
   modelName: string
   providerName: string
   effort?: string
+  /** Lo que opencode sabe del modelo; lo que no, sin definir */
+  model: {
+    limit?: number
+    /** Los demás modelos con turnos en la conversación */
+    others: { name: string; turns: number }[]
+  }
   context: Context
   /** Desglose por categorías (herramientas, MCP, skills…); undefined si opencode no lo da */
   breakdown?: {
@@ -79,6 +86,8 @@ export type Snapshot = {
     applies: boolean
     five?: Window
     week?: Window
+    /** El uso extra, si Claude lo dice */
+    extra?: Extra
     /** Momento del dato más reciente */
     at?: number
   }
@@ -189,6 +198,8 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
     // respondido, el límite es el del elegido; su punto de compactación no se sabe hasta que responda.
     const other = !!selected && !!lastModel && (selected.providerID !== lastModel.providerID || selected.modelID !== lastModel.id)
     const otherLimit = other && model?.limit.context ? model.limit.context : undefined
+    const isCurrent = (m: { providerID: string; id: string }) =>
+      m.providerID === ref?.providerID && (m.id === ref?.modelID || m.id === model?.id || m.id === model?.modelID)
     const breakdown = usage
       ? {
           used: usage.measured,
@@ -213,6 +224,10 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
       modelName: model?.name ?? ref?.modelID ?? "Sin modelo",
       providerName: provider?.name ?? ref?.providerID ?? "—",
       effort: ref?.variant ? (EFFORT[ref.variant] ?? ref.variant) : variants.length ? "por defecto" : undefined,
+      model: {
+        limit: model?.limit.context || undefined,
+        others: otherModels(turns, isCurrent).map((m) => ({ name: modelInfo(m.providerID, m.id)?.name ?? m.id, turns: m.turns })),
+      },
       context: contextOf(lastUsage(list), model?.limit.context ?? 0),
       breakdown,
       tools,
@@ -271,6 +286,7 @@ export function createSnapshot(ctx: Ctx, limitsStore: LimitsStore, contextUsage:
         applies: !!ref && (isClaudeSubscription(ref.providerID) || ref.providerID === limitProvider),
         five: toWindow(latest.five_hour?.info),
         week: toWindow(latest.seven_day?.info),
+        extra: extraOf([latest.five_hour, latest.seven_day]),
         at: Math.max(latest.five_hour?.at ?? 0, latest.seven_day?.at ?? 0) || undefined,
       },
     }

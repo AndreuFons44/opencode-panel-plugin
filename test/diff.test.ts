@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { changeStops, fileRows, inspectorWidths, isGenerated, parsePatch } from "../src/lib/diff.ts"
+import { changeStops, fileRows, shortDir, inspectorWidths, isGenerated, parsePatch } from "../src/lib/diff.ts"
 
 const short = (patch: string) => parsePatch(patch).map((l) => [l.kind, l.n, l.text])
 
@@ -64,4 +64,11 @@ test("el inspector crece con la terminal, hasta un máximo", () => {
     if (cols >= 100) assert.equal(w.list + w.diff + 4, w.inner)
     else assert.equal(w.diff, w.inner)
   }
+})
+
+test("shortDir: el final de la carpeta que quepa", () => {
+  assert.equal(shortDir("src/ui", 20), "src/ui")
+  assert.equal(shortDir("src/ui/sections", 14), "…/ui/sections".slice(0, 14))
+  assert.equal(shortDir("src/ui/sections", 11), "…/sections")
+  assert.equal(shortDir("una-carpeta-larguisima", 10).length, 10)
 })
