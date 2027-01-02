@@ -1,7 +1,7 @@
 // Lo que enseña el inspector de cambios: el diff de un archivo en líneas y la lista de archivos por
 // carpetas. Sin opencode: se puede probar.
 
-import { plural } from "./format.ts"
+import { clip, plural } from "./format.ts"
 
 export type DiffLine = {
   /** "gap": las líneas sin cambios que se saltan antes de un trozo */
@@ -87,6 +87,14 @@ export function fileRows<F extends { file: string }>(files: readonly F[], query 
   return [...dirs]
     .sort(([a], [b]) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)))
     .flatMap(([dir, list]) => [{ dir: dir || "raíz" }, ...list.sort((a, b) => a.name.localeCompare(b.name))])
+}
+
+/** El final de una carpeta que quepa en `max` columnas: «…/ui/sections» */
+export function shortDir(dir: string, max: number): string {
+  if (dir.length <= max) return dir
+  const parts = dir.split("/")
+  while (parts.length > 1 && parts.join("/").length + 2 > max) parts.shift()
+  return clip(`…/${parts.join("/")}`, max)
 }
 
 /** Ancho de la ventana más grande de opencode («xlarge»), y hasta dónde crece el inspector si hay sitio */

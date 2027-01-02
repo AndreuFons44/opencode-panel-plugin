@@ -59,7 +59,33 @@ const BAR_VALUES: [string, string][] = [["normal", "gruesa"], ["medium", "median
 
 /** Las secciones en su orden de serie, con sus opciones */
 export const SECTION_DEFS: readonly SectionDef[] = [
-  { id: "model", title: "Modelo", on: true, options: [] },
+  {
+    id: "model",
+    title: "Modelo",
+    on: true,
+    options: [
+      opt(
+        "Aspecto",
+        "look",
+        "Cómo se ve",
+        "Completo, con una fila para cada dato, o en una línea: el nombre y el esfuerzo",
+        [["full", "completo"], ["line", "en una línea"]],
+        "full",
+      ),
+      opt("Contenido", "mode", "Modo", "El modo de opencode elegido (Build, Plan…)", [["shown", "visible"], ["hidden", "oculto"]], "hidden"),
+      opt("Contenido", "limit", "Contexto máximo", "Cuántos tokens le caben", [["shown", "visible"], ["hidden", "oculto"]], "hidden"),
+      opt("Contenido", "inputs", "Qué admite", "Si se le pueden mandar imágenes, PDF, audio…", [["shown", "visible"], ["hidden", "oculto"]], "hidden"),
+      opt(
+        "Contenido",
+        "price",
+        "Precio",
+        "Dólares por millón de tokens, de entrada y de salida. Con la suscripción de Claude opencode no lo da, y no sale",
+        [["shown", "visible"], ["hidden", "oculto"]],
+        "hidden",
+      ),
+      opt("Contenido", "others", "Otros modelos usados", "Los demás que han respondido en la conversación", [["shown", "visibles"], ["hidden", "ocultos"]], "hidden"),
+    ],
+  },
   {
     id: "context",
     title: "Contexto",
@@ -124,6 +150,22 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     on: true,
     options: [
       opt("Aspecto", "bar", "Barra de uso", "Cuánto has gastado de cada límite", BAR_VALUES, "normal"),
+      opt(
+        "Contenido",
+        "windows",
+        "Qué límites se ven",
+        "El de la sesión de 5 horas, el de la semana o los dos",
+        [["both", "los dos"], ["five", "solo 5 h"], ["week", "solo la semana"]],
+        "both",
+      ),
+      opt(
+        "Contenido",
+        "pace",
+        "Aviso de ritmo",
+        "Si al ritmo que llevas se agota antes del reinicio. Es una estimación",
+        [["short", "si no llega"], ["always", "siempre"], ["hidden", "oculto"]],
+        "short",
+      ),
       opt(
         "Contenido",
         "reset",
@@ -194,6 +236,7 @@ export const SECTION_DEFS: readonly SectionDef[] = [
     // Apagada de serie: no a todo el mundo le interesa ver los archivos
     on: false,
     options: [
+      opt("Aspecto", "group", "Agrupar por carpeta", "Los archivos debajo de su carpeta, como en el inspector", [["yes", "sí"], ["no", "no"]], "yes"),
       opt(
         "Contenido",
         "files",

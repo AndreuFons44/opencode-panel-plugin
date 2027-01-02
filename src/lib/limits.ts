@@ -25,6 +25,8 @@ export type Window = {
   rejected: boolean
   warning: boolean
   overage: boolean
+  /** Cuándo llegó el dato */
+  at?: number
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v)
@@ -110,6 +112,27 @@ export function latestByWindow(samples: Iterable<LimitSample>) {
     if (!prev || s.at > prev.at || (s.at === prev.at && !general)) out[key] = s
   }
   return out
+}
+
+/** Lo que dura cada ventana */
+export const WINDOW_MS: Record<WindowKey, number> = { five_hour: 5 * 3_600_000, seven_day: 7 * 86_400_000 }
+
+/** Parte de la ventana que tiene que haber pasado, y % gastado, para que el ritmo diga algo */
+const PACE_ELAPSED = 0.1
+const PACE_PCT = 5
+
+/**
+ * Si al ritmo de ahora (lo gastado desde que empezó la ventana) se llega al reinicio. `out`: cuándo se agota,
+ * si es antes. undefined si aún no se puede saber, o si ya se ha llegado al tope.
+ */
+export function paceOf(w: Window | undefined, length: number, now = Date.now()): { out?: number } | undefined {
+  if (!w || w.rejected || w.pct === undefined || w.pct < PACE_PCT || w.pct >= 100 || !w.resetsAt || !w.at) return undefined
+  const elapsed = w.at - (w.resetsAt - length)
+  if (elapsed < length * PACE_ELAPSED) return undefined
+  const out = w.at + ((100 - w.pct) / w.pct) * elapsed
+  if (out >= w.resetsAt) return {}
+  // Un dato viejo: la hora ya ha pasado y no se sabe si se siguió gastando
+  return out > now ? { out } : undefined
 }
 
 /** Lo que se enseña a la derecha de cada ventana: "45%", "tope alcanzado", "ok" (sin %) o "—" (sin datos) */

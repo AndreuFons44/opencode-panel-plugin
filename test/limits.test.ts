@@ -1,6 +1,6 @@
 import { describe, test } from "node:test"
 import assert from "node:assert/strict"
-import { fresh, latestByWindow, rateLimitIn, splitWindows, toWindow, windowBarPct, windowKeyOf, windowText } from "../src/lib/limits.ts"
+import { fresh, latestByWindow, paceOf, rateLimitIn, splitWindows, toWindow, windowBarPct, windowKeyOf, windowText } from "../src/lib/limits.ts"
 
 describe("rateLimitIn", () => {
   test("encuentra el límite en cualquiera de los sitios donde lo guarda el proveedor", () => {
@@ -113,4 +113,31 @@ test("con el límite semanal general y el de un modelo a la vez, vale el general
   const [all, opus] = [{ utilization: 0.8 }, { utilization: 0.1 }]
   assert.equal(latestByWindow([unified({ seven_day: all, seven_day_opus: opus })]).seven_day!.info.utilization, 0.8)
   assert.equal(latestByWindow([unified({ seven_day_opus: opus, seven_day: all })]).seven_day!.info.utilization, 0.8)
+})
+
+describe("aviso de ritmo", () => {
+  const H = 3_600_000
+  const now = Date.UTC(2026, 11, 11, 12)
+  // A 2 h del reinicio de una ventana de 5 h: han pasado 3
+  const w = (pct: number, more = {}) => ({ pct, resetsAt: now + 2 * H, at: now, rejected: false, warning: false, overage: false, ...more })
+  test("no llega: cuándo se agota", () => {
+    const p = paceOf(w(75), 5 * H, now)!
+    assert.equal(p.out, now + H)
+  })
+  test("llega al reinicio", () => {
+    assert.deepEqual(paceOf(w(60), 5 * H, now), {})
+    assert.deepEqual(paceOf(w(20), 5 * H, now), {})
+  })
+  test("no se sabe: recién empezada, casi sin gastar, al tope o sin datos", () => {
+    assert.equal(paceOf(w(20, { resetsAt: now + 4.8 * H }), 5 * H, now), undefined)
+    assert.equal(paceOf(w(2), 5 * H, now), undefined)
+    assert.equal(paceOf(w(100), 5 * H, now), undefined)
+    assert.equal(paceOf(w(80, { rejected: true }), 5 * H, now), undefined)
+    assert.equal(paceOf(w(80, { at: undefined }), 5 * H, now), undefined)
+    assert.equal(paceOf(undefined, 5 * H, now), undefined)
+  })
+  test("cuenta desde que llegó el dato; si la hora ya ha pasado, no dice nada", () => {
+    assert.equal(paceOf(w(75), 5 * H, now + H / 2)!.out, now + H)
+    assert.equal(paceOf(w(75), 5 * H, now + 1.5 * H), undefined)
+  })
 })

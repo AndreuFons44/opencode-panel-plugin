@@ -82,7 +82,7 @@ describe("Cabeceras de grupo", () => {
   })
   test("también con pocas opciones", () => {
     const rows = rowsOf({ kind: "section", section: "limits" }, base, base)
-    assert.deepEqual(rows.map((r) => r.group), ["Sección", "Aspecto", "Contenido"])
+    assert.deepEqual([...new Set(rows.map((r) => r.group))], ["Sección", "Aspecto", "Contenido"])
   })
   test("las mismas en todas las secciones, cada una una vez y en el mismo orden", () => {
     for (const d of SECTION_DEFS) {

@@ -29,6 +29,7 @@ import { openInspector } from "./Inspector"
 import { ink, settings, surface, theme } from "./parts"
 import { editing, Gear, setAnchor, useHover } from "./QuickCard"
 import { Lines } from "./change-parts"
+import { readMode } from "./prompt"
 import { hasChanges } from "./sections/Changes"
 import { levelColor } from "./style"
 
@@ -112,32 +113,6 @@ export const Topbar = (props: {
       if (text && isOpencodeUsage(text)) hide(n)
       below.push(...(n.getChildren?.() ?? []))
     }
-  }
-  // El modo (Build, Plan…): opencode no lo da a los plugins; es el primer texto que pinta el cuadro
-  // después del área de texto (aunque esté escondido, lo sigue actualizando)
-  const readMode = (prompt: any): string => {
-    const stack: any[] = [prompt]
-    while (stack.length) {
-      const n = stack.pop()
-      const kids: any[] = n.getChildren?.() ?? []
-      const i = kids.findIndex((c) => String(c.id).startsWith("textarea"))
-      if (i < 0) {
-        stack.push(...kids)
-        continue
-      }
-      const rest: any[] = kids.slice(i + 1)
-      while (rest.length) {
-        const m = rest.shift()
-        let text = ""
-        try {
-          text = m.plainText ?? ""
-        } catch {}
-        if (text.trim()) return text.trim()
-        rest.unshift(...(m.getChildren?.() ?? []))
-      }
-      return ""
-    }
-    return ""
   }
   const mountedAt = Date.now()
   const [mode, setMode] = createSignal("")
